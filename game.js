@@ -870,7 +870,7 @@ const COLF=`{float id=floor(vLp.w+.5);
 id=12.;
 #endif
 vec3 p=vLp.xyz,n=normalize(vLn+vec3(0.,1e-4,0.)),c=vec3(1.),g=vec3(0.),q;gG=vec3(0.);gR=.8;gM=0.;vec3 k=diffuseColor.rgb;float l;vec3 z1=texture2D(nz,vWp.xz*.23+vWp.y*.19).rgb,z2=texture2D(nz,p.xy*1.9+p.z*1.3).rgb;
-if(id>11.5){q=p*.42;tri(tR,tRn,q,n,c,g);k*=.09+c*11.;gG=-g*1.25;gR=.97-min(.22,c.g*2.);}
+if(id>11.5){q=p*.42;/* 바위는 둥글린 결 대신 실제 면이 향한 쪽에서 비춤(줄처럼 늘어남 막기) */vec3 fn=cross(dFdx(p),dFdy(p));float fl=length(fn);if(fl>1e-12)n=fn/fl;tri(tR,tRn,q,n,c,g);k*=.09+c*11.;gG=-g*1.25;gR=.97-min(.22,c.g*2.);}
 else if(id<.5){gR=.5;}
 else if(id<1.5||(id>8.5&&id<9.5)){q=p*vec3(.62,.5,.62);tri(tW,tWn,q,n,c,g);l=dot(c,vec3(.4,.4,.2))*22.;float f=texture2D(nz,vec2(p.x*7.+p.z*7.,p.y*.55)).r;if(id<2.){k=mix(k,vec3(dot(k,vec3(.333))),.4)*(.18+l*.56)*(.6+f*.7);gR=.86-l*.1;}else{float w=smoothstep(.56,.7,z2.r*.55+f*.45);k=mix(k*(.55+l*.35),vec3(.11,.075,.05)*(.4+l*.6),w);gR=mix(.42,.9,w);}gG=-g*vec3(1.3,.8,1.3);}
 else if(id<2.5){q=p*1.15;tri(tR,tRn,q,n,c,g);l=pow(clamp(c.g*30.,0.,3.),.55);k*=(.3+l*.36)*(.68+z2.g*.55);gG=-g*.6;gR=.93-l*.12;}

@@ -1,0 +1,31 @@
+# 이름: (빠르기, 조, 박, 길이, 주문 문구)
+B="instrumental, cinematic orchestral game score, "
+K=", Korean traditional instruments blended with full symphony orchestra, wide concert hall, rich professional mix, no vocals"
+S={
+'town1':(76,'D minor','4',120,"dark tranquil refugee village at night, plucked gayageum melody, breathy daegeum bamboo flute, warm low strings, soft harp, distant janggu pulse, wistful with quiet unease"),
+'town2':(80,'G minor','4',120,"parched salt harbor camp at dusk, geomungo riff, lonely haegeum fiddle melody, muted hand drums, low cellos, dusty and weary but proud, underlying tension"),
+'town3':(72,'E minor','6',120,"flooded seaside fishing village in fog, slow rocking gayageum arpeggios, daegeum flute, soft choir pad, celesta drops, deep contrabass, melancholy and eerie calm"),
+'town4':(66,'C minor','4',120,"last outpost on the river of the underworld, continuous solemn low brass and strings, bronze temple bell, geomungo, slow haegeum lament, dark strings, ominous stillness"),
+'town5':(84,'A minor','4',120,"snowbound mountain fortress preparing for war, noble french horn theme, gayageum ostinato, steady buk war drum, resolute strings, cold and heroic"),
+'moor':(108,'D minor','4',130,"blood red reed field at night, driving low string ostinato, pounding buk war drums and janggu, haegeum cries, growling brass stabs, relentless tense hunt, building intensity"),
+'grave':(96,'C# minor','4',130,"haunted cemetery hill, creeping pizzicato, eerie glissando strings, geomungo strikes, bone-like percussion, menacing brass swells, march of the dead, high suspense"),
+'pine':(116,'E minor','4',130,"dark pine forest ambush, fast staccato strings, galloping janggu rhythm, sharp daegeum flute bursts, deep taut drums, stalking predator, adrenaline"),
+'marsh':(100,'F minor','4',130,"black poisonous marsh, murky low woodwinds, bubbling pizzicato bass, unsettling haegeum slides, heavy tribal drums, lurking danger building to frenzy"),
+'temple':(112,'B minor','4',130,"desecrated mountain temple battle, bronze bell strikes, crisp janggu and buk ensemble, mid-range focused, taepyeongso reed horn fanfare, aggressive strings, dark majestic power"),
+'tomb':(92,'C minor','4',130,"royal tomb descent, deep pipe organ-like low brass, slow heavy drum steps, geomungo motif, whispering string clusters, dread growing into thunderous climax"),
+'jail':(104,'G# minor','4',130,"underground prison, metallic chain percussion, grinding cello ostinato, stabbing brass, nervous high strings, claustrophobic pursuit, relentless"),
+'cave':(98,'A minor','4',130,"goblin cave, stomping odd percussion, rattling janggu, sneaky bassoon and pizzicato, sudden orchestral hits, tense and dangerous, driving momentum"),
+'dry':(110,'E phrygian','4',130,"scorched cracked plains, blazing geomungo riff, frame drums and buk, soaring haegeum, brass heat waves, urgent marching strings, burning tension"),
+'swamp':(106,'D# minor','6',130,"drowned island jungle, rolling six-eight drums, dark woodwinds, slithering strings, wet echoing percussion, daegeum screams, savage chase"),
+'ruin':(118,'F# minor','4',130,"sunken city of fanatics, ritual drums, frantic string ostinato, low male-like horn drones, taepyeongso reed horn, mounting fervor and violence"),
+'void':(90,'C minor','4',130,"mirror world of darkness, reversed bells, ticking percussion, shimmering tremolo string clusters, piano shards, mid-range focused, broken gayageum harmonics, slowly tightening terror, explosive hits"),
+'hell':(120,'D minor','4',130,"march across hell, colossal war drums, snarling trombones, furious strings, clanging iron, taepyeongso reed horn wail, merciless epic battle"),
+'lava':(128,'B minor','4',130,"river of fire, blistering fast strings, hammering anvil percussion, huge brass theme, thundering buk drums, explosive relentless action"),
+'snow':(112,'G minor','4',130,"blizzard battlefield on a sacred mountain, icy tremolo strings, bold horn melody, driving war drums, gayageum ostinato, heroic desperate charge"),
+'ice':(102,'E minor','4',130,"frozen crystal cavern, glassy high strings, icy bells, deep drum pulses, haegeum lament, brass swelling, cold dread turning to fierce battle"),
+'boss1':(132,'C minor','4',130,"boss battle against a plague bride spirit, frenzied shaman ritual drums, shrieking haegeum, furious strings, violent brass hits, taepyeongso horn, maximum intensity"),
+'boss2':(138,'E minor','4',130,"boss battle against a fire drought dragon, blazing brass theme, double time war drums, racing strings, crushing low hits, epic and furious, maximum intensity"),
+'boss3':(126,'F minor','4',130,"boss battle against a giant shadow demon, monstrous low brass, pounding drums, spiraling strings, terror and power, maximum intensity"),
+'boss4':(144,'D minor','4',130,"boss battle against the black king of the underworld, colossal orchestra, wall of brass, thunderous drum ensemble, frantic string runs, taepyeongso war cry, maximum intensity"),
+'boss5':(140,'G minor','4',130,"final boss battle against a sky serpent over a volcanic lake, soaring heroic brass melody, storm of strings, massive buk drums, gayageum tremolo, triumphant and desperate, maximum intensity"),
+}

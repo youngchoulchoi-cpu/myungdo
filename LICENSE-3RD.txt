@@ -5,7 +5,9 @@
 - "Horse" by MAXDESIGN-3D (CC BY 4.0, 수정함) https://creativecommons.org/licenses/by/4.0/
 - 효과음: JC Sounds (CC BY 4.0), dklon (CC BY 3.0), Additional Sound FX by Will Leamon (OGA-BY 3.0), 그 외 CC0
 - 인체 원형 MakeHuman (CC0), 기본 동작 Quaternius (CC0)
-- 배경음악과 효과음의 악기 녹음(snd/): VSCO 2 Community Edition by Versilian Studios (CC0)
+- 배경음악(snd/m_town1~5, 필드, boss1~5): 이 PC에서 ACE-Step 1.5 (MIT, https://github.com/ace-step/ACE-Step-1.5) 로 생성한 뒤 다듬음
+- 이름난 적 음악(snd/m_boss.mp3): 'Goliath' by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au (일부를 잘라 되풀이되게 이어 붙이고 크기를 고침) https://creativecommons.org/licenses/by/4.0/
+- 효과음의 악기 녹음(snd/sfx.mp3): VSCO 2 Community Edition by Versilian Studios (CC0)
 - 전투 음악 악기 소리: VSCO 2 Community Edition by Versilian Studios (CC0), GeneralUser GS by S. Christian Collins
 - 나라 노래 「달려라 해동이여」 「붉은 깃발 높이」 「보랏빛 맹세」: 찰스 (Suno로 제작)
 - 합창: Sonatina Symphonic Orchestra (CC Sampling Plus 1.0) https://creativecommons.org/licenses/sampling+/1.0/

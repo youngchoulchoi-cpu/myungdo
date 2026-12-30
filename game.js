@@ -2997,6 +2997,54 @@ function upGo(){const g=SS.get(UPD.G);/* 방금 바꿨으면 잠시 쉼(되풀�
 function upTick(){if(UPD.on||!UPD.nw){if(!UPD.on&&Date.now()-(UPD.at||0)>UPD.gap)upCheck();return}if(!upFree()){UPD.n=0;return}/* 한 박자 알린 뒤 바꿈 */if(G.c&&!UPD.n){UPD.n=1;say('새 버전으로 바꿉니다. 하던 자리에서 이어집니다',2);return}UPD.n=0;upGo()}
 function initUpd(){if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);UPD.at=Date.now();setInterval(upTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(UPD.at||0)>3e4)upCheck()})}
 
+/* ── g_adm ── */
+/* ── 관리자 시험 도구: 자동 사냥 ── 관리자 기기(주소 ?admin=1 로 한 번 연 기기)나 관리자 계정(ACC.adm)에만 보임.
+   저장소가 공개라 비밀번호는 두지 않음. 혼자 하는 놀이라 켜도 남에게 영향이 없는 시험용 */
+const AD={on:0,st:'',tg:null,tT:0,wT:0,yT:0,pT:0,full:0,D:null,vis:{},bad:{},cd:{},ro:0,el:null,H:null,sT:0},ADK='mdo.adon';
+const isAdm=()=>!!(typeof ACC!=='undefined'&&ACC&&ACC.adm||LS.get('mdo.adm',0));
+function adInit(){const q=new URLSearchParams(location.search);if(q.has('admin')){LS.set('mdo.adm',q.get('admin')==='1'?1:0);q.delete('admin');const s=q.toString();history.replaceState(null,'',location.pathname+(s?'?'+s:'')+location.hash)}
+ /* 새 버전으로 바뀌며 다시 열려도 켜 둔 것은 이어짐 */try{AD.on=isAdm()&&sessionStorage.getItem(ADK)==='1'?1:0}catch{}
+ /* 이야기 창이 뜨면 놀이가 멈춰 step 이 돌지 않으므로 따로 넘김. 사람이 연 다른 창은 그대로 둠 */setInterval(()=>{adUI();if(!AD.on||!isAdm()||!G.on||!UI.open.has('story')){AD.sT=0;return}if(++AD.sT>3){AD.sT=0;closePanels()}},400);adUI()}
+function adSet(v,why){AD.on=v?1:0;AD.tg=null;AD.yT=0;AD.bad={};AD.vis={};try{sessionStorage.setItem(ADK,AD.on?'1':'0')}catch{}const H=G.H;if(H&&!v&&(!H.cmd||H.cmd.au)&&!H.joy){H.cmd=null;H.path=null}if(G.on)say(why||(v?'자동 사냥을 켰습니다':'자동 사냥을 껐습니다'));sfx('ui');adUI()}
+const adKey=()=>{if(!isAdm())return 0;adSet(!AD.on);return 1};
+function adUI(){let e=AD.el;if(!isAdm()){if(e){e.remove();AD.el=null}AD.on=0;return}if(!e){e=AD.el=document.createElement('button');e.id='adm';e.title='자동 사냥 (P)';e.addEventListener('click',()=>{e.blur();adSet(!AD.on)});$('mm').append(e)}
+ const t=AD.on?'자동 · '+(AD.st||'살피는 중'):'자동 사냥';if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',!!AD.on);e.setAttribute('aria-pressed',AD.on?'true':'false')}
+/* 주인공에서 걸어갈 수 있는 거리 지도 */
+function adMap(){const m=G.m,H=G.H,f=m.ok(H.x,H.z,0)?H:m.free(H.x,H.z,3);if(AD.D&&AD.D.length!==m.w*m.h)AD.D=null;AD.D=m.bfs(f.x,f.z,1e9,AD.D||undefined)}
+const adD=(x,z)=>{const m=G.m,D=AD.D;let b=-1;for(const[i,j]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const X=(x|0)+i,Z=(z|0)+j;if(X<0||Z<0||X>=m.w||Z>=m.h)continue;const d=D[Z*m.w+X];if(d>=0&&(b<0||d<b))b=d}return b};
+/* 멀면 길찾기 한도를 넘으므로 길 가운데 100칸 앞까지만 끊어서 감 */
+function adGo(x,z){const m=G.m,W=m.w,D=AD.D;let d=adD(x,z);if(d>100){const p=m.free(x,z,3);let c=(p.z|0)*W+(p.x|0);for(let k=0;k<2000&&D[c]>100;k++){let n=c;for(const o of[1,-1,W,-W])if(D[c+o]>=0&&D[c+o]<D[n])n=c+o;if(n===c)break;c=n}x=c%W+.5;z=(c/W|0)+.5}G.H.cmd=null;return goTo(x,z)}
+const adBow=()=>G.S.bow&&!G.S.repl&&!ammoHas();
+const ammoHas=()=>{const w=bs(G.S.w).ty==='bow'?'arr':'bol',s=sItem();return s&&s.b===w&&s.qt>0||G.c.inv.some(i=>i.b===w)};
+/* 이번에 쓸 기술: 때리는 것은 돌려 가며, 걸어 두는 것은 사이를 두고. 없으면 기본 공격 */
+const ADG={buff:25,curse:7,cry:8,wall:9,summon:12,trap:2.5,corpse:3,shift:9},ADN={nova:3,aoe:3.5,static:4,cone:3.2,hammer:2.2,whirl:5,leap:8};
+function adPick(t,d){const c=G.c,L=[];for(const v of[...Object.keys(c.hot).sort().map(k=>c.hot[k]),c.R,c.L])if(v>=0&&!L.includes(v))L.push(v);const see=G.m.los(G.H.x,G.H.z,t.x,t.z,0),A=[];let need=0;
+ for(const i of L){const s=hsk(i);if(!s||s.ps||/^(aura|tele)$/.test(s.k)||!skOk(i,1))continue;const g=ADG[s.k]||(s.k==='aim'&&s.cr?8:0);
+  if(g){if((AD.cd[i]||0)>G.t)continue;if(s.k==='shift'&&(G.form||!L.some(q=>hsk(q).form&&hsk(q).k!=='shift')))continue;if(s.k==='corpse'&&!corpseAt(t.x,t.z,s))continue;if(!see||d>9)continue;AD.cd[i]=G.t+g;return i}
+  const me=/^(melee|charge|finish|rush)$/.test(s.k)||s.k==='strafe'&&s.melee,r=me?99:ADN[s.k]||9;if(!me&&(!see||d>r)){need=1;continue}if(s.k==='rush'&&d<3)continue;A.push(i)}
+ if(A.length)return A[AD.ro++%A.length];return need?-9:-1}
+const adWant=d=>{if(d.gone||d.mine||d.t<.6||(d.aX||0)>G.t)return 0;if(d.i.gold)return 1;const b=bs(d.i);if(b.ty==='pot'&&/^(hp|mp|rj)$/.test(b.pt))return G.c.belt.filter(Boolean).length<beltN();if(AD.full>G.t)return 0;return b.cat==='q'||d.i.q>=2||/^(rune|gem|ammo)$/.test(b.ty)};
+function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(!H||!m)return;if(AD.H!==H||AD.m!==m){AD.H=H;AD.m=m;AD.tg=AD.dr=AD.ex=null;AD.rs=0;AD.tT=AD.pT=AD.yT=AD.full=0;AD.cd={};AD.gT=G.t}
+ if(H.dead){AD.st='쓰러짐';if(c.hc)return adSet(0,'한목숨 인물이라 자동 사냥을 끕니다');if(G.dieT>3&&!G.busy)revive();return}
+ /* 사람이 직접 하면 양보 */if(INP.l||INP.r||INP.hk>=0||INP.tb||INP.kj||INP.joy||H.joy||H.cmd&&!H.cmd.au||!$('pick').hidden){AD.yT=G.t+1.2;AD.st='직접 조작';AD.gT=G.t;return}if(AD.yT>G.t)return;
+ if(!G.town&&AD.pT<G.t&&(H.hp<S.mhp*.55||H.mp<S.mmp*.2)){const k=potPick();AD.pT=G.t+(k>=0?1.6:.6);if(k>=0)useBelt(k)}
+ if((AD.tT-=dt)>0||H.act||H.stT>0)return;
+ /* 1. 적 */let t=AD.tg;if(t&&(t.dead||!G.mobs.includes(t)))t=AD.tg=null;
+ AD.tT=t?.06:.2;if(!G.town&&(!t||(AD.wT||0)<G.t)){adMap();AD.wT=G.t+1;let b=null,bd=1e9;for(const u of G.mobs){if(u.dead||(u.aX||0)>G.t)continue;let d=adD(u.x,u.z);if(d<0)continue;if(u===t)d-=4;if(d<bd){bd=d;b=u}}if(b!==t){t=AD.tg=b;AD.gT=G.t;AD.gd=1e9;AD.gh=b?b.hp:0}}
+ /* 다쳤고 둘레가 조용하면 잠깐 쉬어 채움(쉬면 4초 뒤부터 빨리 참) */if(!G.town){const q=H.hp/S.mhp;if(q<.55)AD.rs=1;else if(q>.9)AD.rs=0;if(AD.rs&&!H.po&&!G.act_.some(u=>!u.dead&&dst(u,H)<9&&(u.wake||dst(u,H)<5))){AD.st='쉬는 중';H.cmd=null;H.path=null;AD.gT=G.t;return}}
+ /* 2. 떨어진 것: 코앞에 적이 없을 때만 */if(!t||dst(t,H)>5){let b=null,bd=12;for(const d of G.drops){if(!adWant(d))continue;const l=Math.hypot(d.x-H.x,d.z-H.z);if(l<bd&&(l<2||m.los(H.x,H.z,d.x,d.z,.3))){bd=l;b=d}}
+  if(b){AD.st='줍는 중';if(AD.dr!==b){AD.dr=b;AD.dT=G.t+5}if(AD.dT<G.t){b.aX=G.t+60;return}if(bd<1.15){H.path=null;if(!pickUp(b)){AD.full=G.t+30;b.aX=G.t+30}}else if(!H.path||H.adP!==b){H.adP=b;H.cmd=null;if(!goTo(b.x,b.z))b.aX=G.t+60}return}}
+ if(t){const d=dst(t,H);/* 6초 동안 가까워지지도 다치지도 않으면 잠시 제쳐 둠 */if(d<AD.gd-.5||t.hp<AD.gh){AD.gd=Math.min(AD.gd,d);AD.gh=t.hp;AD.gT=G.t}if(G.t-AD.gT>6){t.aX=G.t+20;AD.tg=null;H.cmd=null;H.path=null;return}
+  const walk=()=>{if(H.cmd||!H.path||H.adP!==t||(H.adT||0)<G.t){H.adP=t;H.adT=G.t+.5;if(!AD.D)adMap();if(!adGo(t.x,t.z)){t.aX=G.t+20;AD.tg=null}}};
+  if(t.und||d>10){AD.st=d>10?'찾아가는 중':'싸우는 중';return walk()}AD.st='싸우는 중';if(H.cmd)return;const i=adPick(t,d);if(i===-9)return walk();
+  if(i===-1){if(adBow())return adSet(0,'화살이 떨어져 자동 사냥을 끕니다');if(S.bow&&!m.los(H.x,H.z,t.x,t.z,0))return walk()}H.cmd={k:'sk',i,tg:t,x:t.x,z:t.z,au:1};return}
+ /* 3. 다 잡았으면 다음 지역. 창을 보는 동안에는 옮기지 않음 */if(UI.open.size){AD.st='창을 닫으면 다음 지역으로';H.path=null;return}
+ AD.st=G.town?'들판으로 가는 중':'다음 지역으로';if(!AD.D||AD.D.length!==m.w*m.h||(AD.wT||0)<G.t){adMap();AD.wT=G.t+1}
+ let e=null,bs_=1e9;for(const o of m.objs){if(o.k!=='exit'||!AREA[o.to])continue;const l=adD(o.x,o.z);if(l<0&&!m.los(H.x,H.z,o.x,o.z,0)&&Math.hypot(o.x-H.x,o.z-H.z)>3)continue;const v=(AD.vis[o.to]||0)*2+(o.bk?1:0)+(AREA[o.to].kind==='town'?3:0)+((AD.bad[m.A.id+o.to]||0)>G.t?100:0)+l*.001;if(v<bs_){bs_=v;e=o}}
+ if(!e||bs_>=100){AD.st='갈 곳이 없음';AD.tT=1;for(const u of G.mobs)u.aX=0;return}
+ const d=Math.hypot(e.x-H.x,e.z-H.z);if(AD.ex!==e){AD.ex=e;AD.eT=G.t+60}if(d<1.6){H.path=null;H.cmd=null;AD.vis[e.to]=(AD.vis[e.to]||0)+1;useObj(e);/* 막힌 문이면 한동안 다른 길 */if(!G.busy)AD.bad[m.A.id+e.to]=G.t+90;return}
+ if(AD.eT<G.t){AD.bad[m.A.id+e.to]=G.t+90;AD.ex=null;return}if(!H.path||H.adP!==e){H.adP=e;if(!adGo(e.x,e.z)){AD.bad[m.A.id+e.to]=G.t+30}}}
+
 /* ── g_main ── */
 /* 시작, 오가기, 임무, 누르기, 한 바퀴 */
 Object.assign(G,{act_:[],fr_:[],traps:[],storms:[],wards:[],flT:0,noMp:0,slow:0,slowMis:0,shake:0,town:0,boss:null,form:null,aurL:[],auraB:{},maps:{},ses:1,shop:{}});
@@ -3103,7 +3151,7 @@ function initInput(cv){cv.addEventListener('contextmenu',e=>e.preventDefault());
   if(k==='tab'||k==='m'){e.preventDefault();if(!e.repeat)MAPV.big^=1;return}const md=mvDir(k);if(md){e.preventDefault();MVK[k]=md;return}if(k===' ')e.preventDefault();if(e.repeat)return;
   const h=keySlot(k);if(h>=0){/* 기술을 고르는 창에서 누르면 그 글쇠에 넣음 */const w=!$('pick').hidden?TC.hv:UI.open.has('skill')?UI.sk.i:null;if(w!==null&&w!==undefined&&w>=0&&skl(w)>0&&!hsk(w).ps){for(const q in G.c.hot)if(G.c.hot[q]===w)delete G.c.hot[q];G.c.hot[h]=w;sfx('ui');say(`${KEYL()[h]} · ${hsk(w).nm}`);ui('all');save();return}const i=G.c.hot[h];if(i===undefined||G.H.dead||!$('pick').hidden)return;INP.hk=i;INP.hkk=k;INP.t=0;press(1);return}
   if(!$('pick').hidden)return;const p=PK[k]||(k==='a'&&'skill');if(p)return togglePanel(p);
-  if(k==='q')return quickPot(INP.sh);if(k==='t')return quickTP();if(k==='x')return swapW();if(k==='z'){G.run^=1;ui('run');return}if(k==='home')return camHome();if(k==='n'){$('says').textContent='';return}
+  if(k==='p'&&adKey())return;if(k==='q')return quickPot(INP.sh);if(k==='t')return quickTP();if(k==='x')return swapW();if(k==='z'){G.run^=1;ui('run');return}if(k==='home')return camHome();if(k==='n'){$('says').textContent='';return}
   if(k==='f'){if(UI.near&&!UI.open.size)$('ctx').click();return}
   if(k===' '){if(UI.open.size||MAPV.big){MAPV.big=0;closePanels()}else dodge()}});
  addEventListener('keyup',e=>{const k=kOf(e);if(k==='alt'){e.preventDefault();INP.alt=0}if(k==='control')INP.ct=0;if(k==='shift')INP.sh=0;delete MVK[k];if(INP.hkk===k){INP.hk=-1;INP.hkk=null;release()}});
@@ -3118,7 +3166,7 @@ function swapW(){const c=G.c;if(G.H.act)return;c.ws^=1;[c.L,c.L2]=[c.L2,c.L];[c.
 function resize(){if(!R)return;R.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.6:1.75)*PR.k*OPT.pr);R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ui('size')}
 const PR={k:1,ms:16,t:0};function autoPR(raw){PR.ms+=(Math.min(120,raw*1000)-PR.ms)*.03;PR.t-=raw;if(PR.t>0)return;PR.t=2.5;if(PR.ms>27&&PR.k>.6){PR.k=Math.max(.6,PR.k-.12);resize();PR.ms=20}else if(PR.ms<17.5&&PR.k<1&&!PR.dn){PR.k=Math.min(1,PR.k+.06);PR.dn=PR.k>=1;resize()}}
 /* ── 한 바퀴 ── */
-function step(dt){kbMove();{const d=INP.rd;if(d&&!d.on&&!d.hold&&performance.now()-d.t>220){d.hold=1;INP.r=1;INP.t=.1;press(1)}}velTick(dt);G.t+=dt;now+=dt;const H=G.H,m=G.m;INP.t-=dt;if(INP.t<=0&&(INP.l||INP.r||INP.hk>=0)&&!INP.tb){INP.t=.1;press(0)}else if(INP.tb&&INP.t<=0){INP.t=.12;autoCast(INP.tb===1?G.c.L:INP.hk)}
+function step(dt){kbMove();adTick(dt);{const d=INP.rd;if(d&&!d.on&&!d.hold&&performance.now()-d.t>220){d.hold=1;INP.r=1;INP.t=.1;press(1)}}velTick(dt);G.t+=dt;now+=dt;const H=G.H,m=G.m;INP.t-=dt;if(INP.t<=0&&(INP.l||INP.r||INP.hk>=0)&&!INP.tb){INP.t=.1;press(0)}else if(INP.tb&&INP.t<=0){INP.t=.12;autoCast(INP.tb===1?G.c.L:INP.hk)}
  heroTick(dt);if(!G.m||G.busy)return;if(!G.town){mobTick(dt);skTick(dt)}else{G.act_=[];G.fr_=[H];if((G.flT-=dt)<=0||!FLOW.d){G.flT=.3;flowTo(m,H.x,H.z,44)}for(const p of G.pets)if(!p.dead)unitTick(p,dt,[],[]);skTick(dt)}misTick(dt);fldTick(dt);wallTick(dt);dropTick(dt);
  const mc=G.c.merc;if(mc&&!mc.dead){const p=G.pets.find(q=>q.merc);if(p){mc.hp=p.hp;if(p.dead){mc.dead=1;say(mc.n+'이(가) 쓰러졌습니다. 마을에서 되살릴 수 있습니다',3);ui('all')}}}
  if(H.joy&&!H.dead){const e=m.objs.find(o=>(o.k==='exit'||o.k==='portal')&&Math.hypot(o.x-H.x,o.z-H.z)<1.05);if(e){if(G.arm){G.arm=0;useObj(e)}}else G.arm=1}
@@ -3133,7 +3181,7 @@ function bgInit(){const f=()=>{try{bgTick()}catch(e){console.error('가려진 �
 let fN=0;function loop(){requestAnimationFrame(loop);const t=performance.now();if(t-BG.t<200)BG.slow=0;BG.t=t;if(BG.slow&&bgOk())bgTick();const raw=Math.min(.25,(t-(G.last||t))/1000);G.last=t;if(!G.on||!G.m||G.busy){if(!G.busy)musicTick(raw);return}frame(raw)}
 function frame(raw){let dt=Math.min(.05,raw);if(G.slow>0){G.slow-=raw;dt*=.35}if(!G.paused){step(dt);if(!G.m||G.busy||!G.c)return;fxTick(dt);touchTick(dt)}camTick(dt);drawUnits(G.paused?0:dt);tickLights(G.m,G.H.x,G.H.z,G.S.rad+(G.m.A.kind==='field'?2:0),dt,CAMD.D);govern(raw);autoPR(raw);if(OPT.sh&&(fN++&1)&&Q<.7)R.shadowMap.autoUpdate=false;else R.shadowMap.autoUpdate=true;atmTick(G.H.x,G.H.z,dt);gRender();hudTick(dt);talkTick(dt);musicTick(dt)}
 /* ── 켜기 ── */
-async function boot(){const bar=(k,t)=>{$('ldb').style.width=Math.round(k*100)+'%';$('ldt').textContent=t};try{while(sc.children.length)sc.remove(sc.children[0]);const cv=$('cv');R=new T.WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<2,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!!OPT.sh;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=true;resize();initLights();initInput(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();location.reload()});bar(.15,'몸짓을 불러오는 중');await loadAnim();bar(.45,'그림을 불러오는 중');const im=['ui/items.webp','ui/skills.webp','ui/itemsa.webp','ui/sc_title.webp'].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}));let n=0;im.forEach(p=>p.then(()=>bar(.45+.4*(++n/im.length),'그림을 불러오는 중')));await Promise.all(im);bar(.9,'빛과 불을 준비하는 중');try{warmFx()}catch(e){console.warn('미리 준비',e)}bar(1,'다 되었습니다');initUpd();const rs_=await upResume();$('load').hidden=true;if(!rs_)titleUI();addEventListener('pagehide',()=>G.c&&!G.H.dead&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden)G.c&&save();else if(!bgOk())G.last=performance.now();bgAu()});bgInit();loop()}catch(e){console.error(e);$('ldt').textContent='이 기기에서 3D 화면을 열지 못했습니다. 다른 브라우저로 열어 주세요.'}}
+async function boot(){const bar=(k,t)=>{$('ldb').style.width=Math.round(k*100)+'%';$('ldt').textContent=t};try{while(sc.children.length)sc.remove(sc.children[0]);const cv=$('cv');R=new T.WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<2,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!!OPT.sh;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=true;resize();initLights();initInput(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();location.reload()});bar(.15,'몸짓을 불러오는 중');await loadAnim();bar(.45,'그림을 불러오는 중');const im=['ui/items.webp','ui/skills.webp','ui/itemsa.webp','ui/sc_title.webp'].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}));let n=0;im.forEach(p=>p.then(()=>bar(.45+.4*(++n/im.length),'그림을 불러오는 중')));await Promise.all(im);bar(.9,'빛과 불을 준비하는 중');try{warmFx()}catch(e){console.warn('미리 준비',e)}bar(1,'다 되었습니다');adInit();initUpd();const rs_=await upResume();$('load').hidden=true;if(!rs_)titleUI();addEventListener('pagehide',()=>G.c&&!G.H.dead&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden)G.c&&save();else if(!bgOk())G.last=performance.now();bgAu()});bgInit();loop()}catch(e){console.error(e);$('ldt').textContent='이 기기에서 3D 화면을 열지 못했습니다. 다른 브라우저로 열어 주세요.'}}
 boot();
 
 /* ── g_touch ── */

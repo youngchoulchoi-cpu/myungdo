@@ -8,7 +8,7 @@ moor:{f:'tx_moor',f2:'tx_moor_b',w:'tx_rock',fog:0x0c1016,sky:0x7088b8,gnd:0x2c2
 grave:{f:'tx_moor_b',f2:'tx_moor',w:'tx_rock',fog:0x0d1118,sky:0x7a8cb8,gnd:0x2a2822,sun:[0xa8bcec,1.5],trees:['dead','pine'],gr:'grass',gc:0x7c7a58,rock:0x62625e,ex:['mound','stele'],fd:[18,42]},
 pine:{f:'tx_green',f2:'tx_moor_b',w:'tx_rock',fog:0x0a100e,sky:0x6c88a0,gnd:0x20261c,sun:[0x9cc0d8,1.4],trees:['pine','pine','pine'],gr:'grass',gc:0x7a9058,rock:0x4c524c,dn:1.5,fd:[16,38]},
 marsh:{f:'tx_swamp',f2:'tx_moor',w:'tx_rock',fog:0x0b1210,sky:0x6a8a88,gnd:0x20281e,sun:[0xa0c8c0,1.3],trees:['dead','willow'],gr:'reed',gc:0x767848,rock:0x4a5048,liq:0x10201c,pond:.3,fd:[15,36]},
-dry:{f:'tx_dry',f2:'tx_moor_b',w:'tx_rock',fog:0x2a2016,sky:0xc8a878,gnd:0x5a4024,sun:[0xffd09a,1.9],trees:['dead'],gr:'grass',gc:0xb09048,rock:0x9a7a50,ex:['tombm'],dn:.4,fd:[22,52],day:1},
+dry:{f:'tx_dry',f2:'tx_moor_b',w:'tx_rock',fog:0x2a2016,sky:0xc8a878,gnd:0x5a4024,gd:0x8a7a68,sun:[0xffd09a,1.7],trees:['dead'],gr:'grass',gc:0xb09048,rock:0x9a7a50,ex:['tombm'],dn:.4,fd:[22,52],day:1},
 swamp:{f:'tx_swamp',f2:'tx_moor',w:'tx_rock',fog:0x101c18,sky:0x7cb0a0,gnd:0x24301c,sun:[0xb8e0c8,1.5],trees:['willow','bamboo','pine'],gr:'reed',gc:0x5a7440,rock:0x48544a,liq:0x12302a,pond:.38,dn:1.4,fd:[16,40]},
 hell:{f:'tx_hell',f2:'tx_cave',w:'tx_rock',fog:0x140606,sky:0x8a3a28,gnd:0x3a120a,sun:[0xff9060,1.3],trees:['dead'],gr:'lily',gc:0x8c1414,rock:0x2c2020,liq:0xff4a10,pond:.3,lava:1,ex:['spike'],dn:.6,fd:[18,44]},
 lava:{f:'tx_hell',f2:'tx_hell',w:'tx_rock',fog:0x180603,sky:0xa04020,gnd:0x501808,sun:[0xffa060,1.3],trees:[],gr:'lily',gc:0x7c1010,rock:0x241a1a,liq:0xff5a10,pond:.42,lava:1,ex:['spike'],torch:0xff5a20,fd:[18,42]},

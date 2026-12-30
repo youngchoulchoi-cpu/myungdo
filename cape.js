@@ -19,7 +19,9 @@ function mkCape0(o){const src=o.parts.cape;let top=-9,mx=0;const pts=[];src.trav
  const tj=Math.max(1,Math.round((Y-1)/26)),ti=1;for(let j=0;j<Y-1;j++)for(let i=0;i<X-1;i++){const e=j*X+i;(i<ti||i>=X-1-ti||j>=Y-1-tj?b:a).push(e,e+X,e+1,e+1,e+X,e+X+1)}
  g.setAttribute('position',new T.BufferAttribute(new Float32Array(X*Y*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('normal',new T.BufferAttribute(new Float32Array(X*Y*3),3).setUsage(T.DynamicDrawUsage));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.BufferAttribute(new Float32Array(X*Y*3).fill(1),3));g.setIndex([...a,...b]);g.addGroup(0,a.length,0);g.addGroup(a.length,b.length,1);
  c.g=g;typeof ckGeo==='function'&&ckGeo(c,g);const m=c.m=new T.Mesh(g);m.frustumCulled=false;m.castShadow=true;m.receiveShadow=!o.opt.low;m.updateMatrixWorld=function(){this.matrixWorld.identity()};o.g.add(m);return c}
-function capeOn(o,on,n,rar,mob){if(on&&!o.cloth)o.cloth=mkCape(o);const c=o.cloth;if(!c)return;c.m.visible=!!on;if(on){c.m.material=[mat('cape',n,o.f,rar,mob),mat('gold',n,o.f,rar,mob)];CAPES.add(c)}else CAPES.delete(c)}
+/* 망토 금단: 천이 움직여도 무늬가 미끄러지지 않게 천 자리표를 쓰는 금 */
+const GDC=new Map(),goldC=g=>{let m=GDC.get(g.uuid);if(!m){m=g.clone();m.userData={uvm:1};GDC.set(g.uuid,m)}return m};
+function capeOn(o,on,n,rar,mob){if(on&&!o.cloth)o.cloth=mkCape(o);const c=o.cloth;if(!c)return;c.m.visible=!!on;if(on){c.m.material=[mat('cape',n,o.f,rar,mob),goldC(mat('gold',n,o.f,rar,mob))];CAPES.add(c)}else CAPES.delete(c)}
 // 긴 치마 바깥선: 골반에서 내려온 높이와 옆자리마다 치마가 뒤로 부푼 거리
 function capeHv(c,px,py,pz,S,l2){const H=cHF,D=Math.min((cHP.y+.06*S-py)/S,.95);if(D<=0)return l2;const X=((px-cHP.x)*H.z-(pz-cHP.z)*H.x)/S,R_=.185+c.hv*D,w=clamp(X/.22+.5,0,1),a=c.hvR+(c.hvL-c.hvR)*w,y=R_*R_-X*X;return y>0?Math.min(l2,(.02-Math.sqrt(y)+Math.sin(a)*D)*S):l2}
 function capeStep(c,h,s,g0,wx,wz,t){const{p,q,n,N,NX,NY,cs,cap}=c,G=17*Math.max(1,s*.75)*h*h,S=s*c.S0;

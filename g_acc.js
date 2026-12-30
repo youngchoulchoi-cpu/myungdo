@@ -15,7 +15,7 @@ const accOk=c=>{try{const n=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!c||type
 const accBak=(c,why)=>{if(!c)return;const l=(LS.get('mdo.bak',[])||[]).filter(q=>!(q.c&&q.c.id===c.id&&q.c.t===c.t));l.unshift({at:Date.now(),why,c});while(l.length&&!LS.set('mdo.bak',l.slice(0,6))&&l.length>1)l.pop()};
 /* ── 서버 기록과 맞추기 ── 마지막으로 맞춘 뒤 한쪽만 바뀌었으면 그쪽을, 둘 다 바뀌었으면 사람에게 물음. 덮이는 쪽은 사본을 남김
    지금 하고 있는 인물은 서버 쪽이 바뀌었으면 늘 물음(하던 것을 몰래 바꾸지 않음). 0 을 돌려주면 나중에 고르기로 한 것 */
-async function accMerge(d,own){const all=d&&Array.isArray(d.ch)?d.ch:[],sv=[],bad=[];for(const c of all)accOk(c)?sv.push(sfOne(c)):bad.push(c);if(bad.length)console.warn('계정 기록 가운데 열 수 없는 인물',bad.length);
+async function accMerge(d,own){const all=d&&Array.isArray(d.ch)?d.ch:[],sv=[],bad=[];/* 서명을 먼저 보고, 빠진 값을 채운 뒤 다시 서명함 */for(const c of all){const g=sfOne(c);if(accOk(g)){g._z=sfSig(g);sv.push(g)}else bad.push(c)}if(bad.length)console.warn('계정 기록 가운데 열 수 없는 인물',bad.length);
  const lo=own||accL(),out=[],back=[];let quit=0;for(const id of new Set([...lo,...sv].map(c=>c.id))){const S=sv.find(c=>c.id===id),L=lo.find(c=>c.id===id);let b=ACC.b[id];const cur=G.c&&G.c.id===id;if(bad.some(c=>c&&c.id===id)){if(L)out.push(L);continue}if(S&&ACC.s[id]===S.t)b=S.t;
   if(S&&L){if(S.t===L.t||S.t===b){out.push(L);continue}if(L.t===b&&!cur){back.push([L,'다른 기기에서 이어 한 기록으로 바뀜']);out.push(S);continue}const v=await accAsk(L,S);if(v===0)return 0;if(v===1){back.push([S,'이 기기의 기록을 고름']);out.push(L)}else{back.push([L,'다른 기기의 기록을 고름']);out.push(S);if(cur)quit=1}}
   else if(S){if(b===S.t)continue;out.push(S)}else{if(b===L.t&&!cur){back.push([L,'다른 기기에서 지움']);continue}out.push(L)}}

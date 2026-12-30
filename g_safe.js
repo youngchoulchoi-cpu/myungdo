@@ -8,13 +8,13 @@ function sfH(s,h){let a=0xdeadbeef^h,b=0x41c6ce57^h;for(let i=0;i<s.length;i++){
 const sfSig=c=>{const s=sfCan(JSON.parse(JSON.stringify(c)));return sfH(s,NEEDXP[37]%99991)+sfH(s.length+s,NEEDXP[61]%99989)};
 const sfLv=x=>{let l=1;while(l<99&&x>=NEEDXP[l+1])l++;return l},sfSum=a=>Array.isArray(a)?a.reduce((x,y)=>x+(+y||0),0):0;
 /* 얻을 수 있는 가장 많은 점수(임무 보상은 세 난이도 모두 받은 것으로 넉넉히) */
-const sfPt=l=>5*(l-1)+20,sfSp=l=>l+16,sfTop=c=>{const k=+c.kills||0,p=+c.play||0;let l=sfLv(+c.xp||0);if(l>=10)l=Math.min(l,Math.max(9,Math.floor(k)),Math.max(9,Math.floor(p/15)));return l};
+const sfPt=l=>5*(l-1)+20,sfSp=l=>l+16,sfTop=c=>{const k=+c.kills||0,p=+c.play||0;let l=sfLv(+c.xp||0);if(l>=10)l=Math.min(l,Math.max(9,Math.floor(k)),Math.max(9,Math.floor(p/6)));return l};
 const sfOdd=c=>c.lv>sfTop(c)||sfSum(c.st)-sfSum(HERO[c.cls].st)+(+c.pt||0)>sfPt(c.lv)||sfSum(c.sk)+(+c.sp||0)>sfSp(c.lv);
 /* 규칙에 맞게: 레벨은 경험치·잡은 수·한 시간이 허락하는 만큼, 넘치는 점수만 거둠 */
 function sfFix(o){const c=JSON.parse(JSON.stringify(o)),h=HERO[c.cls],l=sfTop(c);if(c.lv>l)c.lv=l;if(sfLv(c.xp)>c.lv)c.xp=NEEDXP[c.lv];
  const p=sfSum(c.st)-sfSum(h.st)+(+c.pt||0);if(p>sfPt(c.lv)){c.st=h.st.slice();c.pt=sfPt(c.lv)-20}const s=sfSum(c.sk)+(+c.sp||0);if(s>sfSp(c.lv)){c.sk=c.sk.map(()=>0);c.sp=c.lv-1;c.fs=0;c.L=c.R=-1;c.L2=c.R2=-1;c.hot={};c.aura=-1}return c}
 /* 마지막으로 멀쩡했던 사본에서 자연스럽게 자란 것인가 */
-const sfGrow=(c,g)=>{const d=c.lv-g.lv;return d<3||(c.kills-g.kills)>=d*3&&(c.play-g.play)>=d*15};
+const sfGrow=(c,g)=>{const d=c.lv-g.lv;return d<3||(c.kills-g.kills)>=d*3&&(c.play-g.play)>=d*6};
 function sfOne(c){if(!c||typeof c!=='object'||!HERO[c.cls]||!Array.isArray(c.sk)||!Array.isArray(c.st))return c;const ok=c._z&&c._z===sfSig(c),odd=sfOdd(c);let r=c;
  if(!(ok&&!odd)){const G_=LS.get('mdo.ok',{})||{},q=G_[c.id],g=q&&q._z===sfSig(q)&&!sfOdd(q)?q:null,now=Date.now();
   /* 서명 없는 옛 기록, 또는 옛 판을 켜 둔 다른 탭이 이어 적은 기록은 받아들임(정해진 날까지) */

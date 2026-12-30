@@ -37,7 +37,8 @@ else if(id<2.5){q=p*1.15;tri(tR,tRn,q,n,c,g);l=pow(clamp(c.g*30.,0.,3.),.55);k*=
 else if(id<3.5){float r=smoothstep(.38,.6,z2.r*.6+z1.g*.4);k=mix(mix(k,vec3(dot(k,vec3(.333))),.25)*(.45+z2.b*.5),vec3(.1,.045,.02)*(.5+z2.g),r*.62);gR=mix(.36,.9,r);gM=mix(.72,.1,r);gG=vec3(z2.r-.5,z2.g-.5,z2.b-.5)*.22;}
 else if(id<4.5){q=p*vec3(1.5,.42,1.5);tri(tR,tRn,q,n,c,g);l=clamp(c.g*30.,0.,3.);k=mix(k,vec3(dot(k,vec3(.333))),.35)*(.28+l*.62);gG=-g*vec3(1.7,.6,1.7);gR=.95;}
 else if(id<5.5){float a=smoothstep(.42,.66,z2.r*.5+z1.r*.5);k=mix(k,vec3(dot(k,vec3(.333))),.45)*(.36+z2.g*.45)*(.75+.5*texture2D(nz,vec2(.3,p.y*1.6)).r);k=mix(k,vec3(.10,.08,.06)*(.5+z2.g),a*.5);gR=.38+a*.45;gG=vec3(0.,texture2D(nz,vec2(.7,p.y*3.)).g-.5,0.)*.25;}
-else if(id<6.5){q=p*.8;tri(tR,tRn,q,n,c,g);k*=(.72+pow(clamp(c.g*30.,0.,3.),.4)*.2)*(.7+z1.r*.5);gG=-g*.16;gR=.95;}
+else if(id<6.5){q=p*.8;tri(tR,tRn,q,n,c,g);float r6=pow(clamp(c.g*30.,0.,3.),.4),st=texture2D(nz,vec2((p.x+p.z)*2.1,p.y*.17)).r,pl=smoothstep(.60,.66,z1.r*.55+z2.r*.5),cr=(1.-smoothstep(.0,.028,abs(z2.b-.5)))*smoothstep(.45,.6,z1.b);
+k*=(.5+r6*.2)*(.62+z1.r*.45);k*=mix(vec3(1.),vec3(.62,.55,.46),smoothstep(.45,.75,st)*.75);k*=1.-cr*.55;/* 벗겨진 자리에 짚 섞인 흙벽 */vec3 md=vec3(.15,.095,.055)*(.55+r6*.5)*(.6+.8*texture2D(nz,p.xy*vec2(9.,2.)+p.z*5.).r);k=mix(k,md,pl);gG=-g*mix(.22,.7,pl)+vec3(0.,cr*.2,0.);gR=.96;}
 else if(id<7.5){float a=texture2D(nz,vec2(p.x*5.+p.y*.7,p.z*.8)).r,b=texture2D(nz,vec2(p.x*13.,p.z*1.7+p.y)).g;k*=.25+a*.75+b*.65;gG=vec3((a-.5)*1.1,0.,(b-.5)*.8);gR=1.;}
 else if(id<8.5){k*=.6+z2.r*.65;gR=.6;gG=(z2-.5)*.25;}
 else if(id<10.5){k*=.5;gR=.05;gM=.1;gG=vec3(sin(p.x*9.+gt_*1.7),0.,cos(p.z*8.-gt_*1.4))*.05;}

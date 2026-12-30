@@ -11,9 +11,22 @@ def feat(m,hop=882,n=4096):
     for i in range(0,len(V),512):
         A=np.abs(np.fft.rfft(V[i:i+512]*w,axis=1));o.append(np.stack([A[:,ix==k].sum(1) if (ix==k).any() else np.zeros(len(A)) for k in range(1,73)],1))
     X=np.log1p(np.concatenate(o));D=np.maximum(0,np.diff(X,axis=0,prepend=X[:1]));X=np.concatenate([X/ X.std(),1.5*D/D.std()],1);return X.astype('f4')
-def go(k,src,out):
-    raw=subprocess.run(['ffmpeg','-v','error','-i',f'{src}/{k}.mp3','-f','f32le','-ac','2','-ar',str(R),'-'],capture_output=True).stdout
-    x=np.frombuffer(raw,'f4').reshape(-1,2).astype('f8');(a0,a1),(l0,l1),db=S[k];X=feat(x.mean(1)[::2].astype('f4'));fr=50;W=int(3*fr) # 앞뒤 3초
+def tone(x,want=.33):
+    """80Hz 아래가 너무 많으면 덜어 냄: 웅웅거려 다른 악기를 덮지 않게"""
+    # 한 스피커로 들어도 소리가 지워지지 않게 좌우 차이를 가운데의 70%까지만
+    m=x.mean(1);d=(x[:,0]-x[:,1])/2;w=np.sqrt((d@d)/(m@m));d=d*min(1,.7/w);x=np.stack([m+d,m-d],1)
+    n=len(x);f=np.fft.rfftfreq(n,1/R);X=np.fft.rfft(x,axis=0);p=(np.abs(X)**2).sum(1);q=p[f<80].sum()/p.sum();g=1.
+    if q>want:g=max(.22,np.sqrt(want/(1-want)*(1-q)/q))
+    hp=1/np.sqrt(1+(26/np.maximum(f,1e-3))**6);sh=g+(1-g)/(1+(np.maximum(f,1e-3)/85)**-4)
+    # 고음을 전문 녹음 수준에 맞춤: 2kHz 위 5%, 8kHz 위 0.4% 를 크게 넘으면 눌러 날카롭지 않게
+    P=p*(hp*sh)**2;T=P.sum();h=P[f>2000].sum()/T;a=P[f>8000].sum()/T;gh=np.clip(np.sqrt(.05/h),.55,1.2);ga=np.clip(np.sqrt(.004/max(a*gh*gh,1e-9)),.4,1.)
+    hi=(1+(gh-1)/(1+(np.maximum(f,1)/2200)**-2))*(1+(ga-1)/(1+(np.maximum(f,1)/8000)**-3))
+    return np.fft.irfft(X*(hp*sh*hi)[:,None],n,axis=0),q,g
+def go(k,src,out,file=None,spec=None):
+    raw=subprocess.run(['ffmpeg','-v','error','-i',file or f'{src}/{k}.mp3','-f','f32le','-ac','2','-ar',str(R),'-'],capture_output=True).stdout
+    x=np.frombuffer(raw,'f4').reshape(-1,2).astype('f8');(a0,a1),(l0,l1),db=spec or S[k];sq=0
+    if file:x,sq,_=tone(x)
+    X=feat(x.mean(1)[::2].astype('f4'));fr=50;W=int(3*fr) # 앞뒤 3초
     best=(1e9,0,0);M=[];C=np.arange(int(a0*fr),int(a1*fr),2)
     for L in range(int(l0*fr),int(l1*fr)):
         hi=min(C[-1]+W,len(X)-L-fr*4)
@@ -27,6 +40,7 @@ def go(k,src,out):
     if pk>.95:y=np.where(np.abs(y)>.7,np.sign(y)*(.7+.25*np.tanh((np.abs(y)-.7)/.25)),y)
     h=int(.5*R);y=np.concatenate([y[-h:],y,y[:h]]);p=f'{out}/m_{k}.mp3'
     subprocess.run(['ffmpeg','-v','error','-y','-f','f32le','-ac','2','-ar',str(R),'-i','-','-codec:a','libmp3lame','-q:a','2',p],input=y.astype('f4').tobytes())
-    print(f'{k} 시작 {a/R:.2f} 길이 {(b-a)/R:.5f} 닮음차 {q:.3f}(아무 자리 {np.median(M):.2f}) 겹침 {cf/R:.2f} 파형 {co:.2f} 봉우리 {pk:.2f} 크기 {os.path.getsize(p)/1e6:.2f}MB',flush=True)
+    r_=dict(k=k,sec=round((b-a)/R,5),at=round(a/R,2),q=round(q/float(np.median(M)),3),cf=round(cf/R,2),pk=round(float(pk),2),mb=round(os.path.getsize(p)/1e6,2),sub=round(float(sq),2))
+    print(f'{k} 시작 {a/R:.2f} 길이 {(b-a)/R:.5f} 닮음차 {q:.3f}(아무 자리 {np.median(M):.2f}) 겹침 {cf/R:.2f} 파형 {co:.2f} 봉우리 {pk:.2f} 크기 {os.path.getsize(p)/1e6:.2f}MB',flush=True);return r_
 if __name__=='__main__':
     for k in sys.argv[3:] or S:go(k,sys.argv[1],sys.argv[2])

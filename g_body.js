@@ -101,6 +101,6 @@ float a=max(dot(diffuseColor.rgb,W3),.002),b=dot(outgoingLight,W3)/a,av=dot(ls,W
 
 /* 머리카락 그림자가 얼굴에 거칠게 얼룩지지 않게 함 */
 const faceSh=q=>{const m=Array.isArray(q.material)?q.material[0]:q.material,s=m&&m.map&&m.map.image&&m.map.image.src||'';if(/hair/.test(s))q.castShadow=false;else if(/nb_h/.test(s))q.receiveShadow=false};
-/* 비율과 얼굴: 위에서 내려다봐도 8등신으로 보이게 머리를 조금 줄이고, 남자 얼굴은 턱선·콧대·눈매를 다듬음(직접 꾸민 값이 있으면 건드리지 않음) */
+/* 비율과 얼굴: 키를 머리 길이(정수리~턱)로 나눠 8등신이 되게 머리 크기를 맞추고(원래 여자 8.8, 남자 8.2), 남자 얼굴은 턱선·콧대·눈매를 다듬음(직접 꾸민 값이 있으면 건드리지 않음) */
 const FINE={ja_x:-8,jl_x:-7,bu_x:-9,ch_z:5,na_z:7,dr_z:2,tp_z:2,al_x:-6,br_z:5,ey_x:6,ey_z:-2,ck_z:4,fc_z:2,up_z:4,lp_z:6,gl_z:2};
-{const f=makeChar;makeChar=async function(p){if(p&&p.ap&&!p.ap[0]&&p.ap[4]>9){const a=p.ap.slice();while(a.length<14+LKV.length)a.push(0);if(!SCP.K.some((k,i)=>a[30+i]))for(const k in FINE){const i=LKV.indexOf(k);if(i>=0)a[14+i]=FINE[k]}p={...p,ap:a}}const o=await f(p);if(o.bones.head&&!o.hd8){o.hd8=1;o.bones.head.scale.multiplyScalar(.95)}if(p&&p.low)o.g.traverse(q=>{if(q.isMesh){faceSh(q);for(const m of Array.isArray(q.material)?q.material:[q.material])matUp(m)}});return o}}
+{const f=makeChar;makeChar=async function(p){if(p&&p.ap&&!p.ap[0]&&p.ap[4]>9){const a=p.ap.slice();while(a.length<14+LKV.length)a.push(0);if(!SCP.K.some((k,i)=>a[30+i]))for(const k in FINE){const i=LKV.indexOf(k);if(i>=0)a[14+i]=FINE[k]}p={...p,ap:a}}const o=await f(p);if(o.bones.head&&!o.hd8){o.hd8=1;o.bones.head.scale.multiplyScalar(o.nb?1.09:1.02)}if(p&&p.low)o.g.traverse(q=>{if(q.isMesh){faceSh(q);for(const m of Array.isArray(q.material)?q.material:[q.material])matUp(m)}});return o}}

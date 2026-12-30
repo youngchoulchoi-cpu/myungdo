@@ -1707,7 +1707,8 @@ function misFx(m,dt){m.ft_=(m.ft_||0)+dt;const g=Q<1?.055:.03;if(m.ft_<g)return;
 {const f=boom;boom=function(s,l,x,z,not){f(s,l,x,z,not);try{const c=EC[s.e]||0xffe0b0,r=s.aoe||2;if(!fxOk(2))return;circle(x,z,r*.9,c,.7);later(()=>wave(x,z,r*1.25,c,.42),.09);for(let i=0;i<14*Q;i++){const a=rf(0,TAU);part(x+Math.cos(a)*r*.2,.3,z+Math.sin(a)*r*.2,Math.cos(a)*rf(.5,2.4),rf(5,11),Math.sin(a)*rf(.5,2.4),rf(.5,1),rf(.1,.2),i%3?c:0xffffff,11,.6,1)}G.shake=Math.max(G.shake||0,Math.min(.2,.05+r*.03))}catch(e){fxErr(e)}}}
 {const f=ringNova;ringNova=function(x,z,R_,e,g,o={}){f(x,z,R_,e,g,o);try{const c=o.c||EC[e];if(!fxOk(2))return;circle(x,z,Math.min(3.4,R_*.5),c,.8);pillar(x,z,.9,3.6,c,.45);later(()=>wave(x,z,R_*.75,c,.4),.12)}catch(e){fxErr(e)}}}
 /* 처음 쓰는 기술에서 멈칫하지 않게, 지역에 들어올 때 이펙트 셰이더를 한 번에 준비해 둠 */
-let fxW=0;function fxWarm(){if(fxW)return;fxW=1;const g=new T.Group(),ms=Object.keys(FXK).map(k=>fxS(k,0xffffff,k==='circ'?{map:circT}:k==='crack'?{map:crackT}:{}));ms.push(fxM(0xffffff));for(const m of ms){const o=new T.Mesh(m.defines&&m.defines.RB?ribG(4,1):flat,m);o.frustumCulled=false;g.add(o)}splat(0,0,.01,0);g.position.y=-60;sc.add(g);R.compile(sc,cam);sc.remove(g);for(const m of ms)freeM(m)}
+/* 무기를 휘두른 자국은 띠 셰이더를 바꿔 쓴 것이라 따로 준비해야 첫 칼질에서 멈칫하지 않음. fxWT 는 준비한 셰이더가 버려지지 않게 붙들어 둠 */
+let fxW=0,fxWT=null;function fxWarm(){if(fxW)return;fxW=1;const g=new T.Group(),ms=Object.keys(FXK).map(k=>fxS(k,0xffffff,k==='circ'?{map:circT}:k==='crack'?{map:crackT}:{}));ms.push(fxM(0xffffff));{const o={},t=trailFor(o,0xffffff);trails.splice(trails.indexOf(t),1);sc.remove(t.m);fxWT=t.m.material}for(const m of[...ms,fxWT]){const o=new T.Mesh(m.defines&&m.defines.RB?ribG(4,1):flat,m);o.frustumCulled=false;o.layers.enable(1);g.add(o)}splat(0,0,.01,0);g.position.y=-60;sc.add(g);R.compile(sc,cam);try{gRender()}finally{sc.remove(g)}for(const m of ms)freeM(m)}
 {const f=enter;enter=async function(...a){const r=await f(...a);try{fxWarm()}catch(e){fxErr(e)}return r}}
 
 /* ── g_body ── */
@@ -1813,9 +1814,9 @@ float a=max(dot(diffuseColor.rgb,W3),.002),b=dot(outgoingLight,W3)/a,av=dot(ls,W
 
 /* 머리카락 그림자가 얼굴에 거칠게 얼룩지지 않게 함 */
 const faceSh=q=>{const m=Array.isArray(q.material)?q.material[0]:q.material,s=m&&m.map&&m.map.image&&m.map.image.src||'';if(/hair/.test(s))q.castShadow=false;else if(/nb_h/.test(s))q.receiveShadow=false};
-/* 비율과 얼굴: 위에서 내려다봐도 8등신으로 보이게 머리를 조금 줄이고, 남자 얼굴은 턱선·콧대·눈매를 다듬음(직접 꾸민 값이 있으면 건드리지 않음) */
+/* 비율과 얼굴: 키를 머리 길이(정수리~턱)로 나눠 8등신이 되게 머리 크기를 맞추고(원래 여자 8.8, 남자 8.2), 남자 얼굴은 턱선·콧대·눈매를 다듬음(직접 꾸민 값이 있으면 건드리지 않음) */
 const FINE={ja_x:-8,jl_x:-7,bu_x:-9,ch_z:5,na_z:7,dr_z:2,tp_z:2,al_x:-6,br_z:5,ey_x:6,ey_z:-2,ck_z:4,fc_z:2,up_z:4,lp_z:6,gl_z:2};
-{const f=makeChar;makeChar=async function(p){if(p&&p.ap&&!p.ap[0]&&p.ap[4]>9){const a=p.ap.slice();while(a.length<14+LKV.length)a.push(0);if(!SCP.K.some((k,i)=>a[30+i]))for(const k in FINE){const i=LKV.indexOf(k);if(i>=0)a[14+i]=FINE[k]}p={...p,ap:a}}const o=await f(p);if(o.bones.head&&!o.hd8){o.hd8=1;o.bones.head.scale.multiplyScalar(.95)}if(p&&p.low)o.g.traverse(q=>{if(q.isMesh){faceSh(q);for(const m of Array.isArray(q.material)?q.material:[q.material])matUp(m)}});return o}}
+{const f=makeChar;makeChar=async function(p){if(p&&p.ap&&!p.ap[0]&&p.ap[4]>9){const a=p.ap.slice();while(a.length<14+LKV.length)a.push(0);if(!SCP.K.some((k,i)=>a[30+i]))for(const k in FINE){const i=LKV.indexOf(k);if(i>=0)a[14+i]=FINE[k]}p={...p,ap:a}}const o=await f(p);if(o.bones.head&&!o.hd8){o.hd8=1;o.bones.head.scale.multiplyScalar(o.nb?1.09:1.02)}if(p&&p.low)o.g.traverse(q=>{if(q.isMesh){faceSh(q);for(const m of Array.isArray(q.material)?q.material:[q.material])matUp(m)}});return o}}
 
 /* ── g_ui ── */
 /* 화면: 아래 칸, 가방, 능력, 기술, 가게, 조화의 함, 길목, 임무, 지도, 첫 화면 */

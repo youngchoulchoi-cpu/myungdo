@@ -40,7 +40,7 @@ async function redress(){const c=G.c;if(!c||hBusy){hBusy&&(hBusy=2);return}const
 /* ── 움직임 ── */
 function goTo(x,z){const H=G.H;H.path=pathTo(G.m,H.x,H.z,x,z);H.pg=[x,z];return H.path}
 function stepH(dx,dz,sp,dt){const H=G.H,m=G.m,s=sp*dt,r=.3;const bl=(x,z)=>!m.ok(x,z,r)||G.walls.some(w=>w.side===1&&Math.hypot(w.x-x,w.z-z)<.7);let mv=0;if(!bl(H.x+dx*s,H.z+dz*s)){H.x+=dx*s;H.z+=dz*s;return 1}if(!bl(H.x+dx*s,H.z)){H.x+=dx*s;mv=Math.abs(dx)}if(!bl(H.x,H.z+dz*s)){H.z+=dz*s;mv=Math.max(mv,Math.abs(dz))}return mv>.05?1:0}
-function heroSpeed(){const H=G.H,S=G.S;const run=G.run&&(H.st>0&&!H.tired)||G.town&&G.run;let s=run?S.rn:S.wk;if(H.chT>0)s*=.6;if(H.slT>0)s*=.65;H.runs=run;return s}
+function heroSpeed(){const H=G.H,S=G.S;const run=(G.run||INP.ct)&&(H.st>0&&!H.tired)||G.town&&(G.run||INP.ct);let s=run?S.rn:S.wk;if(H.chT>0)s*=.6;if(H.slT>0)s*=.65;H.runs=run;return s}
 function doMove(dt){const H=G.H,P=H.path;if(!P||!P.length)return 0;const p=P[0],dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);const sp=heroSpeed();if(d<Math.max(.09,sp*dt)){P.shift();if(!P.length){H.path=null;return 0}return doMove(dt*.5)}const ok=stepH(dx/d,dz/d,sp,dt);if(!ok){H.stk=(H.stk||0)+dt;if(H.stk>.25){H.stk=0;const g=H.pg;H.path=null;if(g&&H.cmd&&!H.rep){H.rep=1;const f=G.m.free(H.x,H.z,2);H.x=f.x;H.z=f.z;goTo(g[0],g[1])}return 0}}else{H.stk=0}turn(H,H.x+dx,H.z+dz,dt,13);return sp}
 function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  if(H.dead){G.dieT+=dt;drawHero(dt,0);return}
@@ -94,7 +94,7 @@ function useObj(o){const c=G.c,H=G.H,S=G.S;if(H.dead)return;
  if(o.k==='shrine'){if(o.used)return;o.used=1;if(o.gl)o.gl.material.uniforms.op.value=.06;shrine(o);return}
  if(o.k==='npc'){talk(o);return}if(o.k==='stash'){openPanel('stash');return}
  if(o.k==='wp'){const A=G.m.A,L=c.wp[c.diff];if(!L[A.id]){L[A.id]=1;sfx('portal',.7);say(A.n+'의 길목 돌이 깨어났습니다',2.4,1);circle(o.x,o.z,2,0x60a0ff,1.4);save()}openPanel('wp');return}
- if(o.k==='exit'){tryExit(o);return}if(o.k==='portal'){usePortal(o);return}if(o.k==='corpse'){takeCorpse();rmObj(o);return}if(o.k==='qobj'){useQ(o);return}}
+ if(o.k==='exit'){tryExit(o);return}if(o.k==='portal'){usePortal(o);return}if(o.k==='qobj'){useQ(o);return}}
 const rmObj=o=>{if(o.m&&o.m.parent)o.m.parent.remove(o.m);if(o.gl&&o.gl.parent)o.gl.parent.remove(o.gl);o.m=o.gl=null;G.m.objs=G.m.objs.filter(q=>q!==o)};
 function shrine(o){const[n,k,col]=SHRINE[o.t],H=G.H,S=G.S,l=aLv(G.m.A,G.c.diff);say(n,2,1);sfx('shrine');pillar(o.x,o.z,.8,6,col,1.3);circle(H.x,H.z,2.2,col,1.2);flash(o.x,2,o.z,col,8,.8);
  if(typeof k==='object')addBuff('shrine',k,96,{nm:n,s:1});else if(k==='hp')H.hp=S.mhp;else if(k==='mp')H.mp=S.mmp;else if(k==='full'){H.hp=S.mhp;H.mp=S.mmp;H.st=S.mst}else if(k==='tp')openTP();else if(k==='gem')dropAt(o.x,o.z+.8,mkIt('g_'+pick(Object.keys(GV))+Math.min(3,l/16|0)));else if(k==='fire'){H.hp*=.6;blast(o.x,1,o.z,4,0xff6a18);each(0,o.x,o.z,7,u=>hurt(u,{fire:u.mhp*.4},H));for(let i=0;i<6;i++){const p=G.m.free(o.x+rf(-4,4),o.z+rf(-4,4),3);addField({x:p.x,z:p.z,r:.9,t:4,e:'fire',d:l*3,side:0})}}else if(k==='mon'){const p=G.m.free(o.x+2,o.z+2,5),u=mkMob(pick(G.m.A.ms.filter(q=>MON[q])),p.x,p.z,l+3,{rk:3,nm:ntName(),mods:pickN(PMOD,1+G.c.diff)});u.wake=1;G.mobs.push(u);need(u.k,u.M.m);puffIn(p.x,p.z,0xff5030)}else if(k==='boom'||k==='pois'){for(let i=0;i<7;i++){const a=i*.9;dropAt(o.x+Math.cos(a),o.z+Math.sin(a),mkIt(chance(50)?'hp1':'mp1'))}const D={};D[k==='boom'?'fire':'pois']=l*6;each(0,o.x,o.z,5,u=>hurt(u,{...D},H));blast(o.x,1,o.z,3,col)}}

@@ -22,10 +22,19 @@ def tone(x,want=.33):
     P=p*(hp*sh)**2;T=P.sum();h=P[f>2000].sum()/T;a=P[f>8000].sum()/T;gh=np.clip(np.sqrt(.05/h),.55,1.2);ga=np.clip(np.sqrt(.004/max(a*gh*gh,1e-9)),.4,1.)
     hi=(1+(gh-1)/(1+(np.maximum(f,1)/2200)**-2))*(1+(ga-1)/(1+(np.maximum(f,1)/8000)**-3))
     return np.fft.irfft(X*(hp*sh*hi)[:,None],n,axis=0),q,g
+def soft(x):
+    """찢어지듯 긁는 소리(아쟁 같은 높은 현)를 누름: 1.5~7kHz 에서 둘레보다 뾰족하게 솟은 음만 깎음"""
+    N=2048;h=512;w=np.sqrt(np.hanning(N+1)[:N]);f=np.fft.rfftfreq(N,1/R);b=np.where((f>1500)&(f<7000))[0];n=len(x);P=np.pad(x,((N,N),(0,0)));o=np.zeros_like(P);W=np.zeros(len(P))
+    I=np.arange(0,len(P)-N,h)
+    for s in range(0,len(I),1024):
+        J=I[s:s+1024];V=np.stack([P[j:j+N] for j in J])*w[None,:,None];F=np.fft.rfft(V,axis=1);A=np.abs(F[:,b]).mean(2);m=np.median(A,1,keepdims=True)+1e-9
+        g=np.clip((2.6*m/np.maximum(A,1e-9))**.75,.22,1.);g=np.minimum(g,np.minimum(np.roll(g,1,1),np.roll(g,-1,1))**.6);F[:,b]*=g[:,:,None];V=np.fft.irfft(F,N,axis=1)*w[None,:,None]
+        for j,v in zip(J,V):o[j:j+N]+=v;W[j:j+N]+=w*w
+    return (o/np.maximum(W,1e-3)[:,None])[N:N+n]
 def go(k,src,out,file=None,spec=None):
     raw=subprocess.run(['ffmpeg','-v','error','-i',file or f'{src}/{k}.mp3','-f','f32le','-ac','2','-ar',str(R),'-'],capture_output=True).stdout
     x=np.frombuffer(raw,'f4').reshape(-1,2).astype('f8');(a0,a1),(l0,l1),db=spec or S[k];sq=0
-    if file:x,sq,_=tone(x)
+    if file:x,sq,_=tone(soft(x))
     X=feat(x.mean(1)[::2].astype('f4'));fr=50;W=int(3*fr) # 앞뒤 3초
     best=(1e9,0,0);M=[];C=np.arange(int(a0*fr),int(a1*fr),2)
     for L in range(int(l0*fr),int(l1*fr)):

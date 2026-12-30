@@ -54,7 +54,7 @@ minot:{n:'쇠뿔 나찰',m:gl('minot',1.45,{w:3,dur:1.2}),h:2.4,a:2,s:4.2,ai:'ch
 succ:{n:'밤의 여우',m:gl('succ',1),h:.9,a:1.1,s:5,ai:'caster',shot:'blood',e:'mag',f:'d',curse:1},
 exped:{n:'자폭 도깨비',m:gl('exped',.8,{glow:0xffc040}),h:.6,a:2.4,s:5.6,ai:'suicide',e:'fire',f:'d',pk:[2,4]},
 scare:{n:'허수아비 귀신',m:gl('scare',1.08,{zom:1,dur:.95,bc:0xc8a860}),h:1.2,a:1.1,s:3.2,ai:'melee',f:'u',pk:[2,4],r:[20,-40,20,20,100,0]},
-jangsan:{n:'장산범',m:gl('jangsan2',1),h:1.9,a:1.5,s:6,ai:'leaper',e:'cold',f:'d',big:1,r:[0,-20,50,0,0,0]},
+jangsan:{n:'장산범',m:gl('jangsan2',1,{c:0xa8acb4}),h:1.9,a:1.5,s:6,ai:'leaper',e:'cold',f:'d',big:1,r:[0,-20,50,0,0,0]},
 egg:{n:'달걀귀신',m:gl('egg',1.08),h:1.1,a:1.2,s:3.4,ai:'blinker',shot:'cold',e:'mag',f:'u',r:[0,0,40,0,60,0]},
 puppet:{n:'꼭두각시',m:gl('puppet',1,{w:0,dur:.85,bc:0x9a6a3a}),h:1,a:1.1,s:4.2,ai:'melee',f:'u',pk:[3,5],r:[0,-40,40,40,100,0]},
 bulga:{n:'불가사리',m:gl('bulga',1,{dur:1.2,bc:0x8a8a90}),h:3.2,a:1.8,s:3.2,ai:'charger',f:'b',big:1,r:[50,30,30,-20,40,0]},

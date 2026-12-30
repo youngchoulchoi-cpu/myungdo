@@ -33,7 +33,7 @@ function calc(){const c=G.c;if(!c)return;const h=HERO[c.cls],id=c.eq,act=['helm'
  S.def_=Math.floor((S.dex/4+S.defI+(S.def||0)+(S.defL||0)*c.lv)*(1+(S.defPct||0)/100));S.ar_=Math.max(5,Math.floor(((S.dex-7)*5+[20,15,20,5,-10,20,-15][c.cls]+15+(S.ar||0))*(1+((S.arPct||0)+(S.wmAr||0))/100)));
  const d=wo?itDmg(wo):[1,2],rg=S.bow||/jav|throw/.test(ty),pc=1+((S.dmgPct||0)+(S.wmDmg||0)+(rg?S.dex:S.str*(ty==='mace'||ty==='axe'?1.1:1)))/100;S.dw=[(d[0]+(S.dmgMin||0))*pc,(d[1]+(S.dmgMax||0)+(S.dmgL||0)*c.lv)*pc];S.pcW=pc;if(S.dualW){const e=itDmg(S.dualW);S.dw2=[(e[0]+(S.dmgMin||0))*pc,(e[1]+(S.dmgMax||0))*pc]}if(S.dw[1]<=S.dw[0])S.dw[1]=S.dw[0]+1;
  const ei=q=>120*q/(120+q)/100;S.at=Math.max(.2,(G.form==='wolf'?.5:G.form==='bear'?.66:W0[ty]||.6)/clamp(1+(S.ias<0?S.ias/100:ei(S.ias))-(wo&&!G.form?bs(wo).sp/100:0),.45,2.4));S.ct=Math.max(.2,.54/(1+ei(Math.max(0,S.fcr))));S.ht=.42/(1+ei(S.fhr));S.rng=G.form?1.7:WR[ty]||1.75;
- S.bl=S.sh?Math.min(75,Math.max(0,(bs(S.sh).bl+[10,6,7,6,6,12,5][c.cls]+(S.block||0))*(S.dex-15)/(c.lv*2)+(G.buffs.hshield?10:0))):0;S.wk=2.6*(1+ei(S.frw)*1.2),S.rn=5.1*(1+ei(S.frw)*1.1);S.reg=(S.regen||0)*.4+S.mhp*.0022;S.mreg=S.mmp/120*(1+(S.mpRegen||0)/100);S.rad=6+(S.light||0);
+ S.bl=S.sh?Math.min(75,Math.max(0,(bs(S.sh).bl+[10,6,7,6,6,12,5][c.cls]+(S.block||0))*(S.dex-15)/(c.lv*2)+(G.buffs.hshield?10:0))):0;S.wk=2.6*(1+ei(S.frw)*1.2),S.rn=5.1*(1+ei(S.frw)*1.1);S.reg=(S.regen||0)*.4+S.mhp*.009;S.mreg=S.mmp/120*(1+(S.mpRegen||0)/100)+S.mmp*.014;S.rad=6+(S.light||0);
  const o=G.S;G.S=S;const H=G.H;if(H){H.hp=Math.min(H.hp,S.mhp);H.mp=Math.min(H.mp,S.mmp);H.st=Math.min(H.st,S.mst)}return S}
 /* 이름난 적, 떼 */
 const ntName=()=>pick(UN1)+' '+pick(UN2);

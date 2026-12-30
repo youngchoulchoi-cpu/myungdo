@@ -1,4 +1,4 @@
-# 화면 아래 기능바 한 벌(구슬 틀·바 틀·칸·둥근 단추·경험치 홈)을 그림: ui/b_*.webp. 모두 셈으로 만든 것.
+# 화면 아래 기능바 한 벌(구슬 틀·바 틀·칸·레벨 둥근 자리·이동 막대·경험치 홈. 단추와 창은 tools/mkwin.py)을 그림: ui/b_*.webp. 모두 셈으로 만든 것.
 # 두드린 놋쇠와 백동, 옻칠한 나무, 자개. 빛은 왼쪽 위 하나. 저장소 맨 위에서 python tools/mkbar.py [이름]
 import re,sys
 exec(open('tools/mkinv.py',encoding='utf8').read().split('# ── 가죽 ──')[0])   # noise blur sm nrm metal save 를 같이 씀
@@ -88,8 +88,6 @@ def frame(W,H,f,rad,lip,tint,g=1.,jang=1,wellin=0,slot=0,q=88,nk=0,line=0,u=3.):
     out(c,sm(-.1,.25,e),f,W,H,q)
 frame(1200,264,'b_panel.webp',11,4.2,(.075,.042,.034),1.15,1.0,line=1)
 frame(144,144,'b_slot.webp',7.5,2.9,(.050,.036,.032),.5,0,slot=1,nk=1,q=92)
-frame(300,200,'b_plate.webp',9,3.4,(.082,.050,.040),1.1,0,line=1)
-frame(300,200,'b_redplate.webp',9,3.4,(.040,.125,.235),1.5,0,line=1)
 # ── 둥근 단추 ──
 def rnd(S,u,f,tint,lip=4.2,jang=0,joy=0,fl=0,g=.9,q=90):
     if not go(f[2:-5]):return
@@ -107,7 +105,7 @@ def rnd(S,u,f,tint,lip=4.2,jang=0,joy=0,fl=0,g=.9,q=90):
         for i in range(4):a=i*np.pi/2+np.pi/4;U=e*0+X*np.cos(a)+Y*np.sin(a)-(S/2/u-.4);V=-X*np.sin(a)+Y*np.cos(a);J=np.maximum(J,np.minimum(e,np.maximum(3.9-np.hypot(V,U+3.4),np.maximum(3.-np.hypot(np.abs(V)-4.6,U+2.6),2.2-np.hypot(V,U+7.6)))));rv=np.maximum(rv,dome(np.hypot(V,U+3.5),1.8)*1.8)
         jm=sm(-.1,.15,J);sh=pblur(np.roll(jm,(int(1.2*k),int(.8*k)),(0,1)),k*.8);c*=(1-.7*np.clip(sh-jm,0,1))[...,None];hj=k*(2.6+1.1*sm(0,1.1,J)+1.0*rv);c=over(c,brass(np.where(J>-.2,hj,h),ham=.4*k,c=int(4*k)),jm);c=over(c,brass(hj,NK,pat=.3),sm(.02,.2,rv)*jm)
     out(c,al,f,S,S,q)
-rnd(216,3.4,'b_round.webp',(.055,.038,.034),4.0);rnd(288,3.4,'b_attack.webp',(.040,.115,.215),4.6,jang=1,g=1.4);rnd(320,2.7,'b_joy.webp',(.050,.036,.032),4.4,jang=1,joy=1);rnd(160,2.9,'b_knob.webp',(.060,.040,.034),4.0,fl=13)
+rnd(216,3.4,'b_round.webp',(.055,.038,.034),4.0);rnd(320,2.7,'b_joy.webp',(.050,.036,.032),4.4,jang=1,joy=1);rnd(160,2.9,'b_knob.webp',(.060,.040,.034),4.0,fl=13)
 # ── 홈: 경험치 줄(3배, 480x48, 귀 가로 48·세로 15)과 휴대전화 피·마나 대롱(4배, 가운데 뚫림) ──
 def tube(W,H,f,u,lip,cap,hole,q=90):
     if not go(f[2:-5]):return

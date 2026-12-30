@@ -11,7 +11,7 @@ const SUT=(()=>{const U={on:true,err:0,cur:null},TP={a:'mTa',b:'mTb',c:'mTc',d:'
  const SOFT=/^[suvwx123]$/;
  const LIB={},WAIT={},bin=(s,C)=>{const t=atob(s),u=new Uint8Array(t.length);for(let i=0;i<t.length;i++)u[i]=t.charCodeAt(i);return new C(u.buffer)},load=k=>WAIT[k]||(WAIT[k]=FGET('su_'+k+'.json').then(r=>r.json()).then(j=>LIB[k]=j).catch(e=>{delete WAIT[k];throw e})),parts=c=>[TP[c[0]],PT[c[1]],/[uv]/.test(c[0])?'mBl':/[x123]/.test(c[0])?'mBx':BT[c[1]]].filter(Boolean);U.load=c=>Promise.all(parts(c).map(load));
  /* 재질: 진짜 가죽·비단 사진에서 뽑은 결에 세트 색을 물들임 */
- const TX_={},tx=(f,s)=>TX_[f]||(TX_[f]=(()=>{const t=new T.TextureLoader().load(f);t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(s)t.encoding=T.sRGBEncoding;return t})()),MT=new Map(),hs=(c,f)=>{const h={};c.getHSL(h);const[H,S_,L]=f(h.h,h.s,h.l);return new T.Color().setHSL(H,Math.min(1,Math.max(0,S_)),Math.min(1,Math.max(0,L)))};
+ const TX_={},tx=(f,s)=>TX_[f]||(TX_[f]=(()=>{const t=new T.TextureLoader().load(f);t.name=f;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=8;if(s)t.encoding=T.sRGBEncoding;return t})()),MT=new Map(),hs=(c,f)=>{const h={};c.getHSL(h);const[H,S_,L]=f(h.h,h.s,h.l);return new T.Color().setHSL(H,Math.min(1,Math.max(0,S_)),Math.min(1,Math.max(0,L)))};
  const C=h=>h&&h.isColor?h.clone():HEXC(h),pal=(n,a,ta)=>{if(a===4){const q=LG.tcOf(ta||0);return{m:C(q.m),t:C(q.t),d:C(q.d),s:C(q.s),g:C(q.g),gr:q.gr}}const c=GCOL[n][Math.max(0,a)],g=GTN[n][Math.max(0,a)]||GTN[n][0];return{m:C(c.m),t:C(c.t),d:C(g[3]||0x3a2c20),s:C(g[2]||g[1]||0x5a4a3c),g:C(c.g||c.t),gr:0}};
  /* 부조 그림 갑옷: R 금, G 칠보, 둘 다면 은, 나머지는 검은 강철. B 는 밝기. 칠보에는 빛이 천천히 흐름 */
  const uH={value:0};U.uH=uH;

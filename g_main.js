@@ -2,7 +2,7 @@
 /* 시작, 오가기, 임무, 누르기, 한 바퀴 */
 Object.assign(G,{act_:[],fr_:[],traps:[],storms:[],wards:[],flT:0,noMp:0,slow:0,slowMis:0,shake:0,town:0,boss:null,form:null,aurL:[],auraB:{},maps:{},ses:1,shop:{}});
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return 1}catch{return 0}}};
-const OPT=Object.assign({vs:.8,vm:.5,qc:1,lab:1,pr:1,sh:1,fx2:1,gat:1,wasd:1,ao:1,ctl:0},LS.get('mdo.opt',{})),saveOpt=()=>LS.set('mdo.opt',OPT);
+const OPT=Object.assign({vs:.8,vm:.5,qc:1,lab:1,pr:1,sh:1,fx2:1,gat:1,wasd:1,ao:1,wx:1,ctl:0},LS.get('mdo.opt',{})),saveOpt=()=>LS.set('mdo.opt',OPT);
 let ROST=LS.get('mdo.chars',[]);const TOUCH=matchMedia('(pointer:coarse)').matches;
 /* 지금 쓰는 조작판(1 손가락, 0 마우스와 자판). TOUCH 는 기기 종류로 그림 품질만 정하고, 조작은 늘 TUI 를 봄 */let TUI=OPT.ctl?+(OPT.ctl===1):+TOUCH;document.body.classList.toggle('touch',!!TUI);
 /* 조작을 디아블로 4와 같게: 저장해 둔 옛 설정도 한 번만 바꿈 */if(OPT.d4!==1){OPT.d4=1;OPT.wasd=OPT.lab=1;delete OPT.d2;delete OPT.qc;saveOpt()}

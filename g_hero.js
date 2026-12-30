@@ -89,11 +89,11 @@ function usePortal(o){if(o.back){const t=G.tp;closeTP();if(t)enter(t.area,{x:t.x
 const NPCM={f:gl('npc_heal',.96,{c:0xd0ccc6}),m:gl('npc_cart',1),s:gl('npc_smith',1.04),e:gl('npc_elder',.98,{c:0xc0bcb4}),g:gl('npc_merc',1.02),j:gl('npc_gamb2',.98)};
 const npcK=o=>o.sx==='f'?'f':o.job==='대장장이'?'s':/훈장/.test(o.job)?'e':o.job==='장사꾼'?'j':/군관|별장|차사|대장|도사/.test(o.job)?'g':'m';
 const CSEEN=new Set();
-function drawUnits(dt){const H=G.H;CSEEN.clear();const put_=(k,u)=>{const t=TPL[k],C=t&&t.c;if(!C)return;if(!CSEEN.has(C)){CSEEN.add(C);crowdBegin(C);C.g.visible=true}crowdPut(C,u,dt)};
+function drawUnits(dt){const H=G.H;CSEEN.clear();const put_=(k,u)=>{const t=TPL[k],C=t&&t.c;if(!C)return;if(!CSEEN.has(C)){CSEEN.add(C);crowdBegin(C);C.g.visible=true}crowdPut(C,u,dt);shdUnit(C,u)};shdBegin();{const o=H.o;if(o&&!G.form&&o.g.visible!==false){const k=H.dead?1:0;shdAdd(H.x,H.z,o.g.rotation.y,0,k?-.2:0,.44+k*.25,.44+k*.6,.80/(1+(H.y||0)*.5))}}
  const L=[...G.mobs].sort((a,b)=>(a.dead||0)-(b.dead||0));for(const u of L){if(u.dead){if(u.dt>45||u.used&&u.dt>1.2&&(u.y=(u.y||0)-dt*.5)<-1.4)continue;if(u.used===undefined&&u.dt<.05)u.y=0}const d=Math.abs(u.x-H.x)+Math.abs(u.z-H.z);if(d>30*zWide()){continue}if(u.dead)u.tint=u.frT>0?[.45,.75,1,.85]:u.tn||null;put_(u.k,u)}
  G.mobs=G.mobs.filter(u=>!u.dead||u.dt<46);for(const u of G.pets)put_(u.k,u);if(G.form)put_(H.fu.k,H.fu);
  if(G.town)for(const o of G.m.objs)if(o.k==='npc'){if(!o.u_)o.u_={x:o.x,z:o.z,ry:o.ry||0,sc:1,an:'idle',at:rf(0,2),anS:rf(.85,1.1)};const u=o.u_,d=dst(o,H);const w=d<4?Math.atan2(H.x-o.x,H.z-o.z):o.ry||0;u.ry+=angD(u.ry,w)*Math.min(1,dt*3);put_('npc_'+npcK(o),u)}
- for(const k in TPL){const C=TPL[k].c;if(!C)continue;if(CSEEN.has(C)){crowdEnd(C);C.wm=1}else if(!C.wm){/* 읽은 직후 크기 0 으로 한 번 그려 셰이더를 미리 만듦(싸움 중 처음 나올 때 멈칫하지 않게) */C.wm=1;C.g.visible=true;C.im.array.fill(0,0,16);C.im.updateRange.count=-1;C.im.needsUpdate=true;for(const q of C.ms){q.count=1;q.visible=true}}else C.g.visible=false}}
+ for(const k in TPL){const C=TPL[k].c;if(!C)continue;if(CSEEN.has(C)){crowdEnd(C);C.wm=1}else if(!C.wm){/* 읽은 직후 크기 0 으로 한 번 그려 셰이더를 미리 만듦(싸움 중 처음 나올 때 멈칫하지 않게) */C.wm=1;C.g.visible=true;C.im.array.fill(0,0,16);C.im.updateRange.count=-1;C.im.needsUpdate=true;for(const q of C.ms){q.count=1;q.visible=true}}else C.g.visible=false}shdEnd()}
 /* ── 보는 자리 ── */
 /* a: 화면을 돌린 각도, ta: 돌아갈 각도. sn, cs 는 화면 아래쪽의 땅 방향 */
 /* 줌: 가장 가까이와 가장 멀리. 멀어지면 나무·그림자·요괴를 보여 주는 거리도 같이 늘림 */

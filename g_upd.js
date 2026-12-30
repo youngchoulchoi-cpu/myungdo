@@ -19,7 +19,7 @@ function snapshot(){const c=G.c,H=G.H,maps={};for(const id in G.maps){const m=G.
 /* makeMap 이 모형을 세우기 직전에 부름: 땅이 같을 때만 물건 상태를 되돌림. 새 버전에서 땅이 달라졌으면 새로 깖 */
 function upObjs(m){const s=G.sv&&G.sv[m.id];if(!s)return;if(s.seed!==m.seed||s.gh!==gHash(m.g0)||s.sn.reduce((a,b)=>a+b,0)!==m.sn.length){delete G.sv[m.id];return}m.objs=s.o;openSn(s.sn,m.sn);if(s.bd)m.bossDead=1;if(s.bu)m.bossUp=1}
 function upUnit(q){const u=mkMob(q.k,q.x,q.z,q.lv,{rk:q.rk,mods:q.mods,nm:q.nm});Object.assign(u,q);if(u.u>=UQ)UQ=u.u+1;return u}
-function upMobs(m){const s=G.sv[m.id];delete G.sv[m.id];G.mobs=m.mobs=[];for(const q of s.b)if(MKIND(q.k))m.mobs.push(upUnit(q));m.drops=s.d.filter(d=>d.i&&(d.i.gold||bs(d.i))).map(d=>({...d,t:9,x0:d.x,z0:d.z,u:UQ++}));
+function upMobs(m){const s=G.sv[m.id];delete G.sv[m.id];G.mobs=m.mobs=[];for(const q of s.b)if(MKIND(q.k)){const u=upUnit(q);/* 새 버전에서 바위 자리가 된 곳이면 옆으로 */if(!u.dead&&!m.ok(u.x,u.z,.3)&&m.at(u.x,u.z)!==2){const p=m.free(u.x,u.z,6);u.x=p.x;u.z=p.z}m.mobs.push(u)}m.drops=s.d.filter(d=>d.i&&(d.i.gold||bs(d.i))).map(d=>({...d,t:9,x0:d.x,z0:d.z,u:UQ++}));for(const d of m.drops)if(!m.ok(d.x,d.z,.2)){const p=m.free(d.x,d.z,6);d.x=d.x0=p.x;d.z=d.z0=p.z}
  /* 마지막 우두머리가 막 나오려던 참이었으면 다시 부름 */if(m.bossUp&&!m.bossDead&&!m.mobs.some(u=>u.boss===1))spawnBoss(m)}
 async function upResume(){const s=SS.get(UPD.K);SS.del(UPD.K);if(!s||Date.now()-s.t>6e5)return 0;ROST=LS.get('mdo.chars',[]);const c=ROST.find(q=>q.id===s.id);if(!c||c.dead||!AREA[s.area])return 0;
  try{if(s.pl)G.pl=s.pl;c.diff=s.diff;await start(c,undefined,s);if(!G.m)throw Error('이어하기');const H=G.H;H.ry=s.ry||0;CAMD.a=CAMD.ta=s.cam||0;

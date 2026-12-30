@@ -58,10 +58,10 @@ function moLayer(o,sp,dt){const H=G.H,me=H&&o===H.o,B=o.bones;if(!B.hips||!B.spi
 {const f=doSk;doSk=function(i,x,z,tg){const r=f(i,x,z,tg);if(r===1&&i>=0&&!G.form){const H=G.H,s=hsk(i),a=H.act;if(a&&!a.un&&/^(melee|finish|strafe)$/.test(s.k)&&!s.arrow&&!s.kick&&!s.shield&&H.o.hit==='sword'&&a.f.length>1){const n=Math.min(5,a.f.length),d=a.T/n;strike(H.o,'sword',1.03/d,.12,d);for(let q=1;q<n;q++)later(()=>H.act===a&&strike(H.o,'sword',1.03/d,.12,d),d*q)}}return r}}
 /* ── 살결·옷감·쇠 ── 빛을 받는 모양을 더 사실에 가깝게: 살은 그늘 경계가 붉게 비치고, 천은 결과 보풀이, 쇠는 긁힌 자국이 보임 */
 function skinUp(o){if(o.mxg===o.mg&&o.mxe===o.wp&&o.mxs===(o.sl2&&o.sl2.children[0]))return;o.mxg=o.mg;o.mxe=o.wp;o.mxs=o.sl2&&o.sl2.children[0];o.g.traverse(q=>{if(q.isMesh)faceSh(q);if(q.isMesh)for(const m of Array.isArray(q.material)?q.material:[q.material])matUp(m)})}
-function matUp(m){if(!m||!m.isMeshStandardMaterial||m.userData.mx||m.transparent)return;m.userData.mx=1;const src=m.map&&m.map.image&&m.map.image.src||'',nb=m.userData.fk==='nb',eye=/eye/.test(src)||nb&&!m.vertexColors,em=m.emissiveIntensity>1&&m.emissive.getHex()!==0,k=eye||em||!m.map&&m.roughness<.32&&m.metalness<.5?0:nb||/skin_|nb_|fs_/.test(src)?1:/hair/.test(src)?2:/steel|gold|scale/.test(src)||!m.map&&m.metalness>.5?3:/leather/.test(src)?5:4,f=m.onBeforeCompile,ck=m.customProgramCacheKey,own=ck!==T.Material.prototype.customProgramCacheKey,key='mx'+k+(own?ck.call(m):f.toString());m.customProgramCacheKey=()=>key;
+function matUp(m){if(!m||!m.isMeshStandardMaterial||m.userData.mx||m.transparent)return;m.userData.mx=1;const src=m.map&&m.map.image&&m.map.image.src||'',nb=m.userData.fk==='nb',eye=/eye/.test(src)||nb&&!m.vertexColors,em=m.emissiveIntensity>1&&m.emissive.getHex()!==0,k=eye||em||!m.map&&m.roughness<.32&&m.metalness<.5?0:nb||/skin_|nb_|fs_/.test(src)?1:/hair/.test(src)?2:/steel|gold|scale/.test(src)||!m.map&&m.metalness>.5?3:/leather/.test(src)?5:4,f=m.onBeforeCompile,ck=m.customProgramCacheKey,own=ck!==T.Material.prototype.customProgramCacheKey,key='mx'+k+(eye?'e':'')+(own?ck.call(m):f.toString());m.customProgramCacheKey=()=>key;
  m.onBeforeCompile=function(q,r){f.call(m,q,r);q.uniforms.mxN={value:noiseT};let s=q.fragmentShader;if(!s.includes('#include <output_fragment>'))return;
   q.vertexShader='varying vec3 vMx,vMn;\n'+q.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMx=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));vMn=normal;');
-  if(nb)s=s.replace('float nbk=1.;/*NBK*/',eye?'float nbk=.7;':'float nbk=.30;').replace('mix(1.,rt,.05)','mix(1.,rt,.8)');
+  if(nb)s=s.replace('float nbk=1.;/*NBK*/',eye?'float nbk=.7;':'float nbk=.26;').replace('mix(1.,rt,.05)','mix(1.,rt,.8)');
   /* 몸 치수에 맞춘 얼룩·올·주름: 그림 자리표와 상관없이 이음매 없이 이어짐 */
   s=s.replace('void main() {',`${TOUCH?'#define MXL\n':''}uniform sampler2D mxN;varying vec3 vMx,vMn;
 #ifdef MXL
@@ -69,19 +69,33 @@ vec3 mxT(float z){vec3 w=abs(vMn);return texture2D(mxN,(w.y>w.x&&w.y>w.z?vMx.xz:
 #else
 vec3 mxT(float z){vec3 w=abs(vMn)+.001;w=w*w*w;w/=w.x+w.y+w.z;return texture2D(mxN,vMx.zy*z).rgb*w.x+texture2D(mxN,vMx.xz*z).rgb*w.y+texture2D(mxN,vMx.xy*z).rgb*w.z;}
 #endif
+/* 살결용 잔 무늬: 그림을 되풀이하지 않아 이음매가 없음. 가까이서만 셈 */
+float mxH(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+float mxV(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(mxH(i),mxH(i+vec3(1,0,0)),f.x),mix(mxH(i+vec3(0,1,0)),mxH(i+vec3(1,1,0)),f.x),f.y),mix(mix(mxH(i+vec3(0,0,1)),mxH(i+vec3(1,0,1)),f.x),mix(mxH(i+vec3(0,1,1)),mxH(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float mxSk(){float d=length(vViewPosition);float r=.5;if(d<4.5){r=mxV(vMx*820.)*.6+mxV(vMx*1900.)*.4;}return r;}
 vec3 mxB(vec3 n,float h,float fd){vec3 x=dFdx(-vViewPosition),y=dFdy(-vViewPosition),a=cross(y,n),b=cross(n,x);float d=dot(x,a);vec3 v=abs(d)*n-sign(d)*(dFdx(h)*a+dFdy(h)*b)*fd;float l=length(v);return l>1e-12?v/l:n;}
 void main() {`);
-  const C={1:`{vec3 a=mxT(3.1),b=mxT(17.);float g=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb*=${nb?'vec3(.86,.725,.645)':'vec3(.93,.86,.83)'};/* 피가 도는 자리와 잔 얼룩 */diffuseColor.rgb*=mix(vec3(1.03,1.01,1.),vec3(1.,.93,.905),smoothstep(.35,.7,a.r))*(.965+.07*b.g);}`,
+  /* 눈동자: 물기 어린 두 점의 빛과 둘레가 짙은 눈 */if(eye)s=s.replace('#include <encodings_fragment>',`#include <encodings_fragment>
+{vec3 n=normalize(normal),l=ambientLightColor;
+#if NUM_DIR_LIGHTS>0
+l+=directionalLights[0].color*.5;
+#endif
+float w=clamp(dot(l,vec3(.33))*1.1,.12,1.);gl_FragColor.rgb+=w*vec3(1.,.97,.92)*(smoothstep(.976,.992,dot(n,normalize(vec3(-.24,.30,1.))))*.9+smoothstep(.95,.999,dot(n,normalize(vec3(.22,-.30,1.))))*.10);}`);
+  const C={1:`{vec3 a=mxT(3.1),b=mxT(17.);float g=dot(diffuseColor.rgb,vec3(.3,.55,.15));diffuseColor.rgb*=${nb?'vec3(.86,.725,.645)':'vec3(.93,.86,.83)'};/* 피가 도는 자리와 잔 얼룩 */diffuseColor.rgb*=mix(vec3(1.03,1.01,1.),vec3(1.,.93,.905),smoothstep(.35,.7,a.r))*(.965+.07*b.g);/* 가까이서 보이는 모공과 잔결 */
+#ifndef MXL
+float fd=smoothstep(4.5,1.,length(vViewPosition));if(fd>0.){float p=mxV(vMx*260.),h=mxV(vMx*1500.);diffuseColor.rgb*=1.+fd*((p-.5)*vec3(.05,.10,.11)-.13*smoothstep(.62,.88,h));}
+#endif
+}`,
    3:`{vec3 a=mxT(2.4),b=mxT(11.);diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.59,.11))),diffuseColor.rgb,.86)*(.60+.38*a.r+.16*b.g);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.055,.035,.022),smoothstep(.6,.78,a.g*.6+b.r*.45)*.45);}`,
    4:`{vec3 a=mxT(1.9),b=mxT(13.);float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.76)*(.66+.32*a.r+.14*b.g);/* 아랫자락의 흙때 */diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.07,.05,.036),smoothstep(.6,.85,a.b*.7+b.b*.4)*.22);}`,
    5:`{vec3 a=mxT(2.2),b=mxT(12.);float l=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(vec3(l),diffuseColor.rgb,.8)*(.55+.45*a.r+.2*b.g);}`}[k];
   if(C)s=s.replace('#include <color_fragment>','#include <color_fragment>\n'+C);
-  const RG={1:'{float lp=smoothstep(.10,.22,diffuseColor.r-diffuseColor.g*1.25-.06)*step(diffuseColor.g,.34);roughnessFactor=mix(clamp(.42+.22*mxT(23.).r,.3,.8),.24,lp);}',3:'{float a=mxT(3.7).g;roughnessFactor=clamp(max(roughnessFactor,.22)*(.75+.95*a),.2,1.);}',4:'roughnessFactor=clamp(max(roughnessFactor,.66)*(.92+.25*mxT(9.).r),.6,1.);',5:'roughnessFactor=clamp(max(roughnessFactor,.44)*(.8+.5*mxT(6.).r),.38,1.);'}[k];
+  const RG={1:'{float lp=smoothstep(.10,.22,diffuseColor.r-diffuseColor.g*1.25-.06)*step(diffuseColor.g,.34);roughnessFactor=mix(clamp(.36+.26*mxT(23.).r,.3,.8),.24,lp);}',3:'{float a=mxT(3.7).g;roughnessFactor=clamp(max(roughnessFactor,.22)*(.75+.95*a),.2,1.);}',4:'roughnessFactor=clamp(max(roughnessFactor,.66)*(.92+.25*mxT(9.).r),.6,1.);',5:'roughnessFactor=clamp(max(roughnessFactor,.44)*(.8+.5*mxT(6.).r),.38,1.);'}[k];
   if(RG)s=s.replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+RG);
   if(k===4||k===5||k===1)s=s.replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=.06;');
-  const H={1:'mxT(95.).r*.00016+mxT(41.).g*.00014',3:'mxT(9.).r*.0030+mxT(3.).b*.0045',4:'texture2D(mxN,vec2(atan(vMx.x,vMx.z+.02)*.62+vMx.y*.12,vMx.y*.42)).r*.030+mxT(5.).g*.006+mxT(42.).r*.0016',5:'mxT(4.).g*.010+mxT(30.).r*.0022'}[k];
+  const H={1:TOUCH?'mxT(95.).r*.00012':nb?'mxSk()*.00022':'mxSk()*.00030+mxT(41.).g*.00006',3:'mxT(9.).r*.0030+mxT(3.).b*.0045',4:'texture2D(mxN,vec2(atan(vMx.x,vMx.z+.02)*.62+vMx.y*.12,vMx.y*.42)).r*.030+mxT(5.).g*.006+mxT(42.).r*.0016',5:'mxT(4.).g*.010+mxT(30.).r*.0022'}[k];
   /* 멀면 잔결을 줄여 반짝이지 않게 */if(H)s=s.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
-normal=mxB(normal,${H},smoothstep(16.,3.,length(vViewPosition))*.75+.25);`);
+normal=mxB(normal,${H},(smoothstep(16.,3.,length(vViewPosition))*.75+.25)${k===1?'*smoothstep(.12,.6,dot(normal,normalize(vViewPosition)))':''});`);
   const AL=`vec3 al=ambientLightColor;
 #if NUM_HEMI_LIGHTS>0
 al+=mix(hemisphereLights[0].groundColor,hemisphereLights[0].skyColor,.65);
@@ -96,11 +110,14 @@ outgoingLight+=diffuseColor.rgb*al*(vec3(.05,.02,.012)+fr*vec3(.30,.22,.20));
 #if NUM_DIR_LIGHTS>0
 ls+=directionalLights[0].color*.34;
 #endif
-float a=max(dot(diffuseColor.rgb,W3),.002),b=dot(outgoingLight,W3)/a,av=dot(ls,W3)*.36+.10,c=mix(b,av,.36);c=c<.62?c:.62+(c-.62)/(1.+(c-.62)*1.5);outgoingLight*=c/max(b,.001);}}`:k===2?`{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5);outgoingLight+=(diffuseColor.rgb+.01)*fr*.25;}`:k===4?`{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);${AL}outgoingLight+=(diffuseColor.rgb*.8+.02)*al*fr*.5;}`:'';
+float a=max(dot(diffuseColor.rgb,W3),.002),b=dot(outgoingLight,W3)/a,av=dot(ls,W3)*.36+.10,c=mix(b,av,${nb?'.66':'.48'});c=c<.62?c:.62+(c-.62)/(1.+(c-.62)*1.5);outgoingLight*=c/max(b,.001);}}`:k===2?`{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),2.5);outgoingLight+=(diffuseColor.rgb+.01)*fr*.25;/* 흰 머리: 불빛에 하얗게 날아가지 않게 밝은 쪽만 눌러 결을 남김 */float w=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));float wh=smoothstep(.07,.18,dot(diffuseColor.rgb,vec3(.33)));if(w>.10)outgoingLight*=mix(1.,(.10+(w-.10)/(1.+(w-.10)*4.))/w*(.55+.9*smoothstep(.10,.34,dot(diffuseColor.rgb,vec3(.33)))),wh);}`:k===4?`{float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),3.);${AL}outgoingLight+=(diffuseColor.rgb*.8+.02)*al*fr*.5;}`:'';
   if(rim)s=s.replace(nb?'float nbk=':'#include <output_fragment>',rim+'\n'+(nb?'float nbk=':'#include <output_fragment>'));q.fragmentShader=s};m.needsUpdate=true}
 
 /* 머리카락 그림자가 얼굴에 거칠게 얼룩지지 않게 함 */
 const faceSh=q=>{const m=Array.isArray(q.material)?q.material[0]:q.material,s=m&&m.map&&m.map.image&&m.map.image.src||'';if(/hair/.test(s))q.castShadow=false;else if(/nb_h/.test(s))q.receiveShadow=false};
 /* 비율과 얼굴: 키를 머리 길이(정수리~턱)로 나눠 8등신이 되게 머리 크기를 맞추고(원래 여자 8.8, 남자 8.2), 남자 얼굴은 턱선·콧대·눈매를 다듬음(직접 꾸민 값이 있으면 건드리지 않음) */
-const FINE={ja_x:-8,jl_x:-7,bu_x:-9,ch_z:5,na_z:7,dr_z:2,tp_z:2,al_x:-6,br_z:5,ey_x:6,ey_z:-2,ck_z:4,fc_z:2,up_z:4,lp_z:6,gl_z:2};
-{const f=makeChar;makeChar=async function(p){if(p&&p.ap&&!p.ap[0]&&p.ap[4]>9){const a=p.ap.slice();while(a.length<14+LKV.length)a.push(0);if(!SCP.K.some((k,i)=>a[30+i]))for(const k in FINE){const i=LKV.indexOf(k);if(i>=0)a[14+i]=FINE[k]}p={...p,ap:a}}const o=await f(p);if(o.bones.head&&!o.hd8){o.hd8=1;o.bones.head.scale.multiplyScalar(o.nb?1.09:1.02)}if(p&&p.low)o.g.traverse(q=>{if(q.isMesh){faceSh(q);for(const m of Array.isArray(q.material)?q.material:[q.material])matUp(m)}});return o}}
+const FINE={ja_x:-7,jl_x:-6,bu_x:1,ch_z:5,na_z:6,dr_z:2,tp_z:2,al_x:-7,br_z:3,ey_z:3,ck_z:1,ck_x:-3,fc_z:7,up_z:4,lp_z:6,gl_z:2,esz:9,eop:3,lip:3},
+ /* 직업마다 다른 인상(얼굴 번호별): 눈은 크고 또렷하게, 콧볼은 좁게, 앞볼은 도톰하게, 턱은 갸름하게. 얼굴 번호 10~14. 직접 꾸민 얼굴에는 쓰지 않음 */
+ FINEW={esz:9,nw:-9,al_x:-6,nb_x:-3,fc_z:-3,ck_z:-3,bu_x:4,jl_x:-4,ch_y:3,lip:3,mu:3,br_y:2},
+ FINEC={'1_10':{eta:2,mc_y:3},'1_11':{eta:5,oc_x:3,ja_x:-3},'1_12':{eta:3,lip:6,oc_x:2},'0_10':{eta:3},'0_12':{ja_x:-3,eta:-2},'0_13':{eta:6,oc_x:4,ch_y:-2,jl_x:-9},'0_14':{ja_x:-4,mc_y:3}};
+{const f=makeChar;makeChar=async function(p){if(p&&p.ap&&p.ap[4]>9){const a=p.ap.slice();while(a.length<14+LKV.length)a.push(0);if(!LKV.some((k,i)=>k!=='bs'&&a[14+i])){const F={...(a[0]?FINEW:FINE),...FINEC[a[0]+'_'+a[4]]};for(const k in F){const i=LKV.indexOf(k);if(i>=0)a[14+i]=F[k]}}p={...p,ap:a}}const o=await f(p);if(o.bones.head&&!o.hd8){o.hd8=1;o.bones.head.scale.multiplyScalar(o.nb?1.09:1.02)}if(p&&p.low)o.g.traverse(q=>{if(q.isMesh){faceSh(q);for(const m of Array.isArray(q.material)?q.material:[q.material])matUp(m)}});return o}}

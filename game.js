@@ -2215,7 +2215,7 @@ function goTo(x,z){const H=G.H;H.path=pathTo(G.m,H.x,H.z,x,z);H.pg=[x,z];return 
 function stepH(dx,dz,sp,dt){const H=G.H,m=G.m,s=sp*dt,r=.3;const bl=(x,z)=>!m.ok(x,z,r)||G.walls.some(w=>w.side===1&&Math.hypot(w.x-x,w.z-z)<.7);let mv=0;if(!bl(H.x+dx*s,H.z+dz*s)){H.x+=dx*s;H.z+=dz*s;return 1}if(!bl(H.x+dx*s,H.z)){H.x+=dx*s;mv=Math.abs(dx)}if(!bl(H.x,H.z+dz*s)){H.z+=dz*s;mv=Math.max(mv,Math.abs(dz))}return mv>.05?1:0}
 function heroSpeed(){const H=G.H,S=G.S;const run=(G.run||INP.ct)&&(H.st>0&&!H.tired)||G.town&&(G.run||INP.ct);let s=run?S.rn:S.wk;if(H.chT>0)s*=.6;if(H.slT>0)s*=.65;H.runs=run;return s}
 /* 갈 쪽으로 몸 돌리기. 등진 쪽으로 가면 뒤로 뛰는 것처럼 보이므로 먼저 빠르게 돌고, 도는 동안은 발을 늦춤(제자리에서 치다가 뒤로 달아날 때도 같음) */
-function faceGo(H,a,dt){const d=angD(H.ry,a),b=Math.abs(d)>1.2;H.ry+=b?d:d*Math.min(1,dt*13);return b?.3:1}
+/* 되돌림은 발 빠르기 배율: 방향값은 바로 돌아도 보이는 몸은 몇 장 늦으므로, 몸이 돌 때까지 발을 멈춰 뒤로 미끄러지지 않게 함 */function faceGo(H,a,dt){const d=angD(H.ry,a),b=Math.abs(d)>1.2;H.ry+=b?d:d*Math.min(1,dt*13);if(G.form||!H.o)return b?.3:1;const v=Math.abs(angD(H.o.g.rotation.y,a));return v>.7?.04:v>.45?.5:1}
 function doMove(dt){const H=G.H,P=H.path;if(!P||!P.length)return 0;const p=P[0],dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);const w=faceGo(H,Math.atan2(dx,dz),dt),sp=heroSpeed()*w;if(d<Math.max(.09,sp*dt)){P.shift();if(!P.length){H.path=null;return 0}return doMove(dt*.5)}const ok=stepH(dx/d,dz/d,sp,dt);if(!ok){H.stk=(H.stk||0)+dt;if(H.stk>.25){H.stk=0;const g=H.pg;H.path=null;if(g&&H.cmd&&!H.rep){H.rep=1;const f=G.m.free(H.x,H.z,2);H.x=f.x;H.z=f.z;goTo(g[0],g[1])}return 0}}else{H.stk=0}return sp}
 function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  if(H.dead){G.dieT+=dt;drawHero(dt,0);return}

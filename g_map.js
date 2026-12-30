@@ -118,7 +118,7 @@ function makeMap(id,seed){const A=AREA[id];sd(seed);const th=THM[A.th],s=seed&0x
   for(let i=0;i<(deco?12:4);i++){for(let t=0;t<20;t++){const p={x:ran(4,W-4),z:ran(4,W-4)};if(m.ok(p.x,p.z,.8)&&dist(p)>5){add('jar',p,{g:ran()<.5?'jar':'barrel'});break}}}
   /* 떼: 땅의 넓이에 맞춰 */
   let area=0;for(let i=0;i<m.g.length;i++)area+=m.g[i]===1;const np=Math.round(clamp(area/(A.kind==='field'?150:95),5,30));for(let i=0;i<np&&!/^boss/.test(A.kind);i++)for(let t=0;t<40;t++){const p={x:ran(5,W-5),z:ran(5,W-5)};if(m.ok(p.x,p.z,.9)&&dist(p)>(A.kind==='field'?20:15)&&m.packs.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>6.5)){m.packs.push(p);break}}}
- m.g0=m.g.slice();build(m);return m}
+ m.g0=m.g.slice();upObjs(m);build(m);return m}
 const rebuild=m=>{m.g.set(m.g0);m.nx=undefined;m.near=null;build(m)};
 /* ── 그리기 ── */
 function build(m){const g=m.mesh=new T.Group(),th=m.thm,W=m.w,H=m.h,A=m.A,org=th.org||A.kind==='field'||A.th==='lava'||A.kind==='town',open=A.kind==='field'||A.kind==='town'||(/^boss/.test(A.kind)&&!th.in&&!th.roof),own=m.own=[];

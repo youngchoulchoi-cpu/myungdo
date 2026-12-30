@@ -958,7 +958,7 @@ function makeMap(id,seed){const A=AREA[id];sd(seed);const th=THM[A.th],s=seed&0x
   for(let i=0;i<(deco?12:4);i++){for(let t=0;t<20;t++){const p={x:ran(4,W-4),z:ran(4,W-4)};if(m.ok(p.x,p.z,.8)&&dist(p)>5){add('jar',p,{g:ran()<.5?'jar':'barrel'});break}}}
   /* 떼: 땅의 넓이에 맞춰 */
   let area=0;for(let i=0;i<m.g.length;i++)area+=m.g[i]===1;const np=Math.round(clamp(area/(A.kind==='field'?150:95),5,30));for(let i=0;i<np&&!/^boss/.test(A.kind);i++)for(let t=0;t<40;t++){const p={x:ran(5,W-5),z:ran(5,W-5)};if(m.ok(p.x,p.z,.9)&&dist(p)>(A.kind==='field'?20:15)&&m.packs.every(q=>Math.hypot(q.x-p.x,q.z-p.z)>6.5)){m.packs.push(p);break}}}
- m.g0=m.g.slice();build(m);return m}
+ m.g0=m.g.slice();upObjs(m);build(m);return m}
 const rebuild=m=>{m.g.set(m.g0);m.nx=undefined;m.near=null;build(m)};
 /* ── 그리기 ── */
 function build(m){const g=m.mesh=new T.Group(),th=m.thm,W=m.w,H=m.h,A=m.A,org=th.org||A.kind==='field'||A.th==='lava'||A.kind==='town',open=A.kind==='field'||A.kind==='town'||(/^boss/.test(A.kind)&&!th.in&&!th.roof),own=m.own=[];
@@ -1708,6 +1708,50 @@ function newUI(k=UI.nc||0){UI.nc=k;const h=HERO[k],nm=$q('#nn')?$q('#nn').value:
 function initTitle(){$('title').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;audioOn();const[a,x,y]=b.dataset.t.split(':');if(a==='new')newUI();if(a==='back')titleUI();if(a==='pick')newUI(+x);if(a==='make'){const n=$q('#nn').value.trim();if(n.length<2){$('nerr').textContent='이름을 두 글자 이상 적어 주세요';$q('#nn').focus();return}const c=fixChar(newChar(UI.nc,n,$q('#nh').checked));b.disabled=true;start(c)}if(a==='go'){const c=ROST.find(q=>q.id===x);if(c)start(c,y===undefined?undefined:+y)}if(a==='del'){if(b.dataset.s){ROST=ROST.filter(q=>q.id!==x);LS.set('mdo.chars',ROST);titleUI()}else{b.dataset.s=1;b.textContent='지울까요?';b.classList.add('sure')}}});$('title').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nn')$q('[data-t=make]').click()})}
 initUI();initTitle();
 
+/* ── g_upd ── */
+/* 새 버전이 올라오면 게임을 켜 둔 채로 저장하고 바꿈. 하던 자리·요괴·떨어진 물건·부하를 그대로 이어 줌 */
+const UPD={me:(document.querySelector('meta[name="ver"]')||{}).content||'',nw:'',on:0,say:0,n:0,gap:18e4,ck:0,K:'mdo.resume',G:'mdo.upd'};
+const SS={get(k){try{return JSON.parse(sessionStorage.getItem(k))}catch{return null}},set(k,v){try{sessionStorage.setItem(k,JSON.stringify(v));return 1}catch{return 0}},del(k){try{sessionStorage.removeItem(k)}catch{}}};
+/* ── 하던 것 적어 두기 ── */
+const r3=v=>typeof v==='number'?Math.round(v*1e3)/1e3:v,okV=v=>typeof v==='number'?isFinite(v):typeof v==='string'||typeof v==='boolean';
+/* 숫자·글자와 그 목록만 남김. 그림이나 다른 요괴를 가리키는 값은 버림 */
+const plain=(o,no=[])=>{const r={};for(const k in o){if(no.includes(k))continue;const v=o[k];if(okV(v))r[k]=r3(v);else if(Array.isArray(v)&&v.every(okV))r[k]=v.map(r3)}return r};
+const gHash=g=>{let h=7;for(let i=0;i<g.length;i++)h=(h*31+g[i])|0;return h};
+const packSn=a=>{const r=[];let c=0,n=0;for(let i=0;i<a.length;i++){const v=a[i]?1:0;if(v===c)n++;else{r.push(n);c=v;n=1}}r.push(n);return r},openSn=(r,a)=>{let i=0,c=0;for(const n of r){if(c)a.fill(1,i,i+n);i+=n;c^=1}};
+const MKIND=k=>MON[k]||BOSS_[k]||PETS[k];
+function packMap(m,cur){const mb=cur?G.mobs:m.mobs,dr=cur?G.drops:m.drops;return{seed:m.seed,gh:gHash(m.g0),bd:m.bossDead?1:0,bu:m.bossUp?1:0,sn:packSn(m.sn),o:m.objs.filter(o=>!o.tp).map(o=>plain(o)),
+ b:mb.filter(u=>(cur||!u.dead)&&MKIND(u.k)).map(u=>plain(u,['qx','qz'])),d:dr.map(d=>({x:r3(d.x),z:r3(d.z),i:d.i}))}}
+function snapshot(){const c=G.c,H=G.H,maps={};for(const id in G.maps){const m=G.maps[id];if(m.A.kind!=='town'&&m.g0)maps[id]=packMap(m,m===G.m)}
+ const s={t:Date.now(),id:c.id,diff:c.diff,area:G.m.id,x:H.x,z:H.z,ry:H.ry,hp:H.hp,mp:H.mp,st:H.st,ses:G.ses,tp:G.tp,pl:G.pl,form:G.form,buffs:G.buffs,aura:G.aura,cam:CAMD.ta,maps,
+  pets:G.pets.filter(p=>!p.dead&&!p.merc&&MKIND(p.k)).map(p=>({...plain(p,['qx','qz']),aura:p.aura}))};
+ if(SS.set(UPD.K,s))return 1;/* 담을 곳이 모자라면 지금 있는 곳만 */s.maps=maps[s.area]?{[s.area]:maps[s.area]}:{};return SS.set(UPD.K,s)}
+/* ── 이어 붙이기 ── */
+/* makeMap 이 모형을 세우기 직전에 부름: 땅이 같을 때만 물건 상태를 되돌림. 새 버전에서 땅이 달라졌으면 새로 깖 */
+function upObjs(m){const s=G.sv&&G.sv[m.id];if(!s)return;if(s.seed!==m.seed||s.gh!==gHash(m.g0)||s.sn.reduce((a,b)=>a+b,0)!==m.sn.length){delete G.sv[m.id];return}m.objs=s.o;openSn(s.sn,m.sn);if(s.bd)m.bossDead=1;if(s.bu)m.bossUp=1}
+function upUnit(q){const u=mkMob(q.k,q.x,q.z,q.lv,{rk:q.rk,mods:q.mods,nm:q.nm});Object.assign(u,q);if(u.u>=UQ)UQ=u.u+1;return u}
+function upMobs(m){const s=G.sv[m.id];delete G.sv[m.id];G.mobs=m.mobs=[];for(const q of s.b)if(MKIND(q.k))m.mobs.push(upUnit(q));m.drops=s.d.filter(d=>d.i&&(d.i.gold||bs(d.i))).map(d=>({...d,t:9,x0:d.x,z0:d.z,u:UQ++}));
+ /* 마지막 우두머리가 막 나오려던 참이었으면 다시 부름 */if(m.bossUp&&!m.bossDead&&!m.mobs.some(u=>u.boss===1))spawnBoss(m)}
+async function upResume(){const s=SS.get(UPD.K);SS.del(UPD.K);if(!s||Date.now()-s.t>6e5)return 0;ROST=LS.get('mdo.chars',[]);const c=ROST.find(q=>q.id===s.id);if(!c||c.dead||!AREA[s.area])return 0;
+ try{if(s.pl)G.pl=s.pl;c.diff=s.diff;await start(c,undefined,s);if(!G.m)throw Error('이어하기');const H=G.H;H.ry=s.ry||0;CAMD.a=CAMD.ta=s.cam||0;
+  G.buffs=s.buffs||{};if(s.form&&G.buffs.shift){const k=s.form+'F';G.form=s.form;H.fu={k,x:0,z:0,sc:PETS[k].m.sc,an:'idle'};need(k,PETS[k].m);if(H.o)H.o.g.visible=false}else delete G.buffs.shift;
+  for(const q of s.pets)if(MKIND(q.k)){const u=upUnit(q),p=G.m.free(q.x,q.z,4);u.x=p.x;u.z=p.z;G.pets.push(u);need(u.k,u.M.m)}
+  auraCalc();calc();H.hp=clamp(s.hp,1,G.S.mhp);H.mp=clamp(s.mp,0,G.S.mmp);H.st=clamp(s.st,0,G.S.mst);const b=G.mobs.find(u=>u.boss===1&&!u.dead&&u.wake);if(b)G.boss=b;
+  /* 화면이 바뀌는 사이에 맞지 않게 잠깐 지켜 줌 */H.iv=3;camTick(1);ui('all');say('새 버전으로 바뀌었습니다',2.6)}catch(e){console.error('이어하기',e);if(G.c&&G.m)return 1;G.c=null;G.on=0;veil(0);$('hud').hidden=true;return 0}return 1}
+/* ── 새 버전 살피기 ── */
+const hex=b=>[...new Uint8Array(b)].map(v=>v.toString(16).padStart(2,'0')).join('');
+/* 새 첫 쪽과 묶음 파일이 모두 제대로 올라왔는지 미리 받아 확인. 하나라도 옛것이면 다음에 다시 봄 */
+async function upReady(v){const r=await fetch(location.pathname+'?v='+v,{cache:'reload'});if(!r.ok)return 0;const h=await r.text();if(!h.includes(`name="ver" content="${v}"`))return 0;const g=(h.match(/src="(game\.js\?v=\w+)"/)||[])[1],w=(h.match(/name="gsum" content="(\w+)"/)||[])[1];if(!g||!w)return 0;
+ for(const cache of['default','reload']){const q=await fetch(g,{cache});if(q.ok&&hex(await crypto.subtle.digest('SHA-256',await q.arrayBuffer())).startsWith(w))return 1}return 0}
+async function upCheck(){if(!UPD.me||UPD.nw||UPD.ck||!self.crypto||!crypto.subtle)return;UPD.ck=1;UPD.at=Date.now();try{const r=await fetch('ver.txt?'+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.text()).trim();if(/^\w{8,40}$/.test(v)&&v!==UPD.me&&await upReady(v))UPD.nw=v}}catch{/* 끊겼으면 다음에 */}UPD.ck=0}
+/* 지금 바꿔도 되는가: 쓰러짐·옮기는 중·창 열림·손에 든 것·곧 일어날 큰일은 끝날 때까지 기다림 */
+const upFree=()=>{if(G.c)return G.on&&G.m&&!G.busy&&!G.paused&&!G.H.dead&&!UI.held&&!UI.open.size&&$('mode').hidden&&!fx.some(f=>!f.m&&f.dur>=1.4);return !$('title').hidden&&!$q('#nn')};
+function upGo(){const g=SS.get(UPD.G);/* 방금 바꿨으면 잠시 쉼(되풀이 막기) */if(g&&Date.now()-g.t<UPD.gap)return;
+ if(G.c){save();const k=(LS.get('mdo.chars',[])||[]).find(q=>q.id===G.c.id);/* 저장이 막힌 브라우저에서는 바꾸지 않음 */if(!k||k.t!==G.c.t||!snapshot()){UPD.nw='';UPD.me='';return}}
+ if(!SS.set(UPD.G,{t:Date.now(),v:UPD.nw}))return;UPD.on=1;if(G.c){G.busy=1;veil(1,'새 버전으로 바꾸는 중',G.m.A.act,.5)}
+ location.replace(location.pathname+'?v='+UPD.nw);/* 넘어가지 못했으면 하던 대로 */setTimeout(()=>{UPD.on=0;SS.del(UPD.K);if(G.c){G.busy=0;veil(0);G.last=performance.now()}},15e3)}
+function upTick(){if(UPD.on||!UPD.nw){if(!UPD.on&&Date.now()-(UPD.at||0)>UPD.gap)upCheck();return}if(!upFree()){UPD.n=0;return}/* 한 박자 알린 뒤 바꿈 */if(G.c&&!UPD.n){UPD.n=1;say('새 버전으로 바꿉니다. 하던 자리에서 이어집니다',2);return}UPD.n=0;upGo()}
+function initUpd(){if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);UPD.at=Date.now();setInterval(upTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(UPD.at||0)>3e4)upCheck()})}
+
 /* ── g_main ── */
 /* 시작, 오가기, 임무, 누르기, 한 바퀴 */
 Object.assign(G,{act_:[],fr_:[],traps:[],storms:[],wards:[],flT:0,noMp:0,slow:0,slowMis:0,shake:0,town:0,boss:null,form:null,aurL:[],auraB:{},maps:{},ses:1,shop:{}});
@@ -1745,7 +1789,7 @@ function tryExit(o){const m=G.m,A=m.A,c=G.c;if(o.lock&&!m.bossDead&&!(QUEST[A.ac
 const KEEPC=()=>{const s=new Set();for(const p of G.pets)s.add(p.k);if(G.form)s.add(G.H.fu.k);return s};
 async function enter(id,o={}){if(G.busy)return;G.busy=1;const c=G.c,H=G.H,A=AREA[id];closePanels();veil(1,A.n,A.act);await new Promise(r=>setTimeout(r,60));
  try{const old=G.m;if(old){for(const d of G.drops){if(d.g){sc.remove(d.g);d.g=null}if(d.el){d.el.remove();d.el=null}}old.drops=G.drops;old.mobs=G.mobs;for(const w of G.walls)sc.remove(w.g);for(const w of G.wards)sc.remove(w.g);for(const t of G.traps)if(t.g)sc.remove(t.g);for(const s of G.storms)if(s.g)sc.remove(s.g);for(const x of G.mis)x.q.visible=false;G.walls=[];G.wards=[];G.traps=[];G.storms=[];G.mis=[];G.fld=[];freeMap(old)}
-  G.boss=null;G.pets=G.pets.filter(p=>p.t>1e8||p.merc);let h=c.seed+G.ses*7919;for(const q of id+c.diff)h=(h*31+q.charCodeAt(0))|0;let m=G.maps[id];if(m)rebuild(m);else{m=G.maps[id]=makeMap(id,(h>>>0)%1e9+1);m.mobs=[];m.drops=[];const qk=(QUEST[A.act]||[]).map((q,i)=>[q,i]);G.mobs=m.mobs;for(const p of m.packs){const done=A.secret?0:qk.some(([q,i])=>q.k==='kill3'&&q.at===id&&qS(A.act,i));if(done&&p.u)continue;spawnPack(m,p)}if(A.boss&&A.kind!=='boss5')spawnBoss(m);if(A.kind==='boss5'&&!m.mobs.some(u=>u.su))spawnBoss(m);placeQ(m);for(const q of m.objs)if(q.k==='qobj')objMesh(m,q)}
+  G.boss=null;G.pets=G.pets.filter(p=>p.t>1e8||p.merc);let h=c.seed+G.ses*7919;for(const q of id+c.diff)h=(h*31+q.charCodeAt(0))|0;let m=G.maps[id];if(m)rebuild(m);else{const sv=G.sv&&G.sv[id];m=G.maps[id]=makeMap(id,sv?sv.seed:(h>>>0)%1e9+1);if(sv&&G.sv[id])upMobs(m);else{m.mobs=[];m.drops=[];const qk=(QUEST[A.act]||[]).map((q,i)=>[q,i]);G.mobs=m.mobs;for(const p of m.packs){const done=A.secret?0:qk.some(([q,i])=>q.k==='kill3'&&q.at===id&&qS(A.act,i));if(done&&p.u)continue;spawnPack(m,p)}if(A.boss&&A.kind!=='boss5')spawnBoss(m);if(A.kind==='boss5'&&!m.mobs.some(u=>u.su))spawnBoss(m);placeQ(m);for(const q of m.objs)if(q.k==='qobj')objMesh(m,q)}}
   if(c.corpse&&c.corpse.area===id&&c.corpse.diff===c.diff&&!m.objs.some(q=>q.k==='corpse')){const p=m.free(c.corpse.x<m.w?c.corpse.x:m.p0.x,c.corpse.z<m.h?c.corpse.z:m.p0.z,6);m.objs.push({k:'corpse',x:p.x,z:p.z})}
   if(G.tp){m.objs=m.objs.filter(q=>!q.tp);if(G.tp.area===id)m.objs.push({k:'portal',x:G.tp.x,z:G.tp.z,to:G.tp.town,col:0x4a90ff,tp:1});if(G.tp.town===id){const p=m.free(24,33,5);m.objs.push({k:'portal',x:p.x,z:p.z,col:0x4a90ff,tp:1,back:1})}}
   for(const d of G.drops||[])if(d.el){d.el.remove();d.el=null}$('labs').textContent='';G.m=m;G.mobs=m.mobs;G.drops=m.drops;for(const d of G.drops)d.el=null;for(const q of m.objs){if(q.k==='portal')portalM(m,q);if(q.k==='corpse'){q.m=new T.Mesh(geoOf('bones')[0],propM());q.m.position.set(q.x,0,q.z);m.mesh.add(q.m)}}for(const d of G.drops)dropMesh(d);
@@ -1761,7 +1805,7 @@ async function enter(id,o={}){if(G.busy)return;G.busy=1;const c=G.c,H=G.H,A=AREA
 /* 다시 일어나기 */
 function revive(){const c=G.c,H=G.H;if(c.hc){leave();return}H.dead=0;if(H.o){H.o.dead=0;resetAnim(H.o)}H.fu=null;calc();H.hp=G.S.mhp;H.mp=G.S.mmp;H.st=G.S.mst;H.po=H.cu=null;H.stT=H.chT=0;closePanels();redress();enter(ACT[c.act].list[0])}
 /* ── 들어가고 나가기 ── */
-async function start(c,diff){audioOn();veil(1,'들어가는 중',c.act||0,0);fixChar(c);G.c=c;if(diff!==undefined&&diff!==c.diff){c.diff=diff;c.act=c.mx[diff];c.home=null;if(c.corpse)c.corpse=null}G.maps={};G.tp=null;G.ses=rr(1,1e6);G.buffs={};G.form=null;G.shop={};if(G.m)freeMap(G.m);G.pets=[];G.mobs=[];G.drops=[];G.ch={n:{},t:0};G.aura=c.aura;G.m=null;const keepO=G.H&&G.H.o;G.H={x:0,z:0,y:0,ry:.8,r:.35,side:0,hp:1,mp:1,st:1,u:0,act:null,path:null,cmd:null,mv:0,mvn:0,alt:0,o:keepO||null,pot:[]};if(keepO){keepO.dead=0;resetAnim(keepO)}calc();auraCalc();G.H.hp=G.S.mhp;G.H.mp=G.S.mmp;G.H.st=G.S.mst;hKey='';await redress();$('title').hidden=true;$('hud').hidden=false;c.t0=Date.now();await enter(c.home&&AREA[c.home]&&AREA[c.home].act<=c.mx[c.diff]?c.home:ACT[Math.min(4,c.mx[c.diff])].list[0]);G.on=1}
+async function start(c,diff,rs){audioOn();veil(1,'들어가는 중',c.act||0,0);fixChar(c);G.c=c;if(diff!==undefined&&diff!==c.diff){c.diff=diff;c.act=c.mx[diff];c.home=null;if(c.corpse)c.corpse=null}G.maps={};G.sv=rs?rs.maps:null;G.tp=rs?rs.tp:null;G.ses=rs?rs.ses:rr(1,1e6);G.buffs={};G.form=null;G.shop={};if(G.m)freeMap(G.m);G.pets=[];G.mobs=[];G.drops=[];G.ch={n:{},t:0};G.aura=c.aura;G.m=null;const keepO=G.H&&G.H.o;G.H={x:0,z:0,y:0,ry:.8,r:.35,side:0,hp:1,mp:1,st:1,u:0,act:null,path:null,cmd:null,mv:0,mvn:0,alt:0,o:keepO||null,pot:[]};if(keepO){keepO.dead=0;resetAnim(keepO)}calc();auraCalc();G.H.hp=G.S.mhp;G.H.mp=G.S.mmp;G.H.st=G.S.mst;hKey='';await redress();$('title').hidden=true;$('hud').hidden=false;c.t0=Date.now();await enter(rs?rs.area:c.home&&AREA[c.home]&&AREA[c.home].act<=c.mx[c.diff]?c.home:ACT[Math.min(4,c.mx[c.diff])].list[0],rs?{x:rs.x,z:rs.z}:{});G.on=1}
 function leave(){save();G.on=0;closePanels();for(const d of G.drops){if(d.g)sc.remove(d.g);if(d.el)d.el.remove()}if(G.m)freeMap(G.m);if(G.orb){sc.remove(G.orb);G.orb=null;G.orbK=0}for(const k in TPL)if(TPL[k].c)TPL[k].c.g.visible=false;if(G.H&&G.H.o)G.H.o.g.visible=false;G.m=null;G.c=null;$('hud').hidden=true;$('title').hidden=false;titleUI()}
 /* ── 누르기 ── */
 const INP={x:0,y:0,l:0,r:0,sh:0,hk:-1,t:0,over:null,joy:null,atk:0};
@@ -1814,7 +1858,7 @@ function step(dt){kbMove();{const d=INP.rd;if(d&&!d.on&&!d.hold&&performance.now
 let fN=0;function loop(){requestAnimationFrame(loop);const t=performance.now(),raw=Math.min(.25,(t-(G.last||t))/1000);G.last=t;if(!G.on||!G.m||G.busy){return}frame(raw)}
 function frame(raw){let dt=Math.min(.05,raw);if(G.slow>0){G.slow-=raw;dt*=.35}if(!G.paused){step(dt);if(!G.m||G.busy||!G.c)return;fxTick(dt);touchTick(dt)}camTick(dt);drawUnits(G.paused?0:dt);tickLights(G.m,G.H.x,G.H.z,G.S.rad+(G.m.A.kind==='field'?2:0),dt,CAMD.D);govern(raw);autoPR(raw);if(OPT.sh&&(fN++&1)&&Q<.7)R.shadowMap.autoUpdate=false;else R.shadowMap.autoUpdate=true;atmTick(G.H.x,G.H.z,dt);gRender();hudTick(dt);musicTick(dt)}
 /* ── 켜기 ── */
-async function boot(){const bar=(k,t)=>{$('ldb').style.width=Math.round(k*100)+'%';$('ldt').textContent=t};try{while(sc.children.length)sc.remove(sc.children[0]);const cv=$('cv');R=new T.WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<2,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!!OPT.sh;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=true;resize();initLights();initInput(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();location.reload()});bar(.15,'몸짓을 불러오는 중');await loadAnim();bar(.45,'그림을 불러오는 중');const im=['ui/items.webp','ui/skills.webp','ui/itemsa.webp','ui/sc_title.webp'].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}));let n=0;im.forEach(p=>p.then(()=>bar(.45+.4*(++n/im.length),'그림을 불러오는 중')));await Promise.all(im);bar(.9,'빛과 불을 준비하는 중');try{warmFx()}catch(e){console.warn('미리 준비',e)}bar(1,'다 되었습니다');$('load').hidden=true;titleUI();addEventListener('pagehide',()=>G.c&&!G.H.dead&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden){G.c&&save();AU.c&&AU.c.suspend()}else{G.last=performance.now();AU.c&&AU.c.resume()}});loop()}catch(e){console.error(e);$('ldt').textContent='이 기기에서 3D 화면을 열지 못했습니다. 다른 브라우저로 열어 주세요.'}}
+async function boot(){const bar=(k,t)=>{$('ldb').style.width=Math.round(k*100)+'%';$('ldt').textContent=t};try{while(sc.children.length)sc.remove(sc.children[0]);const cv=$('cv');R=new T.WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<2,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!!OPT.sh;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=true;resize();initLights();initInput(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();location.reload()});bar(.15,'몸짓을 불러오는 중');await loadAnim();bar(.45,'그림을 불러오는 중');const im=['ui/items.webp','ui/skills.webp','ui/itemsa.webp','ui/sc_title.webp'].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}));let n=0;im.forEach(p=>p.then(()=>bar(.45+.4*(++n/im.length),'그림을 불러오는 중')));await Promise.all(im);bar(.9,'빛과 불을 준비하는 중');try{warmFx()}catch(e){console.warn('미리 준비',e)}bar(1,'다 되었습니다');initUpd();const rs_=await upResume();$('load').hidden=true;if(!rs_)titleUI();addEventListener('pagehide',()=>G.c&&!G.H.dead&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden){G.c&&save();AU.c&&AU.c.suspend()}else{G.last=performance.now();AU.c&&AU.c.resume()}});loop()}catch(e){console.error(e);$('ldt').textContent='이 기기에서 3D 화면을 열지 못했습니다. 다른 브라우저로 열어 주세요.'}}
 boot();
 
 /* ── g_touch ── */

@@ -7,7 +7,8 @@ R = {
   '육십대 한국인 남성 원로 성우. 아주 낮고 굵으며 살짝 갈라지는 목소리. 어두운 영화 예고편과 사극의 내레이션처럼 천천히, 숨을 섞어 무겁게 말한다. 문장 사이를 길게 쉰다. 처음에는 슬픔을 누르며 나직하게, 뒤로 갈수록 긴박하고 비장하게.'),
  'pr1': ('어머니… 소자가… 반드시, 반드시 모시러 가겠습니다.', '이십대 후반 한국인 남성 배우. 사극 속 조선의 왕자. 어머니를 잃고 울음을 참으며 떨리는 목소리로 속삭이듯 말한다. 숨이 흐트러지고 목이 멘다. 절절하고 슬프다.'),
  'pr2': ('열려라… 열리란 말이다!', '이십대 후반 한국인 남성 배우. 사극 속 조선의 왕자. 슬픔이 광기로 바뀌어 처음엔 이를 악물고 낮게, 끝에서는 목이 터져라 절규하며 외친다.'),
- 'dem': ('문을 연 자가… 누구냐.', '사람이 아닌 저승의 왕. 지극히 낮고 거대하며 느린 남성 목소리. 동굴에서 울리듯 으르렁거리고, 위압적이며 소름 끼친다.'),
+ # 고른 것은 씨앗 35(dem_b5). 영어 지시가 한국어 지시보다 훨씬 낮고 거칠게 나옴(기본음 77Hz 대 156~311Hz)
+ 'dem': ('문을 연 자가… 누구냐.', 'A gigantic demon king. Extremely deep, thick, heavy bass male voice, very low pitch, gravelly and hoarse with throat growl, slow and menacing, powerful chest resonance, like a monster in a dark fantasy game.'),
  'wom': ('살려 주세요! 누가… 누가 좀, 살려 주세요!', '삼십대 한국인 여성 배우. 괴물에게 쫓기며 겁에 질려 울부짖는다. 숨이 가쁘고 목소리가 갈라지며 절박하게 소리친다.'),
 }
 m = Qwen3TTSModel.from_pretrained(MD, device_map='cuda:0', dtype=torch.bfloat16)

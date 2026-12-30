@@ -74,8 +74,8 @@ def frame(W,H,f,rad,lip,tint,g=1.,jang=1,wellin=0,slot=0,q=88,nk=0,line=0,u=3.):
     L=lacq(H_,W_,tint,g)
     dp=np.maximum(np.clip(1-(rr(x-2.*u,y-3.*u,W/2,H/2,W/2,H/2,rad*u)/u-lip-2.4)/(9 if not slot else 13),0,1)**1.6*.85,np.clip(1-(e-lip-2.4)/4,0,1)**2*.6);L*=(1-dp)[...,None]
     if slot:L*=.55
-    if line:   # 자개 실
-        N=nacre(H_,W_,18);L=inlay(L,(.55-np.abs(e-lip-5.2))*k,N,.4)
+    if line:   # 놋쇠 실: 끊긴 데 없이 한 줄로. 자개 조각은 작게 줄면 어두운 조각이 끊긴 선처럼 보여 쓰지 않음
+        w=np.abs(e-lip-5.2);L=over(L,np.array([.012,.008,.006]),sm(1.7,.8,w)*.85);L=over(L,np.array([.86,.64,.30])*(1.12-.34*y/H)[...,None],sm(.80,.45,w))
     c=over(L,brass(h,ham=.5*k,c=int(4.4*k)),M);c=over(c,brass(h,NK if nk else BR*.95,pat=.6),M2)
     if jang:   # 모서리 장석: 귀를 감싼 놋쇠, 못 셋
         px,py=np.minimum(x,W-x)/u,np.minimum(y,H-y)/u;s=jang;J=np.maximum(8.2-np.hypot(px-7.2,py-7.2),np.maximum(rr(px,py,12,3.4,11,5.0,2),rr(px,py,3.4,12,5.0,11,2)))   # 귀퉁이 둥근 판에 두 팔

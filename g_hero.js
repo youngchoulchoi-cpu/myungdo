@@ -31,7 +31,10 @@ function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  H.mv=sp;H.mvn=sp>.3?1:0;if(sp>.3){H.sT=(H.sT||0)+dt*sp;if(H.sT>2.1){H.sT=0;sfx('step',.8);if(!G.town&&Q>.5)puff(H.x,.05,H.z,rf(-.3,.3),.3,rf(-.3,.3),.5,.35,0x6a5f50)}}
  if(sp>.3&&H.runs&&!G.town&&!S.stamInf){H.st-=dt*(2.4-Math.min(1.2,(S.stamPct||0)/100));if(H.st<=0){H.st=0;H.tired=1}}else H.st=Math.min(S.mst,H.st+dt*(sp>.3?2:6)*(1+S.mst/200));if(H.tired&&H.st>S.mst*.25)H.tired=0;
  drawHero(dt,sp)}
-function actTick(dt){const H=G.H,a=H.act,S=G.S;a.t+=dt;
+function actTick(dt){const H=G.H,a=H.act,S=G.S;
+ /* 누르자마자 나가는 기술(불길 뿜기 같은 연사)은 등진 채 나가지 않게, 보이는 몸이 쏘는 쪽을 볼 때까지 아주 잠깐 기다림 */
+ if(!G.form&&H.o&&a.k===0&&a.f.length&&!a.dg&&!a.wh&&!a.lp&&!a.rush&&a.f[0][0]*a.T-a.t<.1&&Math.abs(angD(H.o.g.rotation.y,H.ry))>.5&&(a.tw=(a.tw||0)+dt)<.15)return;
+ a.t+=dt;
  if(a.rush){const q=a.rush,t=q.tg,d=dst(H,t);turn(H,t.x,t.z,dt,16);if(d>reach(t)*.85&&!t.dead){if(!stepH((t.x-H.x)/d,(t.z-H.z)/d,13,dt)){H.act=null;return}if(Math.random()<.5)puff(H.x,.2,H.z,rf(-1,1),.6,rf(-1,1),.5,.5,0x8a7a60);H.dash=1}else if(!q.d){q.d=1;hAct(Math.min(.5,S.at),0,'sword',[[.3,()=>meleeHit(q.s,q.l,t,0)]],{un:1});return}}
  if(a.dg){/* 구르기: 처음에 빠르고 끝에 느려짐 */const k=clamp01(a.t/a.T);stepH(a.dg.x,a.dg.z,DG.d/a.T*1.5*(1-k*k),dt);if(Math.random()<.5)puff(H.x,.08,H.z,rf(-.6,.6),.4,rf(-.6,.6),.4,.26,0x8a7a60)}
  if(a.wh){const w=a.wh;H.sp_=(H.sp_||0)+dt*17;w.h-=dt;if(!stepH(Math.sin(w.a),Math.cos(w.a),7.5,dt)){}if(w.h<=0){w.h=Math.max(.12,S.at*.42);for(const u of NEARR(H.x,H.z,S.rng+.9,9))wpnHit(u,w.s,w.l);sfx('swing',.6)}if(Math.random()<.6)puff(H.x,.1,H.z,rf(-2,2),.4,rf(-2,2),.4,.5,0x8a7a60)}

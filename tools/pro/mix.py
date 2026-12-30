@@ -18,7 +18,7 @@ V=[(g+1.3,N,.30,2.45,0,.10,'','인조 임금 때의 일이다.'),(g+4.0,N,3.05,8
 (T['plea']+.8,'pr1_44',0,7.2,1,.16,'무명대군','어머니… 소자가, 반드시, 반드시 모시러 가겠습니다.'),
 (T['rite']+.6,N,15.95,20.9,0,.10,'','왕자는 죽은 이를 되살린다는 금서를 찾아, 다섯 방위에 묻힌 봉인을'),(T['rite']+5.7,N,21.15,23.65,0,.10,'','하나씩, 열기 시작했다.'),
 (T['seal']+.5,'pr2_22',0,3.7,2,.22,'무명대군','열려라… 열리란 말이다!'),
-(T['heuk']+1.3,'dem_44',0,3.1,3,.28,'문 너머의 목소리','문을 연 자가… 누구냐.'),
+(T['heuk']+1.1,'dem_b5',.35,3.65,4.5,.16,'문 너머의 목소리','문을 연 자가… 누구냐.'),
 (h+1.2,N,24.15,26.4,4,.12,'','그날 밤, 귀문이 열렸다.'),
 (m+.35,N,26.55,28.35,1.5,.10,'','역병이 골짜기를 삼키고,'),(T['gangc']+.5,N,28.75,30.45,3,.10,'','메마른 땅이 갈라졌다.'),(T['drown']+.35,N,30.95,34.1,1.5,.10,'','물에 잠긴 자들은 밤마다 걸어 나왔다.'),
 (T['village']+.3,'wom_22',.25,4.6,-1,.18,'마을 여인','살려 주세요! 누가… 누가 좀!'),
@@ -29,10 +29,17 @@ def rev(x,k,dk):# 방 울림
     r=np.random.default_rng(7);n=int(dk*R);e=np.exp(-np.arange(n)/R*6/dk)[:,None]*r.standard_normal((n,2));e/=np.sqrt((e**2).sum(0));F=len(x)+n;y=np.fft.irfft(np.fft.rfft(x,F,axis=0)*np.fft.rfft(e,F,axis=0),F,axis=0);o=np.zeros((F,2));o[:len(x)]=x;return o+y*k
 def lp(x,f0,hi=False):
     f=np.fft.rfftfreq(len(x),1/R);w=1/(1+(f/f0)**4);w=1-w if hi else w;return np.fft.irfft(np.fft.rfft(x,axis=0)*w[:,None],len(x),axis=0)
+def demon(p,a,b):# 저승의 목소리: 음높이와 몸통 울림을 함께 낮추고(원래 음은 섞지 않음), 아래 옥타브·으르렁·찌그러짐을 더함
+    def low(k):return np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(a),'-t',str(b-a),'-i',p,'-af',f'aresample={R},asetrate={R}*{k},aresample={R},'+(f'atempo={1/k:.4f}' if k>=.5 else f'atempo=2,atempo={.5/k:.4f}'),'-f','f32le','-ac','1','-'],capture_output=True).stdout,'f4').astype('f8')
+    m,u=low(DEM[0]),low(DEM[0]*.5);n=max(len(m),len(u));m=np.pad(m,(0,n-len(m)));u=np.pad(u,(0,n-len(u)));m/=np.abs(m).max();u/=np.abs(u).max()
+    r=np.random.default_rng(3);w=np.cumsum(27+5*np.interp(np.arange(n),np.arange(0,n+2400,2400),r.standard_normal(n//2400+2)))/R*2*np.pi;g=1-DEM[2]*(.5+.5*np.sin(w))# 목 떨림
+    L=lambda x,f0,hi=False:lp(x[:,None],f0,hi)[:,0]
+    y=m*g;y=.65*y+.35*np.tanh(y*5)*.55;y=y+DEM[1]*L(u,420)*g;y=y+DEM[3]*L(y,150)+.35*L(L(y,1500,True),4200);y=L(L(y,34,True),6500)
+    return np.repeat(y[:,None]/np.abs(y).max(),2,1)
+DEM=[.82,.5,.5,.8]# 낮춤, 아래 옥타브, 으르렁, 저역 보강
 for at,f,a,b,db,wet,who,tx in V:
     x=rd(f'{VO}/{f}.wav',a,b-a,1);x=np.repeat(x,2,1);x=lp(x,70,True)
-    if f.startswith('dem'):# 저승의 목소리: 한 옥타브 가까이 낮춘 소리를 겹침
-        y=np.repeat(np.frombuffer(subprocess.run(['ffmpeg','-v','error','-ss',str(a),'-t',str(b-a),'-i',f'{VO}/{f}.wav','-af',f'aresample={R},asetrate={R}*.72,aresample={R},atempo=1.3889','-f','f32le','-ac','1','-'],capture_output=True).stdout,'f4').astype('f8')[:,None],2,1);n=max(len(x),len(y));z=np.zeros((n,2));z[:len(y)]+=.6*y;z[:len(x)]+=1.0*x;x=z
+    if f.startswith('dem'):x=demon(f'{VO}/{f}.wav',a,b)
     n=int(.02*R);x[:n]*=np.linspace(0,1,n)[:,None];n=int(.12*R);x[-n:]*=np.linspace(1,0,n)[:,None]
     ac=np.abs(x[:,0])>np.abs(x).max()*.04;x*=10**((-17+db)/20)/np.sqrt((x[ac]**2).mean());pk=np.abs(x).max();x=np.tanh(x*1.1)/1.1 if pk>.8 else x
     dur=len(x)/R;x=rev(x,wet,2.6 if f.startswith('dem') else 1.1);i=int(at*R);e=min(L,i+len(x));voc[i:e]+=x[:e-i];CAP.append([round(at-.05,2),round(at+dur+.35,2),tx,who])

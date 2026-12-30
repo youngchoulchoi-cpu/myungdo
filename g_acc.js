@@ -2,7 +2,7 @@
    기기 저장(mdo.chars)은 늘 그대로 두고 그 위에 서버 사본을 하나 더 두는 방식: 서버가 없거나 끊겨도 게임은 똑같이 됨
    서버 주소(ACC_API)가 비어 있으면 단추가 아예 보이지 않음. 서버 코드와 여는 방법은 server/README.md
    저장값: mdo.acc 들어온 표와 이름 · mdo.accb 마지막으로 서버와 맞춘 때의 인물별 시각 · mdo.guest 옮기지 않은 이 기기의 인물 · mdo.bak 덮기 전 사본 */
-const ACC_API='';
+const ACC_API='https://lnrbgwxcaojiaonglouu.supabase.co/functions/v1/smart-function';
 const ACC={on:0,id:'',adm:0,t:'',api:'',ver:0,stop:0,busy:0,again:0,at:0,err:'',b:{},s:{},bad:[],open:0,ask:null};
 const accE={pw:'비밀번호는 8~64자이고 이름과 달라야 합니다',id:'계정 이름은 한글·영문·숫자 2~16자입니다',dup:'이미 쓰고 있는 이름입니다',no:'이름 또는 비밀번호가 맞지 않습니다',many:'요청이 너무 많습니다. 잠시 뒤 다시 해 주세요',net:'서버에 이어지지 않습니다. 인터넷을 확인해 주세요. 게임은 그대로 할 수 있습니다',srv:'서버에 문제가 있습니다. 잠시 뒤 다시 해 주세요',auth:'다시 로그인해 주세요',bad:'기록을 올릴 수 없습니다',big:'기록이 너무 커서 계정에 올리지 못했습니다'},accT=r=>r.e==='lock'?`여러 번 틀려 잠겼습니다. ${Math.max(1,Math.ceil((r.s||60)/60))}분 뒤 다시 해 주세요`:accE[r.e]||accE.srv;
 /* ── 서버에 묻기 ── 기록은 눌러서 보냄. 받기·저장은 끊기면 한 번 더 */

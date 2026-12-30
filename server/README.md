@@ -1,18 +1,15 @@
 # 귀문 계정 서버
 
-귀문 전용입니다. 파천의 프로젝트·표·함수·계정과 섞지 않습니다. 아직 어디에도 올리지 않았고, 주소(`g_acc.js` 의 `ACC_API`)가 비어 있는 동안 게임에는 계정 단추가 보이지 않습니다.
+귀문 전용입니다. 파천의 프로젝트·표·함수·계정과 섞지 않습니다. 주소는 `g_acc.js` 의 `ACC_API` 이고, 비우면 계정 단추가 사라집니다.
 
-## 여는 순서 (사용자가 직접)
-1. **새 프로젝트**: supabase.com 에서 새 프로젝트를 만듭니다(무료 요금제, 지역 Seoul). 데이터베이스 비밀번호는 이 저장소에 적지 않습니다.
-2. **표 만들기**: 왼쪽 SQL Editor 에 `schema.sql` 전체를 붙여 실행합니다.
-3. **함수 올리기**: Supabase CLI 로 아래를 실행합니다. `<프로젝트>` 는 주소 앞의 영문 이름입니다. 이 폴더의 `index.ts`, `core.js` 두 파일을 `supabase/functions/gwimun/` 에 복사한 뒤 올립니다.
-   ```
-   supabase login
-   supabase functions deploy gwimun --no-verify-jwt --project-ref <프로젝트>
-   ```
-   `--no-verify-jwt` 가 꼭 있어야 합니다(손님이 부르는 함수라 자체 로그인으로 확인). 열쇠는 Supabase 가 함수에 스스로 넣어 주므로 따로 적을 것이 없습니다.
-4. **주소 넣기**: `g_acc.js` 의 `ACC_API=''` 에 `https://<프로젝트>.supabase.co/functions/v1/gwimun` 을 넣고 `node tools/mk.js` 뒤 올립니다. 이 주소는 공개돼도 됩니다.
-5. **관리자 정하기**: 게임에서 계정을 만든 다음 SQL Editor 에서 실행합니다. 이름은 소문자로 적습니다. 다시 로그인하거나 새로고침하면 적용됩니다.
+## 지금 상태 (2026-12-30)
+귀문 전용 Supabase 프로젝트에 올렸고 게임에 연결함. 함수 이름은 `smart-function`(처음 올릴 때 붙은 이름이 주소로 굳어 그대로 씀). 가입·저장·충돌·복구·지우기를 실제 서버에서 확인함.
+
+## 고치거나 다시 올릴 때 (사용자가 Supabase 화면에서)
+1. 표: SQL Editor 에 `schema.sql` 전체를 붙여 실행(여러 번 해도 됨).
+2. 함수: `core.js`·`index.ts` 를 고친 뒤 `node tools/mksrv.js` → 나온 `gwimun.ts` 전체를 `smart-function` 코드에 붙여 올림.
+3. 함수 설정의 「Verify JWT」는 꺼 둠. 켜면 게임이 접속하지 못함(로그인 확인은 core.js 가 직접 함).
+4. 관리자: 게임에서 계정을 만든 다음 SQL Editor 에서 실행. 이름은 소문자로. 새로고침하면 적용됨.
    ```sql
    update gm_acc set adm = true where key = '계정이름';
    ```

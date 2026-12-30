@@ -56,6 +56,7 @@ else if(id<10.5){k*=.5;gR=.05;gM=.1;gG=vec3(sin(p.x*9.+gt_*1.7),0.,cos(p.z*8.-gt
 else{vec2 u=p.xy*vec2(26.,26.)+p.z*26.;float a=smoothstep(.4,.7,z1.r*.6+z2.r*.4);k=mix(k,vec3(dot(k,vec3(.333))),.5)*(.3+z1.g*.55)*(.84+.16*sin(u.x)*sin(u.y));k=mix(k,vec3(.05,.042,.034),a*.55);gR=.95;gG=vec3(cos(u.x)*.12+(z1.r-.5)*.5,cos(u.y)*.12,0.);}
 /* 땅에 닿은 쪽의 흙때, 돌과 껍질 위쪽의 이끼 */
 if(id>.5&&id<9.6){float d=smoothstep(.55,0.,vWp.y+z1.r*.35-.12);k=mix(k,vec3(.045,.036,.026)*(.6+z2.r),d*.62);gR=mix(gR,.95,d);gM*=1.-d;if(id>1.5&&id<4.6&&gM<.05){float m=smoothstep(.5,.66,z1.g*.65+z2.r*.35)*MOSS;k=mix(k,vec3(.05,.065,.02)*(.5+z2.g*1.2),m*.7);}}
+/* 눈 고장에서는 윗면에 눈이 쌓임 */if(rk.y>.5&&id>.5&&id<9.6){float s=smoothstep(.45,.72,normalize(vWn).y+(z2.r-.5)*.6)*rk.y*smoothstep(.28,.5,vWp.y);k=mix(k,vec3(.27,.31,.37)*(.6+.7*z2.g),s);gG*=1.-.8*s;gM*=1.-s;gR=mix(gR,.8,s);}
 diffuseColor.rgb=k;}`;
 const NRMF=`#include <normal_fragment_maps>
 {vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec2 dh=vec2(dot(gG,dFdx(vLp.xyz)),dot(gG,dFdy(vLp.xyz)));vec3 v=abs(dt)*normal-sign(dt)*(dh.x*r1+dh.y*r2);float L=length(v);if(L>1e-12)normal=v/L;}`;

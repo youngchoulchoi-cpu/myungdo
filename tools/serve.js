@@ -1,0 +1,3 @@
+// 시험 서버: node tools/serve.js  →  http://127.0.0.1:8820
+const http=require('http'),fs=require('fs'),path=require('path'),R=path.join(__dirname,'..'),M={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',json:'application/json',webp:'image/webp',jpg:'image/jpeg',txt:'text/plain; charset=utf-8'};
+http.createServer((q,r)=>{const f=path.join(R,decodeURIComponent(q.url.split('?')[0]).replace(/\/$/,'/index.html'));if(!f.startsWith(R)){r.writeHead(403);return r.end()}fs.readFile(f,(e,b)=>{r.writeHead(e?404:200,{'Content-Type':M[f.split('.').pop()]||'application/octet-stream','Cache-Control':'no-store'});r.end(e?'':b)})}).listen(8820,'127.0.0.1',()=>console.log('http://127.0.0.1:8820'));

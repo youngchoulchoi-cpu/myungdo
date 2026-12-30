@@ -1,4 +1,4 @@
-# 명도: 이어서 작업하는 방법
+# 귀문: 저승이 열린 밤 (옛 이름 명도, 주소와 저장 이름은 그대로 myungdo·mdo): 이어서 작업하는 방법
 
 이 저장소의 main 이 원본입니다. main 에 올리면 1~2분 뒤 https://youngchoulchoi-cpu.github.io/myungdo/ 에 반영됩니다.
 

@@ -1,6 +1,8 @@
 'use strict';
 /* 새 모형이 아직 없는 것은 옛 모형으로. MMR은 만들 때 mm 폴더를 보고 채움 */
-const MMR=new Set(/*MMR*/[]);const OLDM={zombie:hum('k',1,-1,-1,-1,1),
+const MMR=new Set(/*MMR*/[]);const OLDM={gangc:prc('serp',0xa8401c,1.6,{fire:1}),
+imugi:prc('serp',0x3c86ac,2),
+zombie:hum('k',1,-1,-1,-1,1),
 fallen:hum('j',2,0,-1,-1,.66,{horn:.6}),
 fshaman:hum('j',2,-1,1,1,.82,{horn:.9,glow:0xff6a20}),
 crow:prc('bird',0x141418,.9),

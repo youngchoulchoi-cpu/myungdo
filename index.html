@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="1a53f5c95e06">
-<meta name="gsum" content="16626e8c3f42ca7e">
+<meta name="ver" content="0c18332191ee">
+<meta name="gsum" content="0378028c9dc3af5e">
 <title>명도: 조선 저승 이야기</title>
 <meta name="claude:search" content="명도는 조선을 배경으로 한 혼자 하는 3D 액션 롤플레잉 게임이다. 위에서 비스듬히 내려다보며 일곱 직업 가운데 하나로 다섯 고장을 돌고, 요괴를 물리쳐 장비와 룬을 모은다. 기술 210가지, 소켓과 룬말, 조화의 함, 용병, 세 가지 난이도가 있다. 어두운 조선 판타지 풍경이며 PC와 태블릿, 휴대전화에서 할 수 있다. 핵앤슬래시, 던전, ARPG.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
@@ -173,10 +173,19 @@ body:not(.touch) #hot .sb:not(.has):not(.add){display:none}body:not(.touch) .sb.
 body:not(.touch) #belt button{width:48px;height:48px}
 body:not(.touch) #run,body:not(.touch) #ws{position:relative;width:40px;height:40px;min-height:40px;padding:0;font-size:0;border-image:none;background:url(ui/b_slot.webp?v=122b08e5) center/100% 100%}body:not(.touch) #run.walk{filter:grayscale(1) brightness(.7)}
 body:not(.touch) .sb kbd,body:not(.touch) #belt kbd,body:not(.touch) #run::after,body:not(.touch) #ws::after,body:not(.touch) #bL::after,body:not(.touch) #bR::after,body:not(.touch) #nav button::after{position:absolute;left:3px;top:2px;min-width:15px;padding:0 3px;border-radius:4px;background:#0b0908d9;color:#efe3c6;font:700 12px/15px "Gowun Batang",serif;text-align:center;text-shadow:none;z-index:1}
-body:not(.touch) #run::after{content:"R"}body.wasd:not(.touch) #run::after{content:"Z"}body:not(.touch) #ws::after{content:"W"}body.wasd:not(.touch) #ws::after{content:"X"}body:not(.touch) #bL::after{content:"좌"}body:not(.touch) #bR::after{content:"우"}
-body:not(.touch) #nav [data-p=inv]::after{content:"I"}body:not(.touch) #nav [data-p=char]::after{content:"C"}body:not(.touch) #nav [data-p=skill]::after{content:"T"}body:not(.touch) #nav [data-p=quest]::after{content:"Q"}body.wasd:not(.touch) #nav [data-p=quest]::after{content:"L"}body:not(.touch) #nav [data-p=merc]::after{content:"O"}body:not(.touch) #nav [data-p=menu]::after{content:"Esc"}
-body:not(.touch) button:hover{cursor:pointer}body:not(.touch) #ctx{right:auto;left:50%;transform:translateX(-50%);bottom:calc(118px + var(--b));min-height:40px;font-size:15px}body:not(.touch) #ctx::after{content:"빈칸";font-size:12px;padding:0 5px;border-radius:4px;background:#0b0908b0}
+body:not(.touch) #run::after{content:"Z"}body:not(.touch) #ws::after{content:"X"}body:not(.touch) #bL::after{content:"좌"}body:not(.touch) #bR::after{content:"우"}
+body:not(.touch) #nav [data-p=inv]::after{content:"I"}body:not(.touch) #nav [data-p=char]::after{content:"C"}body:not(.touch) #nav [data-p=skill]::after{content:"K"}body:not(.touch) #nav [data-p=quest]::after{content:"J"}body:not(.touch) #nav [data-p=merc]::after{content:"O"}body:not(.touch) #nav [data-p=menu]::after{content:"Esc"}
+body:not(.touch) button:hover{cursor:pointer}body:not(.touch) #ctx{right:auto;left:50%;transform:translateX(-50%);bottom:calc(118px + var(--b));min-height:40px;font-size:15px}body:not(.touch) #ctx::after{content:"F";font-size:12px;padding:0 5px;border-radius:4px;background:#0b0908b0}
 body:not(.touch) .pn:not(.c){bottom:calc(112px + var(--b))}
+/* 회피와 물약 단추. 물약 네 칸은 창을 열었을 때만 */
+.touch #dg,.touch #pot{position:fixed;right:calc((var(--x) - var(--z)/2)*1px*var(--s) + 6px + var(--r));bottom:calc((var(--y) - var(--z)/2)*1px*var(--s) + 6px + var(--b));width:calc(var(--z)*1px*var(--s));height:calc(var(--z)*1px*var(--s));border-radius:50%;border:0;background:url(ui/b_round.webp?v=89b7a02a) center/100% 100%;box-shadow:0 3px 12px #000a;overflow:visible}
+.any.touch #dg,.any.touch #pot{visibility:hidden}body:not(.any) #belt{display:none}
+.sb#dg,.sb#pot{position:relative}.touch .sb#dg,.touch .sb#pot{position:fixed}#dg i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44' fill='none' stroke='%23f3dca6' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M11 30a12.500 12.500 0 1 1 20 4'/%3E%3Cpath d='M37 28l-6 6.500-7-4.500'/%3E%3Ccircle cx='20' cy='21' r='3.500' fill='%23f3dca6' stroke='none'/%3E%3Cpath d='M4 17h5M3 24h4M6 10h5' stroke-width='2.200' opacity='.7'/%3E%3C/svg%3E") center/contain no-repeat}
+#pot i{width:34px;height:34px}.touch #pot i{margin:-17px 0 0 -17px;transform:scale(calc(var(--z)*var(--s)/58));border-radius:0}
+#dg s{position:absolute;inset:0;display:grid;place-items:center;text-decoration:none;font-size:19px;font-weight:700;text-shadow:0 0 4px #000,0 1px 3px #000;z-index:2}#dg.cool::before{content:"";position:absolute;inset:6%;border-radius:inherit;z-index:1;background:conic-gradient(#000b calc(var(--cd,0)*360deg),#0000 0)}#dg.cool i{opacity:.55}
+#pot s{position:absolute;right:3px;bottom:0;text-decoration:none;font-size:13px;text-shadow:0 1px 2px #000,0 0 3px #000}#pot.off{opacity:.45}
+.touch #hot .sb.ex{display:none!important}body:not(.touch) #auto,body:not(.touch) #joy,body:not(.touch) #nav #more,body:not(.touch) #nav [data-b]{display:none}
+body:not(.touch) #pot{order:0;margin-right:6px}body:not(.touch) #hot{order:1}body:not(.touch) #bL{order:2;margin-left:6px}body:not(.touch) #bR{order:3}body:not(.touch) #dg{order:4}body:not(.touch) #belt{order:5}body:not(.touch) #run{order:6}body:not(.touch) #ws{order:7}
 /* 화면 비우기 끝 */
 /* 창 꾸밈: 옻칠한 느티나무 판에 놋쇠 귀장석. 그림은 tools/mkui.py 로 만듦 */
 .pn,#pick>div{border:0;border-radius:6px;border-image:none;background:linear-gradient(#0000,#0007) , url(ui/w_wood.webp?v=44655269) 0 0/420px;box-shadow:0 18px 60px #000d,0 2px 0 #0008;isolation:isolate}
@@ -227,7 +236,7 @@ body:not(.touch) .pn:not(.c){bottom:calc(112px + var(--b))}
 #tip{border:0;border-radius:4px;padding:14px 20px;background:linear-gradient(#0000,#0008),url(ui/w_wood.webp?v=44655269) 0 0/360px;box-shadow:0 0 0 1px #000,0 0 0 3px var(--qc,#8d7c62),0 0 0 4px #000,0 12px 34px #000d,inset 0 0 26px #000b;max-width:min(330px,86vw)}#tip h4{font:20px/1.3 "Song Myung",serif;padding-bottom:7px;margin-bottom:7px;border-bottom:1px solid;border-image:linear-gradient(90deg,#0000,var(--qc,#8d7c62),#0000) 1}#tip[data-q="3"]{--qc:#5f7fe0}#tip[data-q="4"]{--qc:#cdb53c}#tip[data-q="5"]{--qc:#46b457}#tip[data-q="6"]{--qc:#c99a4e}#tip[data-q="7"]{--qc:#dc7c2a}
 @media(max-width:759px){.pn{padding:11px}.pn::before{border-width:36px;border-image-width:36px}.pn,.pn.w,.pn:not(.c):not(.w){width:100%}.pb,.pn.w .pb{padding:6px 8px 10px}.pn header{min-height:48px;padding:4px 4px 4px 24px}.pn h2{font-size:23px}.pn.p_talk{left:2vw!important;right:2vw!important;width:auto;bottom:calc(66px + var(--b));max-height:74vh}.tk{gap:14px}.por{width:104px;height:125px}.p_talk h2{font-size:22px}.p_talk h2 small{display:block;margin:0}.p_talk .line{font-size:16px;margin:4px 0 8px}.op{margin-left:-118px;max-width:none}.tt{padding-right:20px;display:flow-root}.tt .line{min-height:62px}.qs{grid-template-columns:1fr}.st h2{font-size:28px}.sk2{gap:12px}.pn.c.st{width:auto}}
 @media(max-height:480px){.pn::before{border-width:34px;border-image-width:34px}.pn header{min-height:44px;padding-top:2px;padding-bottom:2px}.touch .pn.p_talk{top:auto;bottom:calc(6px + var(--b));max-height:calc(100vh - 12px)}.por{width:112px;height:135px}.p_talk .line{font-size:16px;margin:2px 0 6px}.op{grid-template-columns:1fr 1fr;max-width:none}.st img{max-height:30vh}.pn.p_dead{top:8vh}}
-.nomini #mini{display:none}.hp kbd{display:inline-block;min-width:28px;padding:2px 8px;border-radius:4px;background:#2b211a;box-shadow:0 0 0 1px #000,0 0 0 2px #7d6038;color:#f3e4c0;font:14px "Gowun Batang",serif;text-align:center}
+.hp kbd{display:inline-block;min-width:28px;padding:2px 8px;border-radius:4px;background:#2b211a;box-shadow:0 0 0 1px #000,0 0 0 2px #7d6038;color:#f3e4c0;font:14px "Gowun Batang",serif;text-align:center}
 /* 창 꾸밈 끝 */
 </style>
 </head>
@@ -242,7 +251,7 @@ body:not(.touch) .pn:not(.c){bottom:calc(112px + var(--b))}
 <button id="ctx" hidden></button>
 <div id="bot"><div class="orb" id="oh"><i></i><span></span></div>
 <div id="mid"><div id="hot"><button class="sb"><i></i><kbd>Q</kbd></button><button class="sb"><i></i><kbd>W</kbd></button><button class="sb"><i></i><kbd>E</kbd></button><button class="sb"><i></i><kbd>R</kbd></button><button class="sb"><i></i><kbd>A</kbd></button><button class="sb"><i></i><kbd>S</kbd></button><button class="sb"><i></i><kbd>D</kbd></button><button class="sb"><i></i><kbd>F</kbd></button></div>
-<div id="row"><button class="sb" id="bL" aria-label="왼손"><i></i></button><div id="belt"></div><button class="sb" id="bR" aria-label="오른손"><i></i></button><button id="run">뛰기</button><button id="ws">무기</button></div>
+<div id="row"><button class="sb" id="bL" aria-label="왼손"><i></i></button><div id="belt"></div><button class="sb" id="bR" aria-label="오른손"><i></i></button><button class="sb has" id="dg" aria-label="회피"><i></i><s></s><kbd>빈칸</kbd></button><button class="sb has" id="pot" aria-label="물약"><i class="ic"></i><s></s><kbd>Q</kbd></button><button id="run">뛰기</button><button id="ws">무기</button></div>
 <div id="bars"><b id="lvn">1</b><div><div id="stm"><i></i></div><div id="xp"><i></i></div></div></div></div>
 <div class="orb" id="om"><i></i><span></span></div></div>
 </div>
@@ -251,6 +260,6 @@ body:not(.touch) .pn:not(.c){bottom:calc(112px + var(--b))}
 <div id="veil" hidden><h2 id="vn"></h2><div class="bar"><i id="vb"></i></div></div>
 <div id="load"><h1>명도</h1><div class="bar"><i id="ldb"></i></div><p id="ldt">불러오는 중</p></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');window.ERRS=[];addEventListener('error',e=>ERRS.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>ERRS.push('P '+(e.reason&&e.reason.stack||e.reason)));</script>
-<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=596bb71a"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=86232e19"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=47b63b67"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=8eb36051"></script><script src="fx.js?v=48a27688"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=4f98122b"></script><script src="suit.js?v=9c6b4b63"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=6cc71116"></script>
+<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=596bb71a"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=86232e19"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=47b63b67"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=8eb36051"></script><script src="fx.js?v=48a27688"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=4f98122b"></script><script src="suit.js?v=9c6b4b63"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=f857a094"></script>
 </body>
 </html>

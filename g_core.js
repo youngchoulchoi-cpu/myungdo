@@ -7,7 +7,10 @@ const clamp01=x=>x<0?0:x>1?1:x,dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),chance=p=>
 const SLOT=['helm','amu','armor','w1','s1','w2','s2','glove','belt','boots','r1','r2'];
 function newChar(cls,n,hc){const h=HERO[cls],c={v:2,n,cls,hc:hc?1:0,lv:1,xp:0,st:h.st.slice(),pt:0,sk:new Array(30).fill(0),sp:0,gold:0,sg:0,diff:0,act:0,area:'t1',eq:{},ws:0,inv:[],stash:[[],[],[]],cube:[],belt:[],wp:[{},{},{}],q:[{},{},{}],L:-1,R:-1,hot:{},merc:null,qb:{hp:0,res:0,sk:0,st:0},resp:[1,1,1],seed:rr(1,1e9),play:0,done:-1,L2:-1,R2:-1,kills:0};
  const st={bow:['bow0_0'],claw:['claw0_0','shield0_0'],axe:['axe0_0','shield0_0'],mace:['mace0_0','shield0_0'],wand:['wand0_0'],staff:['staff0_0']}[h.start];const w=mkIt(st[0],1,1,{eth:0,so:0});w.a=w.a.filter(a=>a[0]!=='sk');delete w.eth;if(cls===4)w.a.push(['sk',1,21,'nec']);if(cls===6)w.a.push(['sk',1,20,'sor']);c.eq.w1=w;if(st[1])c.eq.s1=mkIt(st[1],1,1,{eth:0,so:0});if(h.start==='bow')c.eq.s1=mkIt('arr',1,1,{qt:350});
- for(let i=0;i<4;i++)c.belt[i]=mkIt('hp0');put(c.inv,mkIt('tp'),10,4);put(c.inv,mkIt('ids'),10,4);if(cls===4)c.R=21;if(cls===6)c.R=20;return c}
+ for(let i=0;i<4;i++)c.belt[i]=mkIt('hp0');put(c.inv,mkIt('tp'),10,4);put(c.inv,mkIt('ids'),10,4);firstSk(c);return c}
+/* 직업마다 처음부터 아는 기술 하나. 큰 기술 단추에 바로 넣음. 저승술사와 도술사는 무기에 붙은 기술도 1번에 */
+const FSK=[1,20,20,0,10,21,0];
+function firstSk(c){const i=FSK[c.cls];c.fs=1;c.sk[i]=1;c.R=i;c.hot=c.hot||{};const w=c.eq.w1&&c.eq.w1.a.find(a=>a[0]==='sk');if(w&&w[2]!==i&&c.hot[0]===undefined&&(c.cls===4||c.cls===6))c.hot[0]=w[2]}
 /* ── 가방: 칸 맞추기 ── */
 const fits=(L,i,x,y,W,H_,ig)=>{const b=bs(i);if(x<0||y<0||x+b.w>W||y+b.h>H_)return false;return!L.some(o=>{if(o===i||o===ig)return false;const c=bs(o);return x<o.x+c.w&&o.x<x+b.w&&y<o.y+c.h&&o.y<y+b.h})};
 function put(L,i,W,H_){const b=bs(i);if(b.mx){for(const o of L)if(o.b===i.b&&(o.qt||0)<b.mx&&b.ty!=='tome'){const n=Math.min(b.mx-o.qt,i.qt);o.qt+=n;i.qt-=n;if(i.qt<=0)return true}}for(let x=0;x<W;x++)for(let y=0;y<H_;y++)if(fits(L,i,x,y,W,H_)){i.x=x;i.y=y;L.push(i);return true}return false}

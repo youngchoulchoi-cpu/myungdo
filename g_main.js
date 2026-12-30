@@ -2,11 +2,12 @@
 /* 시작, 오가기, 임무, 누르기, 한 바퀴 */
 Object.assign(G,{act_:[],fr_:[],traps:[],storms:[],wards:[],flT:0,noMp:0,slow:0,slowMis:0,shake:0,town:0,boss:null,form:null,aurL:[],auraB:{},maps:{},ses:1,shop:{}});
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return 1}catch{return 0}}};
-const OPT=Object.assign({vs:.8,vm:.5,qc:1,lab:1,pr:1,sh:1,fx2:1,gat:1,wasd:0},LS.get('mdo.opt',{})),saveOpt=()=>LS.set('mdo.opt',OPT);
+const OPT=Object.assign({vs:.8,vm:.5,qc:1,lab:1,pr:1,sh:1,fx2:1,gat:1,wasd:1,ao:1,ctl:0},LS.get('mdo.opt',{})),saveOpt=()=>LS.set('mdo.opt',OPT);
 let ROST=LS.get('mdo.chars',[]);const TOUCH=matchMedia('(pointer:coarse)').matches;
-/* 조작을 디아블로 2와 같게: PC 에서 한 번만 바꿈. 자판으로 기술을 고르고 오른쪽으로 씀, 물건 이름은 Alt 를 누르는 동안 */if(!TOUCH&&!OPT.d2){OPT.d2=1;OPT.wasd=OPT.qc=OPT.lab=0;saveOpt()}
+/* 지금 쓰는 조작판(1 손가락, 0 마우스와 자판). TOUCH 는 기기 종류로 그림 품질만 정하고, 조작은 늘 TUI 를 봄 */let TUI=OPT.ctl?+(OPT.ctl===1):+TOUCH;document.body.classList.toggle('touch',!!TUI);
+/* 조작을 디아블로 4와 같게: 저장해 둔 옛 설정도 한 번만 바꿈 */if(OPT.d4!==1){OPT.d4=1;OPT.wasd=OPT.lab=1;delete OPT.d2;delete OPT.qc;saveOpt()}
 function save(){const c=G.c;if(!c)return;c.t=Date.now();if(UI.held){/* 손에 든 것은 가방으로 */const i=UI.held;if(!c.inv.includes(i)&&!put(c.inv,i,10,4)){}else UI.held=null}const k=ROST.findIndex(x=>x.id===c.id);if(k>=0)ROST[k]=c;else ROST.push(c);if(!LS.set('mdo.chars',ROST)&&!save.w){save.w=1;say('이 브라우저가 저장을 막아 두어 창을 닫으면 기록이 사라집니다',5)}}
-function fixChar(c){c.mx=c.mx||[0,0,0];c.id=c.id||nid();for(let d=0;d<3;d++){c.wp[d]=c.wp[d]||{};c.q[d]=c.q[d]||{};c.wp[d].t1=1}c.tk=c.tk||{};c.belt=c.belt||[];c.st0=c.st0||HERO[c.cls].st.slice();if(c.aura===undefined)c.aura=-1;if(c.merc&&c.merc.dead===undefined)c.merc.dead=0;return c}
+function fixChar(c){c.mx=c.mx||[0,0,0];c.id=c.id||nid();for(let d=0;d<3;d++){c.wp[d]=c.wp[d]||{};c.q[d]=c.q[d]||{};c.wp[d].t1=1}c.tk=c.tk||{};c.belt=c.belt||[];c.st0=c.st0||HERO[c.cls].st.slice();if(c.aura===undefined)c.aura=-1;if(c.merc&&c.merc.dead===undefined)c.merc.dead=0;{/* 배운 기술이 하나도 없으면 직업의 첫 기술을 줌 */if(!c.fs&&!c.sk.some(Boolean))firstSk(c)}return c}
 /* ── 임무 ── */
 const qS=(a,i,d=G.c.diff)=>G.c.q[d][a+'.'+i]||0,qSet=(a,i,v)=>{G.c.q[G.c.diff][a+'.'+i]=v;ui('quest')};
 function qDone(a,i){if(qS(a,i))return;const q=QUEST[a][i];qSet(a,i,1);say(`임무 달성 · ${q.n}`,3,1);sfx('quest');if(q.rw==='none')qSet(a,i,2);if(q.rw==='act'){G.c.mx[G.c.diff]=Math.max(G.c.mx[G.c.diff],a+1);const p=G.m.free(G.m.bs?G.m.bs.x+1:G.H.x+2,G.m.bs?G.m.bs.z+4:G.H.z+2,6);later(()=>{if(G.m.A.act===a&&!G.town)addPortal(G.m,p.x,p.z,ACT[a+1].list[0],0xff4030)},2.4)}if(q.rw==='end'){const c=G.c;c.done=Math.max(c.done,c.diff);qSet(a,i,2);later(()=>openPanel('end'),4)}save()}
@@ -52,7 +53,7 @@ async function enter(id,o={}){if(G.busy)return;G.busy=1;const c=G.c,H=G.H,A=AREA
 /* 다시 일어나기 */
 function revive(){const c=G.c,H=G.H;if(c.hc){leave();return}H.dead=0;if(H.o){H.o.dead=0;resetAnim(H.o)}H.fu=null;calc();H.hp=G.S.mhp;H.mp=G.S.mmp;H.st=G.S.mst;H.po=H.cu=null;H.stT=H.chT=0;closePanels();redress();enter(ACT[c.act].list[0])}
 /* ── 들어가고 나가기 ── */
-async function start(c,diff,rs){audioOn();veil(1,'들어가는 중',c.act||0,0);fixChar(c);G.c=c;if(diff!==undefined&&diff!==c.diff){c.diff=diff;c.act=c.mx[diff];c.home=null}const back=oldCorpse(c);G.maps={};G.sv=rs?rs.maps:null;G.tp=rs?rs.tp:null;G.ses=rs?rs.ses:rr(1,1e6);G.buffs={};G.form=null;G.shop={};if(G.m)freeMap(G.m);G.pets=[];G.mobs=[];G.drops=[];G.ch={n:{},t:0};G.aura=c.aura;G.m=null;const keepO=G.H&&G.H.o;G.H={x:0,z:0,y:0,ry:.8,r:.35,side:0,hp:1,mp:1,st:1,u:0,act:null,path:null,cmd:null,mv:0,mvn:0,alt:0,o:keepO||null,pot:[]};if(keepO){keepO.dead=0;resetAnim(keepO)}calc();auraCalc();G.H.hp=G.S.mhp;G.H.mp=G.S.mmp;G.H.st=G.S.mst;hKey='';await redress();$('title').hidden=true;$('hud').hidden=false;c.t0=Date.now();await enter(rs?rs.area:c.home&&AREA[c.home]&&AREA[c.home].act<=c.mx[c.diff]?c.home:ACT[Math.min(4,c.mx[c.diff])].list[0],rs?{x:rs.x,z:rs.z}:{});G.on=1;if(back){say(c.corpse?'남겨 둔 장비를 돌려받았습니다. 가방이 차서 못 받은 것은 다음에 다시 드립니다':'남겨 둔 장비를 돌려받았습니다',5);save()}/* PC 에서 처음 한 번 자판 안내 */if(!TOUCH&&OPT.kh!==2){OPT.kh=2;saveOpt();setTimeout(()=>G.c&&say('F1~F8 기술 고르기 · 1~4 물약 · W 무기 바꾸기 · R 뛰기 · H 놀이 방법',7),3200)}}
+async function start(c,diff,rs){audioOn();veil(1,'들어가는 중',c.act||0,0);fixChar(c);G.c=c;if(TUI)hotPack(c);if(diff!==undefined&&diff!==c.diff){c.diff=diff;c.act=c.mx[diff];c.home=null}const back=oldCorpse(c);G.maps={};G.sv=rs?rs.maps:null;G.tp=rs?rs.tp:null;G.ses=rs?rs.ses:rr(1,1e6);G.buffs={};G.form=null;G.shop={};if(G.m)freeMap(G.m);G.pets=[];G.mobs=[];G.drops=[];G.ch={n:{},t:0};G.aura=c.aura;G.m=null;const keepO=G.H&&G.H.o;G.H={x:0,z:0,y:0,ry:.8,r:.35,side:0,hp:1,mp:1,st:1,u:0,act:null,path:null,cmd:null,mv:0,mvn:0,alt:0,o:keepO||null,pot:[]};if(keepO){keepO.dead=0;resetAnim(keepO)}calc();auraCalc();G.H.hp=G.S.mhp;G.H.mp=G.S.mmp;G.H.st=G.S.mst;hKey='';await redress();$('title').hidden=true;$('hud').hidden=false;c.t0=Date.now();await enter(rs?rs.area:c.home&&AREA[c.home]&&AREA[c.home].act<=c.mx[c.diff]?c.home:ACT[Math.min(4,c.mx[c.diff])].list[0],rs?{x:rs.x,z:rs.z}:{});G.on=1;if(back){say(c.corpse?'남겨 둔 장비를 돌려받았습니다. 가방이 차서 못 받은 것은 다음에 다시 드립니다':'남겨 둔 장비를 돌려받았습니다',5);save()}/* 처음 한 번 조작 안내 */if(OPT.kh!==4){OPT.kh=4;saveOpt();setTimeout(()=>G.c&&say(TUI?'왼쪽을 밀어 움직이고 오른쪽 단추로 싸웁니다. 굴러 피하기는 공격 단추 바로 옆입니다':'WASD 이동 · 1~4 기술 · 빈칸 회피 · Q 물약 · T 마을 문 · H 놀이 방법',7),3200)}}
 function leave(){save();G.on=0;closePanels();for(const d of G.drops){if(d.g)sc.remove(d.g);if(d.el)d.el.remove()}if(G.m)freeMap(G.m);if(G.orb){sc.remove(G.orb);G.orb=null;G.orbK=0}for(const k in TPL)if(TPL[k].c)TPL[k].c.g.visible=false;if(G.H&&G.H.o)G.H.o.g.visible=false;G.m=null;G.c=null;$('hud').hidden=true;$('title').hidden=false;titleUI()}
 /* ── 누르기 ── */
 const INP={x:0,y:0,l:0,r:0,sh:0,hk:-1,t:0,over:null,joy:null,atk:0};
@@ -61,9 +62,9 @@ function objPick(px,py,tol=1){const s={},k=innerHeight/(2*Math.tan(cam.fov*Math.
 /* 누르고 있는 동안 이어서 칠 적: 겨누던 적이 죽거나 커서에서 벗어나면 커서 둘레에서 가장 가까운 적 */
 function nextFoe(g,r=4.5){const H=G.H;let b=null,bd=r;for(const u of G.mobs){if(u.dead||u.und)continue;const d=Math.hypot(u.x-g.x,u.z-g.z);if(d<bd&&dst(u,H)<16&&G.m.los(H.x,H.z,u.x,u.z,0)){bd=d;b=u}}return b}
 const foeNear=()=>G.act_.some(u=>!u.dead&&!u.und&&dst(u,G.H)<14);
-function press(first){const H=G.H;if(!H||H.dead||G.busy)return;const g=toGround(INP.x,INP.y),tol=TOUCH?1.5:1.25;
+function press(first){const H=G.H;if(!H||H.dead||G.busy)return;const g=toGround(INP.x,INP.y),tol=TUI?1.5:1.25;
  if(INP.r||INP.hk>=0){const i=INP.hk>=0?INP.hk:G.c.R;const s=i>=0?hsk(i):null;if(first&&s&&(s.k==='aura')){setAura(i);INP.hk=-1;return}const rot=INP.r&&INP.hk<0&&INP.rd&&INP.rd.on;let t=rot?null:pickAt(INP.x,INP.y,tol);/* 돌리는 중에는 커서 자리가 뜻이 없으므로 치던 적이나 주인공에게 가장 가까운 적을 겨눔 */if(rot){const q=INP.rt;t=INP.rt=q&&!q.dead&&!q.und&&dst(q,H)<14?q:nextFoe(H,14);if(!t){if(H.cmd&&H.cmd.k==='sk')H.cmd=null;H.path=null;return}H.cmd={k:'sk',i,tg:t,x:t.x,z:t.z,hold:1,still:1};return}/* 오른쪽을 적 위에서 눌렀으면 놓을 때까지 적을 이어서 침 */if(INP.r&&INP.hk<0){if(first)INP.rt=t;else if(INP.rt)t=INP.rt=t||(INP.rt.dead||INP.rt.und?nextFoe(g):INP.rt)||INP.rt;if(t&&(t.dead||t.und)){H.cmd=null;H.path=null;return}}H.cmd={k:'sk',i,tg:t||null,x:g.x,z:g.z,hold:1,still:1};H.path=t&&H.path||null;return}
- if(!INP.l)return;if(first){INP.tg=null;INP.md=0;const t=pickAt(INP.x,INP.y,tol);if(t&&!INP.sh){INP.tg=t;INP.md=1}else if(!INP.sh){const o=objPick(INP.x,INP.y,TOUCH?1.35:1);if(o){INP.md=2;H.cmd={k:'obj',o};H.path=null;return}}else INP.md=3}
+ if(!INP.l)return;if(first){INP.tg=null;INP.md=0;const t=pickAt(INP.x,INP.y,tol);if(t&&!INP.sh){INP.tg=t;INP.md=1}else if(!INP.sh){const o=objPick(INP.x,INP.y,TUI?1.35:1);if(o){INP.md=2;H.cmd={k:'obj',o};H.path=null;return}}else INP.md=3}
  if(INP.md===2)return;if(INP.md===3){const t=pickAt(INP.x,INP.y,tol);H.cmd={k:'sk',i:G.c.L,tg:t,x:g.x,z:g.z,hold:1,still:1};return}
  if(INP.md===1){let t=INP.tg;if(t.dead||t.und){const n=pickAt(INP.x,INP.y,tol*1.3)||nextFoe(g);if(!n)return;t=INP.tg=n}if(!H.cmd||H.cmd.tg!==t){H.cmd={k:'sk',i:G.c.L,tg:t,x:t.x,z:t.z,hold:1};H.path=null}return}
  if(Math.hypot(g.x-H.x,g.z-H.z)>.4){H.cmd={k:'move',x:g.x,z:g.z,n:1}}}
@@ -72,8 +73,8 @@ function release(){const H=G.H,fd=INP.fd;INP.fd=0;/* 이미 이어서 치던 중
 function autoCast(i){const H=G.H;if(!H||H.dead)return;const s=i>=0?hsk(i):null;if(s&&s.k==='aura'){setAura(i);INP.hk=-1;INP.atk=0;return}let t=H.cmd&&H.cmd.tg&&!H.cmd.tg.dead?H.cmd.tg:null;if(!t){let bd=13;for(const u of G.act_){if(u.dead||u.und)continue;const d=dst(u,H)+Math.abs(angD(H.ry,Math.atan2(u.x-H.x,u.z-H.z)))*1.1;if(d<bd&&G.m.los(H.x,H.z,u.x,u.z,0)){bd=d;t=u}}}H.cmd={k:'sk',i,tg:t,x:t?t.x:H.x+Math.sin(H.ry)*5,z:t?t.z:H.z+Math.cos(H.ry)*5,hold:1,still:1}}
 function setAura(i){const c=G.c;c.R=i;G.aura=c.aura=i;auraCalc();sfx('buff',.6);ui('sk')}
 function setR(i){const c=G.c;c.R=i;const s=i>=0?hsk(i):null;G.aura=c.aura=s&&s.k==='aura'?i:-1;auraCalc();ui('sk')}
-/* 빠른 칸 자판. WASD 로 움직이기를 켜면 QERF 와 숫자 5~8 */
-const KEYL=()=>OPT.wasd?['Q','E','R','F','5','6','7','8']:['F1','F2','F3','F4','F5','F6','F7','F8'];
+/* 기술 자판: 1~4, 더 넣으면 5~8 */
+const KEYL=()=>['1','2','3','4','5','6','7','8'];
 const keySlot=k=>KEYL().indexOf(k.toUpperCase());
 /* 자판으로 움직이기: 방향키는 늘, WASD 는 설정에서 켰을 때 */
 const MVK={},mvDir=k=>({arrowup:'u',arrowdown:'d',arrowleft:'l',arrowright:'r'})[k]||(OPT.wasd&&{w:'u',s:'d',a:'l',d:'r'}[k])||'';
@@ -93,20 +94,27 @@ function initInput(cv){cv.addEventListener('contextmenu',e=>e.preventDefault());
  addEventListener('pointermove',e=>{const j=INP.joy;if(j&&j.id===e.pointerId){const dx=e.clientX-j.x0,dy=e.clientY-j.y0,l=Math.hypot(dx,dy);if(l>7)j.on=1;const jr=54*(+getComputedStyle(document.documentElement).getPropertyValue('--s')||1);if(l>jr*1.35){j.x0+=dx/l*(l-jr*1.35);j.y0+=dy/l*(l-jr*1.35)}if(j.on&&G.H){const m=Math.min(1,l/(jr*.8)),a=Math.atan2(dx,dy);const sx=Math.sin(a)*m,sy=Math.cos(a)*m;G.H.joy=scr2w(sx,sy);if(!INP.tb&&G.H.cmd){G.H.cmd=null}joyUI(j.x0,j.y0,sx*jr*.8,sy*jr*.8)}return}if(e.pointerType!=='touch'||INP.id===e.pointerId)xy(e);if(e.pointerType==='mouse'){if(e.button>=0||INP.rd&&!(e.buttons&2))mSync(e);if(INP.rd)rMove(e)}});
  const up=e=>{const j=INP.joy;if(j&&j.id===e.pointerId){INP.joy=null;joyUI();if(G.H)G.H.joy=null;if(!j.on&&performance.now()-j.t<350&&G.on){INP.x=e.clientX;INP.y=e.clientY;INP.l=1;press(1);INP.l=0;release()}return}if(e.pointerType==='mouse')return mSync(e);if(e.pointerId!==INP.id&&e.pointerType==='touch')return;if(e.button===2&&INP.rd)return rUp();lUp()};addEventListener('pointerup',up);addEventListener('pointercancel',up);addEventListener('blur',()=>{mvClear();INP.alt=INP.ct=INP.sh=0;INP.rd=null;document.body.classList.remove('turning');INP.l=INP.r=0;INP.hk=-1;release()});
  cv.addEventListener('wheel',e=>{e.preventDefault();OPT.cd=clamp(OPT.cd*(e.deltaY>0?1.09:1/1.09),ZMIN,ZMAX);saveOpt()},{passive:false});
- /* 자판: 디아블로 2와 같음. WASD 이동을 켜면 겹치는 글쇠만 옮김(무기 X, 걷기·뛰기 Z, 임무 L) */
- const P_D2={i:'inv',b:'inv',c:'char',a:'char',t:'skill',q:'quest',o:'merc',h:'help'},P_W={i:'inv',b:'inv',c:'char',t:'skill',k:'skill',l:'quest',o:'merc',h:'help'};
- const kOf=e=>e.code&&e.code.startsWith('Key')?e.code[3].toLowerCase():(e.key||'').toLowerCase();
- addEventListener('keydown',e=>{if(!G.on||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)&&e.target.type!=='range'&&e.target.type!=='checkbox')return;const k=kOf(e);if(/^f[1-8]$/.test(k)&&!e.ctrlKey&&!e.altKey)e.preventDefault();if(k==='alt'){e.preventDefault();INP.alt=1;return}if(k==='control'){INP.ct=1;return}if(e.ctrlKey||e.metaKey)return;if(k==='shift')INP.sh=1;
+ /* 자판: 디아블로 4와 같음. 1~4 기술 바로 쓰기, 빈칸 회피, Q 물약, T 마을 문. WASD 이동을 끄면 A 는 기술 창 */
+ const PK={i:'inv',b:'inv',c:'char',k:'skill',j:'quest',l:'quest',o:'merc'};
+ const kOf=e=>{const c=e.code||'';return c.startsWith('Key')?c[3].toLowerCase():c.startsWith('Digit')?c[5]:(e.key||'').toLowerCase()};
+ const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName||'')&&e.target.type!=='range'&&e.target.type!=='checkbox';
+ addEventListener('keydown',e=>{if(!G.on||typing(e))return;const k=kOf(e);if(k==='alt'){e.preventDefault();INP.alt=1;return}if(k==='control'){INP.ct=1;return}if(e.ctrlKey||e.metaKey)return;if(k==='shift')INP.sh=1;
   if(k==='escape'){if(!$('pick').hidden)return pickSet('no');if(G.H.dead)return revive();if(UI.open.size||UI.mode)closePanels();else openPanel('menu');return}
   if(k==='h'&&!e.repeat&&(!G.paused||UI.open.has('help')))return togglePanel('help');if(G.paused){if(k===' '&&UI.open.size&&!UI.open.has('end')){e.preventDefault();closePanels()}return}
-  if(k==='tab'){e.preventDefault();MAPV.big^=1;return}const md=mvDir(k);if(md){e.preventDefault();MVK[k]=md;return}if(e.repeat)return;
-  if(k>='1'&&k<='4')return useBelt(+k-1,INP.sh);if((e.code||'').startsWith('Digit')){const n=+e.code[5];if(n>0&&n<5)return useBelt(n-1,1)}
-  const h=keySlot((e.code||'').startsWith('Digit')?e.code[5]:k);if(h>=0){/* 기술을 고르는 창에서 누르면 그 글쇠에 넣음 */const w=!$('pick').hidden?TC.hv:UI.open.has('skill')?UI.sk.i:null;if(w!==null&&w!==undefined&&w>=0&&skl(w)>0&&!hsk(w).ps){for(const q in G.c.hot)if(G.c.hot[q]===w)delete G.c.hot[q];G.c.hot[h]=w;sfx('ui');say(`${KEYL()[h]} · ${hsk(w).nm}`);ui('all');save();return}const i=G.c.hot[h];if(i===undefined||G.H.dead)return;if(OPT.qc){INP.hk=i;INP.hkk=k;INP.t=0;press(1)}else{setR(i);sfx('ui',.5)}return}
-  if(!$('pick').hidden)return;const W_=OPT.wasd,p=(W_?P_W:P_D2)[k];if(p)return togglePanel(p);
-  if(k===(W_?'x':'w'))return swapW();if(k===(W_?'z':'r')){G.run^=1;ui('run');return}if(k==='z'){document.body.classList.toggle('nomini');return}if(k==='s')return pickOpen('R');if(k==='home')return camHome();if(k==='n'){$('says').textContent='';return}
-  if(k===' '){e.preventDefault();if(UI.open.size||MAPV.big){MAPV.big=0;closePanels()}else if(INP.kb&&UI.near)$('ctx').click()}});
+  if(k==='tab'||k==='m'){e.preventDefault();if(!e.repeat)MAPV.big^=1;return}const md=mvDir(k);if(md){e.preventDefault();MVK[k]=md;return}if(k===' ')e.preventDefault();if(e.repeat)return;
+  const h=keySlot(k);if(h>=0){/* 기술을 고르는 창에서 누르면 그 글쇠에 넣음 */const w=!$('pick').hidden?TC.hv:UI.open.has('skill')?UI.sk.i:null;if(w!==null&&w!==undefined&&w>=0&&skl(w)>0&&!hsk(w).ps){for(const q in G.c.hot)if(G.c.hot[q]===w)delete G.c.hot[q];G.c.hot[h]=w;sfx('ui');say(`${KEYL()[h]} · ${hsk(w).nm}`);ui('all');save();return}const i=G.c.hot[h];if(i===undefined||G.H.dead||!$('pick').hidden)return;INP.hk=i;INP.hkk=k;INP.t=0;press(1);return}
+  if(!$('pick').hidden)return;const p=PK[k]||(k==='a'&&'skill');if(p)return togglePanel(p);
+  if(k==='q')return quickPot(INP.sh);if(k==='t')return quickTP();if(k==='x')return swapW();if(k==='z'){G.run^=1;ui('run');return}if(k==='home')return camHome();if(k==='n'){$('says').textContent='';return}
+  if(k==='f'){if(UI.near&&!UI.open.size)$('ctx').click();return}
+  if(k===' '){if(UI.open.size||MAPV.big){MAPV.big=0;closePanels()}else dodge()}});
  addEventListener('keyup',e=>{const k=kOf(e);if(k==='alt'){e.preventDefault();INP.alt=0}if(k==='control')INP.ct=0;if(k==='shift')INP.sh=0;delete MVK[k];if(INP.hkk===k){INP.hk=-1;INP.hkk=null;release()}});
+ /* 조작판 저절로 바꾸기: 손가락을 대면 손가락 단추, 마우스를 움직이거나 자판을 누르면 PC 판. 설정에서 하나로 고정할 수 있음 */
+ let mm=0;addEventListener('pointerdown',e=>{mm=0;setTUI(e.pointerType==='mouse'?0:1)},true);addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!TUI)return;mm+=Math.abs(e.movementX||0)+Math.abs(e.movementY||0);if(mm>24){mm=0;setTUI(0)}},true);addEventListener('keydown',e=>{if(TUI&&e.code&&e.key!=='Unidentified'&&!typing(e)&&!/^(Audio|Volume|Power|Browser)/.test(e.code))setTUI(0)},true);
  addEventListener('resize',resize)}
+/* 조작판 바꾸기: 누르고 있던 것을 모두 놓고 새 단추를 자리에 놓음 */
+function setTUI(v){if(OPT.ctl)v=+(OPT.ctl===1);if(v===TUI)return;TUI=v;document.body.classList.toggle('touch',!!v);mvClear();INP.l=INP.r=INP.tb=INP.wA=0;INP.hk=-1;INP.hkk=null;INP.rd=INP.joy=null;INP.kb=INP.kj=0;INP.alt=INP.ct=INP.sh=0;document.body.classList.remove('turning');if(G.H){G.H.joy=null;if(G.H.cmd&&G.H.cmd.k==='sk'){G.H.cmd=null;G.H.path=null}}TC.aim=null;editMode(0);navShut();if(v){if(G.c)hotPack(G.c);touchFit()}else $('joy').hidden=true;hudFit();if(G.on){ui('all');if(G.c)say(v?'손가락 단추로 바꿨습니다':'마우스와 자판으로 바꿨습니다',1.6)}}
+/* 손가락 화면의 기술 단추는 네 개: 5~8 에 있던 것을 빈 앞자리로 옮김 */
+function hotPack(c){for(let k=4;k<8;k++){if(c.hot[k]===undefined)continue;for(let j=0;j<4;j++)if(c.hot[j]===undefined){c.hot[j]=c.hot[k];delete c.hot[k];break}}}
 function swapW(){const c=G.c;if(G.H.act)return;c.ws^=1;[c.L,c.L2]=[c.L2,c.L];[c.R,c.R2]=[c.R2,c.R];setR(c.R);calc();redress();sfx('equip');ui('all')}
 function resize(){if(!R)return;R.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.6:1.75)*PR.k*OPT.pr);R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ui('size')}
 const PR={k:1,ms:16,t:0};function autoPR(raw){PR.ms+=(Math.min(120,raw*1000)-PR.ms)*.03;PR.t-=raw;if(PR.t>0)return;PR.t=2.5;if(PR.ms>27&&PR.k>.6){PR.k=Math.max(.6,PR.k-.12);resize();PR.ms=20}else if(PR.ms<17.5&&PR.k<1&&!PR.dn){PR.k=Math.min(1,PR.k+.06);PR.dn=PR.k>=1;resize()}}

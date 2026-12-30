@@ -2934,6 +2934,41 @@ function newUI(k=UI.nc||0){/* 직업을 고르는 동안 영상을 미리 받아
 function initTitle(){$('title').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;audioOn();const[a,x,y]=b.dataset.t.split(':');if(a==='new')newUI();if(a==='back')titleUI();if(a==='pick')newUI(+x);if(a==='make'){const n=$q('#nn').value.trim();if(n.length<2){$('nerr').textContent='이름을 두 글자 이상 적어 주세요';$q('#nn').focus();return}const c=fixChar(newChar(UI.nc,n,$q('#nh').checked));b.disabled=true;proOnce(()=>start(c))}if(a==='pro')proPlay(()=>titleUI());if(a==='go'){const c=ROST.find(q=>q.id===x);if(c)start(c,y===undefined?undefined:+y)}if(a==='del'){if(b.dataset.s){ROST=ROST.filter(q=>q.id!==x);LS.set('mdo.chars',ROST);titleUI()}else{b.dataset.s=1;b.textContent='지울까요?';b.classList.add('sure')}}});$('title').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='nn')$q('[data-t=make]').click()})}
 initUI();initTitle();
 
+/* ── g_safe ── */
+/* ── 기록 지키기 ── 밖에서 고친 인물 기록을 알아채고 멀쩡했던 때로 되돌림.
+   모든 코드가 브라우저에 있으니 완전한 막음은 아님: 손쉬운 고침을 막고, 계정에 올리는 기록은 서버(server/core.js)가 한 번 더 봄.
+   정직한 기록이 절대 깎이지 않는 것이 먼저이므로 애매하면 통과시킴. 되돌릴 때도 원본은 mdo.bak 에 남김 */
+const SF={raw:null,out:null,msg:'',seen:{},cut:Date.UTC(2027,0,14)};
+const sfCan=v=>v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(sfCan).join()+']':'{'+Object.keys(v).filter(k=>k!=='_z').sort().map(k=>JSON.stringify(k)+':'+sfCan(v[k])).join()+'}';
+function sfH(s,h){let a=0xdeadbeef^h,b=0x41c6ce57^h;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(b>>>0).toString(36)+(a>>>0).toString(36)}
+const sfSig=c=>{const s=sfCan(JSON.parse(JSON.stringify(c)));return sfH(s,NEEDXP[37]%99991)+sfH(s.length+s,NEEDXP[61]%99989)};
+const sfLv=x=>{let l=1;while(l<99&&x>=NEEDXP[l+1])l++;return l},sfSum=a=>Array.isArray(a)?a.reduce((x,y)=>x+(+y||0),0):0;
+/* 얻을 수 있는 가장 많은 점수(임무 보상은 세 난이도 모두 받은 것으로 넉넉히) */
+const sfPt=l=>5*(l-1)+20,sfSp=l=>l+16,sfTop=c=>{const k=+c.kills||0,p=+c.play||0;let l=sfLv(+c.xp||0);if(l>=10)l=Math.min(l,Math.max(9,Math.floor(k)),Math.max(9,Math.floor(p/15)));return l};
+const sfOdd=c=>c.lv>sfTop(c)||sfSum(c.st)-sfSum(HERO[c.cls].st)+(+c.pt||0)>sfPt(c.lv)||sfSum(c.sk)+(+c.sp||0)>sfSp(c.lv);
+/* 규칙에 맞게: 레벨은 경험치·잡은 수·한 시간이 허락하는 만큼, 넘치는 점수만 거둠 */
+function sfFix(o){const c=JSON.parse(JSON.stringify(o)),h=HERO[c.cls],l=sfTop(c);if(c.lv>l)c.lv=l;if(sfLv(c.xp)>c.lv)c.xp=NEEDXP[c.lv];
+ const p=sfSum(c.st)-sfSum(h.st)+(+c.pt||0);if(p>sfPt(c.lv)){c.st=h.st.slice();c.pt=sfPt(c.lv)-20}const s=sfSum(c.sk)+(+c.sp||0);if(s>sfSp(c.lv)){c.sk=c.sk.map(()=>0);c.sp=c.lv-1;c.fs=0;c.L=c.R=-1;c.L2=c.R2=-1;c.hot={};c.aura=-1}return c}
+/* 마지막으로 멀쩡했던 사본에서 자연스럽게 자란 것인가 */
+const sfGrow=(c,g)=>{const d=c.lv-g.lv;return d<3||(c.kills-g.kills)>=d*3&&(c.play-g.play)>=d*15};
+function sfOne(c){if(!c||typeof c!=='object'||!HERO[c.cls]||!Array.isArray(c.sk)||!Array.isArray(c.st))return c;const ok=c._z&&c._z===sfSig(c),odd=sfOdd(c);let r=c;
+ if(!(ok&&!odd)){const G_=LS.get('mdo.ok',{})||{},q=G_[c.id],g=q&&q._z===sfSig(q)&&!sfOdd(q)?q:null,now=Date.now();
+  /* 서명 없는 옛 기록, 또는 옛 판을 켜 둔 다른 탭이 이어 적은 기록은 받아들임(정해진 날까지) */
+  const old=!odd&&now<SF.cut&&(g?sfGrow(c,g):1);if(!old&&(odd||g)){r=g||sfFix(c);if(c.dead)r.dead=1;/* 쓰러진 한목숨은 되살리지 않음 */accBak(c,'밖에서 고친 기록');SF.msg=`${c.n}: 밖에서 고친 기록이라 레벨 ${r.lv} 때로 되돌렸습니다`}r._z=sfSig(r)}
+ return r}
+/* ── 빠르기 지키기 ── 쪽(page)의 시계를 빠르게 속여도, 따로 도는 일꾼(Worker)의 시계가 허락한 만큼만 놀이 시간이 흐름.
+   b: 쓸 수 있는 시간(초). 잠깐 밀려도 끊기지 않게 1.5초까지 모아 둠. 일꾼이 없으면 막지 않음 */
+const pnow=performance.now.bind(performance),SPD={b:1.5,w:-1,on:0};
+function sfClk(w){if(SPD.w>=0&&w>SPD.w)SPD.b=Math.min(1.5,SPD.b+(w-SPD.w)/1000*1.03);SPD.w=w;SPD.on=1}
+function sfDt(raw){if(!SPD.on||!(raw>0))return raw>0?raw:0;const v=Math.min(raw,Math.max(0,SPD.b));SPD.b-=v;return v}
+/* 저장을 읽는 길목 */
+function sfIn(l,raw){if(!Array.isArray(l))return l;if(raw===SF.raw)return l;let ch=0;const o=l.map(c=>{const r=sfOne(c);if(r!==c||c&&!c._z)ch=1;return r});
+ {let n=0;const G_=LS.get('mdo.ok',{})||{},N={};for(const c of o)if(c&&c.id){if(SF.seen[c.id])N[c.id]=G_[c.id]||c;else{N[c.id]=c;SF.seen[c.id]=n=1}}if(n)LS.set('mdo.ok',N)}
+ const s=JSON.stringify(o);if(s!==raw)try{localStorage.setItem('mdo.chars',s)}catch{}SF.raw=s;return o}
+/* 저장을 적는 길목: 지금 하는 인물과 표 없는 인물에 서명 */
+function sfOut(l){if(Array.isArray(l))for(const c of l)if(c&&typeof c==='object'&&(G.c===c||!c._z))c._z=sfSig(c);return l}
+{const t0=titleUI;titleUI=function(){t0();if(SF.msg){const p=document.createElement('p');p.setAttribute('role','status');p.style.cssText='margin:8px 4px;color:#ffd9a0;text-shadow:0 1px 3px #000';p.textContent=SF.msg;$('tbox').append(p)}}}
+
 /* ── g_orb ── */
 /* 생명·기력 물: 유리 안에 든 물을 작은 GL 화면 하나로 그려 두 칸에 나눠 옮김.
    걷기·멈추기·맞기·마시기에 따라 수면이 기울고 출렁이며, 둘레에서 되튄 물결이 가라앉음. 휴대전화는 누운 대롱 모양.
@@ -3048,7 +3083,7 @@ let cuG=null;function cubeMesh(){if(!cuG){const L=f=>{const t=texL.load('ui/'+f)
    저장값: mdo.acc 들어온 표와 이름 · mdo.accb 마지막으로 서버와 맞춘 때의 인물별 시각 · mdo.guest 옮기지 않은 이 기기의 인물 · mdo.bak 덮기 전 사본 */
 const ACC_API='https://lnrbgwxcaojiaonglouu.supabase.co/functions/v1/smart-function';
 const ACC={on:0,id:'',adm:0,t:'',api:'',ver:0,stop:0,busy:0,again:0,at:0,err:'',b:{},s:{},bad:[],open:0,ask:null};
-const accE={pw:'비밀번호는 8~64자이고 이름과 달라야 합니다',id:'계정 이름은 한글·영문·숫자 2~16자입니다',dup:'이미 쓰고 있는 이름입니다',no:'이름 또는 비밀번호가 맞지 않습니다',many:'요청이 너무 많습니다. 잠시 뒤 다시 해 주세요',net:'서버에 이어지지 않습니다. 인터넷을 확인해 주세요. 게임은 그대로 할 수 있습니다',srv:'서버에 문제가 있습니다. 잠시 뒤 다시 해 주세요',auth:'다시 로그인해 주세요',bad:'기록을 올릴 수 없습니다',big:'기록이 너무 커서 계정에 올리지 못했습니다'},accT=r=>r.e==='lock'?`여러 번 틀려 잠겼습니다. ${Math.max(1,Math.ceil((r.s||60)/60))}분 뒤 다시 해 주세요`:accE[r.e]||accE.srv;
+const accE={pw:'비밀번호는 8~64자이고 이름과 달라야 합니다',id:'계정 이름은 한글·영문·숫자 2~16자입니다',dup:'이미 쓰고 있는 이름입니다',no:'이름 또는 비밀번호가 맞지 않습니다',many:'요청이 너무 많습니다. 잠시 뒤 다시 해 주세요',net:'서버에 이어지지 않습니다. 인터넷을 확인해 주세요. 게임은 그대로 할 수 있습니다',odd:'놀이 기록이 맞지 않아 계정에 올리지 못했습니다',srv:'서버에 문제가 있습니다. 잠시 뒤 다시 해 주세요',auth:'다시 로그인해 주세요',bad:'기록을 올릴 수 없습니다',big:'기록이 너무 커서 계정에 올리지 못했습니다'},accT=r=>r.e==='lock'?`여러 번 틀려 잠겼습니다. ${Math.max(1,Math.ceil((r.s||60)/60))}분 뒤 다시 해 주세요`:accE[r.e]||accE.srv;
 /* ── 서버에 묻기 ── 기록은 눌러서 보냄. 받기·저장은 끊기면 한 번 더 */
 async function accGo(op,o={}){if(!ACC.api)return{e:'net'};const j=JSON.stringify({op,...o});let z=j;try{const a=new Uint8Array(await new Response(new Blob([j]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));z=JSON.stringify({z:btoa(s)})}catch{}
  let e='net';for(let n=op==='load'||op==='save'?2:1;n--;){const c=new AbortController(),t=setTimeout(()=>c.abort(),15e3);try{const r=await fetch(ACC.api,{method:'POST',headers:{'content-type':'application/json'},body:z,signal:c.signal,keepalive:z.length<6e4});e='srv';const v=await r.json();if(v&&typeof v==='object'&&(v.ok||typeof v.e==='string')){if(v.ok&&'adm'in v)ACC.adm=v.adm===true?1:0;return v}}catch{}finally{clearTimeout(t)}if(n)await new Promise(r=>setTimeout(r,700))}return{e}}
@@ -3059,7 +3094,7 @@ const accOk=c=>{try{const n=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;if(!c||type
 const accBak=(c,why)=>{if(!c)return;const l=(LS.get('mdo.bak',[])||[]).filter(q=>!(q.c&&q.c.id===c.id&&q.c.t===c.t));l.unshift({at:Date.now(),why,c});while(l.length&&!LS.set('mdo.bak',l.slice(0,6))&&l.length>1)l.pop()};
 /* ── 서버 기록과 맞추기 ── 마지막으로 맞춘 뒤 한쪽만 바뀌었으면 그쪽을, 둘 다 바뀌었으면 사람에게 물음. 덮이는 쪽은 사본을 남김
    지금 하고 있는 인물은 서버 쪽이 바뀌었으면 늘 물음(하던 것을 몰래 바꾸지 않음). 0 을 돌려주면 나중에 고르기로 한 것 */
-async function accMerge(d,own){const all=d&&Array.isArray(d.ch)?d.ch:[],sv=[],bad=[];for(const c of all)(accOk(c)?sv:bad).push(c);if(bad.length)console.warn('계정 기록 가운데 열 수 없는 인물',bad.length);
+async function accMerge(d,own){const all=d&&Array.isArray(d.ch)?d.ch:[],sv=[],bad=[];for(const c of all)accOk(c)?sv.push(sfOne(c)):bad.push(c);if(bad.length)console.warn('계정 기록 가운데 열 수 없는 인물',bad.length);
  const lo=own||accL(),out=[],back=[];let quit=0;for(const id of new Set([...lo,...sv].map(c=>c.id))){const S=sv.find(c=>c.id===id),L=lo.find(c=>c.id===id);let b=ACC.b[id];const cur=G.c&&G.c.id===id;if(bad.some(c=>c&&c.id===id)){if(L)out.push(L);continue}if(S&&ACC.s[id]===S.t)b=S.t;
   if(S&&L){if(S.t===L.t||S.t===b){out.push(L);continue}if(L.t===b&&!cur){back.push([L,'다른 기기에서 이어 한 기록으로 바뀜']);out.push(S);continue}const v=await accAsk(L,S);if(v===0)return 0;if(v===1){back.push([S,'이 기기의 기록을 고름']);out.push(L)}else{back.push([L,'다른 기기의 기록을 고름']);out.push(S);if(cur)quit=1}}
   else if(S){if(b===S.t)continue;out.push(S)}else{if(b===L.t&&!cur){back.push([L,'다른 기기에서 지움']);continue}out.push(L)}}
@@ -3095,7 +3130,7 @@ const accSt=()=>ACC.stop?'기록이 서로 달라 계정 저장을 멈췄습니�
 let accC='',accCode='',accW=0;
 function accOpen(v,x){let b=$('acx');if(!b){b=document.createElement('div');b.id='acx';document.body.append(b);b.addEventListener('click',accClk);b.addEventListener('submit',accSub);for(const k of['keydown','keyup'])b.addEventListener(k,e=>{e.stopPropagation();if(k==='keydown'&&e.key==='Escape'&&!accW&&!['code','ask'].includes(accC))accShut()})}
  if(v==='code')accCode=x;accC=v;ACC.open=1;if(G.c){G.paused=1;mvClear();G.H.joy=null;release()}const[h,p,ok,lk]=accV[v](x);b.hidden=false;b.innerHTML=`<section class="pn c p_acc" role="dialog" aria-modal="true" aria-label="${h}" tabindex="-1"><header><h2>${h}</h2>${v==='code'||v==='ask'?'':'<button type="button" class="xx" data-ac="x" aria-label="닫기">×</button>'}</header><div class="pb"><form novalidate>${p}<p class="no" id="ac_e" role="alert"></p>${ok?`<button class="go" id="ac_k">${ok}</button>`:''}<div class="acl">${lk}</div></form></div></section>`;const f=b.querySelector('input');(f&&!TUI?f:b.firstChild).focus()}
-function accShut(){const b=$('acx');if(b){b.hidden=true;b.innerHTML=''}accC='';ACC.open=0;if(ACC.ask){const f=ACC.ask;ACC.ask=null;f(0)}if(G.c){G.paused=['menu','story','help','cred','end'].some(x=>UI.open.has(x))?1:0;G.last=performance.now()}accUI()}
+function accShut(){const b=$('acx');if(b){b.hidden=true;b.innerHTML=''}accC='';ACC.open=0;if(ACC.ask){const f=ACC.ask;ACC.ask=null;f(0)}if(G.c){G.paused=['menu','story','help','cred','end'].some(x=>UI.open.has(x))?1:0;G.last=pnow()}accUI()}
 /* 두 기록 가운데 고르기. 이미 다른 창을 보고 있으면 그 창을 대신함 */
 const accAsk=(L,S)=>new Promise(r=>{if(ACC.ask)ACC.ask(0);ACC.ask=null;accW=0;accOpen('ask',[L,S]);ACC.ask=r});
 const accEr=t=>{const e=$('ac_e');e?e.textContent=t:t&&say(t,3)};
@@ -3169,7 +3204,7 @@ const upFree=()=>{if(ACC.open||ACC.busy)return 0;if(G.c)return G.on&&G.m&&!G.bus
 function upGo(){const g=SS.get(UPD.G);/* 방금 바꿨으면 잠시 쉼(되풀이 막기) */if(g&&Date.now()-g.t<UPD.gap)return;
  if(G.c){save();const k=(LS.get('mdo.chars',[])||[]).find(q=>q.id===G.c.id);/* 저장이 막힌 브라우저에서는 바꾸지 않음 */if(!k||k.t!==G.c.t||!snapshot()){UPD.nw='';UPD.me='';return}}
  if(!SS.set(UPD.G,{t:Date.now(),v:UPD.nw}))return;UPD.on=1;if(G.c){G.busy=1;veil(1,'새 버전으로 바꾸는 중',G.m.A.act,.5)}
- location.replace(location.pathname+'?v='+UPD.nw);/* 넘어가지 못했으면 하던 대로 */setTimeout(()=>{UPD.on=0;SS.del(UPD.K);if(G.c){G.busy=0;veil(0);G.last=performance.now()}},15e3)}
+ location.replace(location.pathname+'?v='+UPD.nw);/* 넘어가지 못했으면 하던 대로 */setTimeout(()=>{UPD.on=0;SS.del(UPD.K);if(G.c){G.busy=0;veil(0);G.last=pnow()}},15e3)}
 function upTick(){if(UPD.on||!UPD.nw){if(!UPD.on&&Date.now()-(UPD.at||0)>UPD.gap)upCheck();return}if(!upFree()){UPD.n=0;return}/* 한 박자 알린 뒤 바꿈 */if(G.c&&!UPD.n){UPD.n=1;say('새 버전으로 바꿉니다. 하던 자리에서 이어집니다',2);return}UPD.n=0;upGo()}
 function initUpd(){if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);UPD.at=Date.now();setInterval(upTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(UPD.at||0)>3e4)upCheck()})}
 
@@ -3224,7 +3259,7 @@ function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(
 /* ── g_main ── */
 /* 시작, 오가기, 임무, 누르기, 한 바퀴 */
 Object.assign(G,{act_:[],fr_:[],traps:[],storms:[],wards:[],flT:0,noMp:0,slow:0,slowMis:0,shake:0,town:0,boss:null,form:null,aurL:[],auraB:{},maps:{},ses:1,shop:{}});
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return 1}catch{return 0}}};
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?k==='mdo.chars'?sfIn(JSON.parse(v),v):JSON.parse(v):d}catch{return d}},set(k,v){try{const s=JSON.stringify(k==='mdo.chars'?sfOut(v):v);localStorage.setItem(k,s);if(k==='mdo.chars')SF.raw=s;return 1}catch{return 0}}};
 const OPT=Object.assign({vs:.8,vm:.5,qc:1,lab:1,pr:1,sh:1,fx2:1,gat:1,wasd:1,ao:1,wx:1,bg:1,ctl:0},LS.get('mdo.opt',{})),saveOpt=()=>LS.set('mdo.opt',OPT);
 let ROST=LS.get('mdo.chars',[]);const TOUCH=matchMedia('(pointer:coarse)').matches;
 /* 지금 쓰는 조작판(1 손가락, 0 마우스와 자판). TOUCH 는 기기 종류로 그림 품질만 정하고, 조작은 늘 TUI 를 봄 */let TUI=OPT.ctl?+(OPT.ctl===1):+TOUCH;document.body.classList.toggle('touch',!!TUI);
@@ -3272,7 +3307,7 @@ async function enter(id,o={}){if(G.busy)return;G.busy=1;const c=G.c,H=G.H,A=AREA
   let n=0;for(const[k,q]of K){veil(1,A.n,A.act,n/K.size);await need(k,q);n++;await new Promise(r=>setTimeout(r,0))}const keep=new Set([...K.keys(),...KEEPC()]);crowdTrim(keep,Math.max(18,keep.size));veil(1,A.n,A.act,1);
   await Promise.race([Promise.all(LOADS),new Promise(r=>setTimeout(r,7000))]);camTick(1);drawUnits(0);R.compile(sc,cam);MAPV.id=null;if(G.town&&o.from===undefined)0;
   const a0=G.town?A.act:-1;if(a0>=0&&!(c.seen||{})[a0+'.'+c.diff]){c.seen=c.seen||{};c.seen[a0+'.'+c.diff]=1;G.story=a0}save()}catch(e){console.error('옮기기',id,e)}
- G.busy=0;veil(0);ui('all');say(A.n,2.2,1);if(G.story!==undefined){const s=G.story;delete G.story;openPanel('story',s)}G.last=performance.now()}
+ G.busy=0;veil(0);ui('all');say(A.n,2.2,1);if(G.story!==undefined){const s=G.story;delete G.story;openPanel('story',s)}G.last=pnow()}
 /* 다시 일어나기 */
 function revive(){const c=G.c,H=G.H;if(c.hc){leave();return}H.dead=0;if(H.o){H.o.dead=0;resetAnim(H.o)}H.fu=null;calc();H.hp=G.S.mhp;H.mp=G.S.mmp;H.st=G.S.mst;H.po=H.cu=null;H.stT=H.chT=0;closePanels();redress();enter(ACT[c.act].list[0])}
 /* ── 들어가고 나가기 ── */
@@ -3350,14 +3385,14 @@ function step(dt){kbMove();adTick(dt);{const d=INP.rd;if(d&&!d.on&&!d.hold&&perf
 /* ── 창이 가려져도 이어 감 ── 가려진 창은 화면 그리기(rAF)가 멈추므로, 늦춰지지 않는 일꾼(Worker) 시계로 싸움·이동·음악만 잇고 그림은 건너뜀.
    휴대전화는 다른 앱을 보는 동안 배터리와 소리를 아끼려고, 한목숨 인물은 싸움터에서 안 보는 사이 영영 잃지 않게 예전처럼 멈춤 */
 const BG={t:0,slow:0},bgOk=()=>!!OPT.bg&&!TOUCH&&!(G.on&&G.c&&G.c.hc&&!G.town);
-function bgTick(){const t=performance.now();/* 최소화한 창은 「보임」인 채 1초에 한 번만 그려지기도 함: 그런 동안에도 이어 감 */if(!document.hidden&&!BG.slow&&t-BG.t<400)return;if(t-BG.t>=400)BG.slow=1;if(!bgOk()){if(document.hidden)bgAu();G.last=t;return}bgAu();let raw=Math.min(1,(t-(G.last||t))/1000);G.last=t;if(!G.on||!G.m||G.busy){if(!G.busy)musicTick(raw);return}musicTick(raw);while(raw>.001){const dt=Math.min(.05,raw);raw-=dt;if(G.paused)break;step(dt);if(!G.m||G.busy||!G.c)return;fxTick(dt);camTick(dt)}}
+function bgTick(){const t=pnow();/* 최소화한 창은 「보임」인 채 1초에 한 번만 그려지기도 함: 그런 동안에도 이어 감 */if(!document.hidden&&!BG.slow&&t-BG.t<400)return;if(t-BG.t>=400)BG.slow=1;if(!bgOk()){if(document.hidden)bgAu();G.last=t;return}bgAu();let raw=sfDt(Math.min(1,(t-(G.last||t))/1000));G.last=t;if(!G.on||!G.m||G.busy){if(!G.busy)musicTick(raw);return}musicTick(raw);while(raw>.001){const dt=Math.min(.05,raw);raw-=dt;if(G.paused)break;step(dt);if(!G.m||G.busy||!G.c)return;fxTick(dt);camTick(dt)}}
 /* 이어 가는 동안은 소리도 이어지고, 멈출 때는 소리도 멈춤 */
 function bgAu(){const c=AU.c;if(!c)return;const w=!document.hidden||bgOk();if(w&&c.state==='suspended')c.resume().catch(()=>0);else if(!w&&c.state==='running')c.suspend()}
-function bgInit(){const f=()=>{try{bgTick()}catch(e){console.error('가려진 동안',e)}};try{const w=BG.w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),100)'],{type:'text/javascript'})));w.onmessage=f;w.onerror=()=>{BG.w=null;setInterval(f,250)}}catch{setInterval(f,250)}}
-let fN=0;function loop(){requestAnimationFrame(loop);const t=performance.now();if(t-BG.t<200)BG.slow=0;BG.t=t;if(BG.slow&&bgOk())bgTick();const raw=Math.min(.25,(t-(G.last||t))/1000);G.last=t;if(!G.on||!G.m||G.busy){if(!G.busy)musicTick(raw);return}frame(raw)}
+function bgInit(){const f=()=>{try{bgTick()}catch(e){console.error('가려진 동안',e)}};try{const w=BG.w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(performance.now()),100)'],{type:'text/javascript'})));w.onmessage=e=>{sfClk(e.data);f()};w.onerror=()=>{BG.w=null;SPD.on=0;setInterval(f,250)}}catch{setInterval(f,250)}}
+let fN=0;function loop(){requestAnimationFrame(loop);const t=pnow();if(t-BG.t<200)BG.slow=0;BG.t=t;if(BG.slow&&bgOk())bgTick();const raw=sfDt(Math.min(.25,(t-(G.last||t))/1000));G.last=t;if(!G.on||!G.m||G.busy){if(!G.busy)musicTick(raw);return}frame(raw)}
 function frame(raw){let dt=Math.min(.05,raw);if(G.slow>0){G.slow-=raw;dt*=.35}if(!G.paused){step(dt);if(!G.m||G.busy||!G.c)return;fxTick(dt);touchTick(dt)}camTick(dt);drawUnits(G.paused?0:dt);tickLights(G.m,G.H.x,G.H.z,G.S.rad+(G.m.A.kind==='field'?2:0),dt,CAMD.D);govern(raw);autoPR(raw);if(OPT.sh&&(fN++&1)&&Q<.7)R.shadowMap.autoUpdate=false;else R.shadowMap.autoUpdate=true;atmTick(G.H.x,G.H.z,dt);gRender();hudTick(dt);talkTick(dt);musicTick(dt)}
 /* ── 켜기 ── */
-async function boot(){const bar=(k,t)=>{$('ldb').style.width=Math.round(k*100)+'%';$('ldt').textContent=t};try{while(sc.children.length)sc.remove(sc.children[0]);const cv=$('cv');R=new T.WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<2,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!!OPT.sh;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=true;resize();initLights();initInput(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();location.reload()});bar(.15,'몸짓을 불러오는 중');await loadAnim();bar(.45,'그림을 불러오는 중');const im=['ui/items.webp','ui/skills.webp','ui/itemsa.webp','ui/sc_title.webp'].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}));let n=0;im.forEach(p=>p.then(()=>bar(.45+.4*(++n/im.length),'그림을 불러오는 중')));await Promise.all(im);bar(.9,'빛과 불을 준비하는 중');try{warmFx()}catch(e){console.warn('미리 준비',e)}bar(1,'다 되었습니다');adInit();initUpd();const rs_=await upResume();$('load').hidden=true;if(!rs_)titleUI();addEventListener('pagehide',()=>G.c&&!G.H.dead&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden)G.c&&save();else if(!bgOk())G.last=performance.now();bgAu()});bgInit();loop()}catch(e){console.error(e);$('ldt').textContent='이 기기에서 3D 화면을 열지 못했습니다. 다른 브라우저로 열어 주세요.'}}
+async function boot(){const bar=(k,t)=>{$('ldb').style.width=Math.round(k*100)+'%';$('ldt').textContent=t};try{while(sc.children.length)sc.remove(sc.children[0]);const cv=$('cv');R=new T.WebGLRenderer({canvas:cv,antialias:(devicePixelRatio||1)<2,powerPreference:'high-performance'});R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=!!OPT.sh;R.shadowMap.type=T.PCFSoftShadowMap;R.info.autoReset=true;resize();initLights();initInput(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();save();location.reload()});bar(.15,'몸짓을 불러오는 중');await loadAnim();bar(.45,'그림을 불러오는 중');const im=['ui/items.webp','ui/skills.webp','ui/itemsa.webp','ui/sc_title.webp'].map(u=>new Promise(r=>{const i=new Image();i.onload=i.onerror=r;i.src=u}));let n=0;im.forEach(p=>p.then(()=>bar(.45+.4*(++n/im.length),'그림을 불러오는 중')));await Promise.all(im);bar(.9,'빛과 불을 준비하는 중');try{warmFx()}catch(e){console.warn('미리 준비',e)}bar(1,'다 되었습니다');adInit();initUpd();const rs_=await upResume();$('load').hidden=true;if(!rs_)titleUI();addEventListener('pagehide',()=>G.c&&!G.H.dead&&save());document.addEventListener('visibilitychange',()=>{if(document.hidden)G.c&&save();else if(!bgOk())G.last=pnow();bgAu()});bgInit();loop()}catch(e){console.error(e);$('ldt').textContent='이 기기에서 3D 화면을 열지 못했습니다. 다른 브라우저로 열어 주세요.'}}
 boot();
 
 /* ── g_touch ── */

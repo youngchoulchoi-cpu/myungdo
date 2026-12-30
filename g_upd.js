@@ -38,6 +38,6 @@ const upFree=()=>{if(ACC.open||ACC.busy)return 0;if(G.c)return G.on&&G.m&&!G.bus
 function upGo(){const g=SS.get(UPD.G);/* 방금 바꿨으면 잠시 쉼(되풀이 막기) */if(g&&Date.now()-g.t<UPD.gap)return;
  if(G.c){save();const k=(LS.get('mdo.chars',[])||[]).find(q=>q.id===G.c.id);/* 저장이 막힌 브라우저에서는 바꾸지 않음 */if(!k||k.t!==G.c.t||!snapshot()){UPD.nw='';UPD.me='';return}}
  if(!SS.set(UPD.G,{t:Date.now(),v:UPD.nw}))return;UPD.on=1;if(G.c){G.busy=1;veil(1,'새 버전으로 바꾸는 중',G.m.A.act,.5)}
- location.replace(location.pathname+'?v='+UPD.nw);/* 넘어가지 못했으면 하던 대로 */setTimeout(()=>{UPD.on=0;SS.del(UPD.K);if(G.c){G.busy=0;veil(0);G.last=performance.now()}},15e3)}
+ location.replace(location.pathname+'?v='+UPD.nw);/* 넘어가지 못했으면 하던 대로 */setTimeout(()=>{UPD.on=0;SS.del(UPD.K);if(G.c){G.busy=0;veil(0);G.last=pnow()}},15e3)}
 function upTick(){if(UPD.on||!UPD.nw){if(!UPD.on&&Date.now()-(UPD.at||0)>UPD.gap)upCheck();return}if(!upFree()){UPD.n=0;return}/* 한 박자 알린 뒤 바꿈 */if(G.c&&!UPD.n){UPD.n=1;say('새 버전으로 바꿉니다. 하던 자리에서 이어집니다',2);return}UPD.n=0;upGo()}
 function initUpd(){if(/[?&]v=/.test(location.search))history.replaceState(null,'',location.pathname);UPD.at=Date.now();setInterval(upTick,1500);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(UPD.at||0)>3e4)upCheck()})}

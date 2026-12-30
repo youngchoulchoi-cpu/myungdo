@@ -19,6 +19,9 @@ const str = (v, n) => typeof v === 'string' && v.length > 0 && v.length <= n;
 const NAME = /^[0-9a-zA-Z_가-힣]{2,16}$/, key = u => u.normalize('NFC').toLowerCase();
 /* 비밀번호 길이만 봄: 8~64자, 이름과 같지 않고 한 글자만 되풀이하지 않을 것 */
 const okPw = (p, u) => str(p, 64) && p.length >= 8 && !/^(.)\1+$/.test(p) && (!u || key(p) !== key(u));
+/* 있을 수 없는 기록: 레벨이 경험치·잡은 수·한 시간과 맞지 않음. 게임(g_safe.js)이 올리기 전에 같은 규칙으로 고치므로 정직한 기록은 걸리지 않음 */
+const NEEDXP=(()=>{const K=[[2,500],[3,1500],[4,3750],[5,7875],[6,14175],[7,22680],[8,32900],[9,44400],[10,57700],[15,176000],[20,540000],[25,1640000],[30,4200000],[40,17500000],[50,55000000],[60,150000000],[70,360000000],[80,830000000],[90,1800000000],[99,3520000000]],a=[0,0];for(let l=2;l<100;l++){const i=Math.max(1,K.findIndex(k=>k[0]>=l)),[x,p]=K[i-1],[y,q]=K[i];a[l]=l===x?p:Math.round(p*Math.pow(q/p,(l-x)/(y-x)))}return a})();
+const odd = d => d.ch.some(c => { if (!Number.isInteger(c.lv)) return false; let l = 1; while (l < 99 && (+c.xp || 0) >= NEEDXP[l + 1]) l++; return c.lv > l || c.lv >= 10 && ((+c.kills || 0) < c.lv || (+c.play || 0) < c.lv * 15 - 15) });
 /* 기록은 귀문 인물 목록 꼴일 때만 받음 */
 function okRec(d) { if (!d || typeof d !== 'object' || !Array.isArray(d.ch) || d.ch.length > LIM.ch) return false; const ids = new Set(); for (const c of d.ch) { if (!c || typeof c !== 'object' || Array.isArray(c) || typeof c.id !== 'string' || !/^[\w-]{1,40}$/.test(c.id) || !Number.isFinite(c.t) || ids.has(c.id)) return false; ids.add(c.id) } return true }
 /* 보낸 것 풀기: 압축을 풀면서 크기를 세어, 작게 눌러 보낸 큰 덩이도 한도에서 끊음 */
@@ -46,6 +49,7 @@ async function handle(b, db, ip = '?') {
       if (!str(b.u, 16) || !NAME.test(b.u)) return { e: 'id' };
       if (!okPw(b.p, b.u)) return { e: 'pw' };
       if (!okRec(b.d) || JSON.stringify(b.d).length > LIM.rec) return { e: b.d && b.d.ch ? 'big' : 'bad' };
+      if (odd(b.d)) return { e: 'odd' };
       const k = key(b.u), w = await db.hit('j:' + ip, 3600, 10); if (w > 0) return { e: 'many' };
       const c = code(), id = await db.accNew({ key: k, name: b.u.normalize('NFC'), ph: await mkHash(b.p, it), rh: await mkHash(c, it) }, b.d);
       if (id) return { ok: 1, u: b.u.normalize('NFC'), adm: false, ver: 1, code: c, t: await ses(id) };
@@ -67,7 +71,7 @@ async function handle(b, db, ip = '?') {
   switch (b.op) {
     case 'load': { const r = await db.rec(a.id); return out(a, { ver: r.ver, d: r.d }) }
     /* 받은 뒤로 다른 기기가 올렸으면(ver 다름) 덮지 않고 돌려보냄 */
-    case 'save': { if (!Number.isInteger(b.ver) || !okRec(b.d)) return { e: 'bad' }; if (JSON.stringify(b.d).length > LIM.rec) return { e: 'big' }; const w = await db.hit('s:' + a.id, 60, 20); if (w > 0) return { e: 'many' }; const v = await db.save(a.id, b.ver, b.d); return v ? out(a, { ver: v }) : { e: 'old' } }
+    case 'save': { if (!Number.isInteger(b.ver) || !okRec(b.d)) return { e: 'bad' }; if (JSON.stringify(b.d).length > LIM.rec) return { e: 'big' }; if (odd(b.d)) return { e: 'odd' }; const w = await db.hit('s:' + a.id, 60, 20); if (w > 0) return { e: 'many' }; const v = await db.save(a.id, b.ver, b.d); return v ? out(a, { ver: v }) : { e: 'old' } }
     case 'logout': await db.sesDel(await sha(b.t)); return { ok: 1 };
     case 'pass': case 'drop': {
       const g = await gate(a.key); if (g) return g; if (!str(b.p, 64) || !await okHash(b.p, a.ph)) return { e: 'no' };

@@ -6,7 +6,7 @@ const MOOD={
 moor:{wet:.62,mist:[0x8a9cc0,.30],air:'rain',lo:[.90,.97,1.12],hi:[1.05,1,.93],sat:1.08,ei:1},grave:{wet:.5,mist:[0x94a8cc,.40],air:'dust',lo:[.9,.97,1.13],hi:[1.04,1,.94],sat:1.02,ei:1},
 pine:{wet:.45,mist:[0x86a6a4,.36],air:'fly',lo:[.88,1.02,1.06],hi:[1.05,1.01,.9],sat:1.1,ei:1},marsh:{wet:.85,mist:[0x84a898,.46],air:'fly',lo:[.88,1.04,1.02],hi:[1.04,1.02,.9],sat:1.08,ei:1},
 dry:{wet:0,mist:[0xd8b078,.16],air:'dust',lo:[.94,.97,1.08],hi:[1.05,1,.92],sat:1.1,ei:1},swamp:{wet:.8,mist:[0x90c0a8,.34],air:'rain',lo:[.88,1.03,1.03],hi:[1.05,1.02,.9],sat:1.12,ei:1},
-hell:{wet:0,mist:[0xa03418,.34],air:'ember',lo:[1.1,.9,.92],hi:[1.07,1,.88],sat:1.1,ei:1},lava:{wet:0,mist:[0xb03c14,.30],air:'ember',lo:[1.12,.9,.88],hi:[1.08,1,.86],sat:1.12,ei:1},
+hell:{wet:.35,mist:[0x5c86b4,.38],air:'soul',lo:[.92,.98,1.12],hi:[1.03,1,.96],sat:.9,ei:1},lava:{wet:0,mist:[0xb03c14,.30],air:'ember',lo:[1.12,.9,.88],hi:[1.08,1,.86],sat:1.12,ei:1},
 snow:{wet:0,mist:[0xc8dcf4,.30],air:'snow',lo:[.9,.98,1.12],hi:[1.03,1,.97],sat:1.06,ei:1},cave:{wet:.7,mist:[0x5c6c80,.22],air:'dust',lo:[.9,.97,1.12],hi:[1.08,1,.88],sat:1.06,ei:1},
 tomb:{wet:.12,mist:[0x8a7850,.16],air:'dust',lo:[.94,.97,1.08],hi:[1.08,1,.86],sat:1.08,ei:1},jail:{wet:.72,mist:[0x5a7078,.24],air:'dust',lo:[.88,.99,1.12],hi:[1.09,1,.86],sat:1.06,ei:1},
 temple:{wet:.5,mist:[0x7484b0,.28],air:'leaf',lo:[.9,.96,1.13],hi:[1.07,1,.9],sat:1.1,ei:1},ruin:{wet:.85,mist:[0x88b8ac,.32],air:'rain',lo:[.88,1.02,1.06],hi:[1.05,1.01,.92],sat:1.1,ei:1},

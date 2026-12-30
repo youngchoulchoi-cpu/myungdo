@@ -112,8 +112,8 @@ function portalM(m,q){const g=new T.Group(),a=new T.Mesh(PG_||(PG_=new T.CircleG
 function closeTP(){for(const id in G.maps){const m=G.maps[id];for(const o of m.objs.filter(q=>q.tp)){if(o.m&&o.m.parent)o.m.parent.remove(o.m)}m.objs=m.objs.filter(q=>!q.tp)}G.tp=null}
 function usePortal(o){if(o.back){const t=G.tp;closeTP();if(t)enter(t.area,{x:t.x,z:t.z});return}enter(o.to,o.tp?{tp:1}:{})}
 /* ── 사람들을 무리로 그림 ── */
-const NPCM={f:gl('npc_heal',.96),m:gl('npc_cart',1),s:gl('npc_smith',1.04),e:gl('npc_elder',.98),g:gl('npc_merc',1.02),j:gl('npc_gamb2',.98)};
-const npcK=o=>o.sx==='f'?'f':o.job==='대장장이'?'s':/훈장|사공|길잡이|장사꾼/.test(o.job)?'e':/군관|별장|차사|대장|도사/.test(o.job)?'g':'m';
+const NPCM={f:gl('npc_heal',.96,{c:0xd0ccc6}),m:gl('npc_cart',1),s:gl('npc_smith',1.04),e:gl('npc_elder',.98,{c:0xc0bcb4}),g:gl('npc_merc',1.02),j:gl('npc_gamb2',.98)};
+const npcK=o=>o.sx==='f'?'f':o.job==='대장장이'?'s':/훈장/.test(o.job)?'e':o.job==='장사꾼'?'j':/군관|별장|차사|대장|도사/.test(o.job)?'g':'m';
 const CSEEN=new Set();
 function drawUnits(dt){const H=G.H;CSEEN.clear();const put_=(k,u)=>{const t=TPL[k],C=t&&t.c;if(!C)return;if(!CSEEN.has(C)){CSEEN.add(C);crowdBegin(C);C.g.visible=true}crowdPut(C,u,dt)};
  const L=[...G.mobs].sort((a,b)=>(a.dead||0)-(b.dead||0));for(const u of L){if(u.dead){if(u.dt>45||u.used&&u.dt>1.2&&(u.y=(u.y||0)-dt*.5)<-1.4)continue;if(u.used===undefined&&u.dt<.05)u.y=0}const d=Math.abs(u.x-H.x)+Math.abs(u.z-H.z);if(d>30*zWide()){continue}if(u.dead)u.tint=u.frT>0?[.45,.75,1,.85]:u.tn||null;put_(u.k,u)}

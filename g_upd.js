@@ -34,7 +34,7 @@ async function upReady(v){const r=await fetch(location.pathname+'?v='+v,{cache:'
  for(const cache of['default','reload']){const q=await fetch(g,{cache});if(q.ok&&hex(await crypto.subtle.digest('SHA-256',await q.arrayBuffer())).startsWith(w))return 1}return 0}
 async function upCheck(){if(!UPD.me||UPD.nw||UPD.ck||!self.crypto||!crypto.subtle)return;UPD.ck=1;UPD.at=Date.now();try{const r=await fetch('ver.txt?'+Date.now(),{cache:'no-store'});if(r.ok){const v=(await r.text()).trim();if(/^\w{8,40}$/.test(v)&&v!==UPD.me&&await upReady(v))UPD.nw=v}}catch{/* 끊겼으면 다음에 */}UPD.ck=0}
 /* 지금 바꿔도 되는가: 쓰러짐·옮기는 중·창 열림·손에 든 것·곧 일어날 큰일은 끝날 때까지 기다림 */
-const upFree=()=>{if(G.c)return G.on&&G.m&&!G.busy&&!G.paused&&!G.H.dead&&!UI.held&&!UI.open.size&&$('mode').hidden&&!fx.some(f=>!f.m&&f.dur>=1.4);return !$('title').hidden&&!$q('#nn')};
+const upFree=()=>{if(ACC.open||ACC.busy)return 0;if(G.c)return G.on&&G.m&&!G.busy&&!G.paused&&!G.H.dead&&!UI.held&&!UI.open.size&&$('mode').hidden&&!fx.some(f=>!f.m&&f.dur>=1.4);return !$('title').hidden&&!$q('#nn')};
 function upGo(){const g=SS.get(UPD.G);/* 방금 바꿨으면 잠시 쉼(되풀이 막기) */if(g&&Date.now()-g.t<UPD.gap)return;
  if(G.c){save();const k=(LS.get('mdo.chars',[])||[]).find(q=>q.id===G.c.id);/* 저장이 막힌 브라우저에서는 바꾸지 않음 */if(!k||k.t!==G.c.t||!snapshot()){UPD.nw='';UPD.me='';return}}
  if(!SS.set(UPD.G,{t:Date.now(),v:UPD.nw}))return;UPD.on=1;if(G.c){G.busy=1;veil(1,'새 버전으로 바꾸는 중',G.m.A.act,.5)}

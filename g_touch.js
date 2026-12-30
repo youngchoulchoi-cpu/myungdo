@@ -2,7 +2,7 @@
 /* 손가락 조작: 늘 보이는 조종간, 부채꼴 단추, 끌어서 겨누기, 자동 공격, 자동 물약, 두 손가락으로 당겨 보기 */
 Object.assign(OPT,{apo:TOUCH?1:0,apk:TOUCH?1:0,aat:0,cd:TOUCH?17:18,tsz:1,bop:.85,vib:1,...LS.get('mdo.opt',{})});
 const TC={aim:null,pick:null,edit:0,more:0};
-const scrDir=(dx,dy)=>{const l=Math.hypot(dx,dy)||1,x=dx/l,y=dy/l;return{x:(x+y)*.7071,z:(y-x)*.7071}};
+const scrDir=(dx,dy)=>{const l=Math.hypot(dx,dy)||1,x=dx/l,y=dy/l;return scr2w(x,y)};
 const buzz=n=>{if(OPT.vib&&TOUCH&&navigator.vibrate)try{navigator.vibrate(n)}catch{}};
 /* 끌어서 겨눌 때 땅에 뜨는 화살 */
 let aimM;function aimDraw(){const a=TC.aim,H=G.H;if(!a){if(aimM)aimM.visible=false;return}if(!aimM){const s=new T.Shape();s.moveTo(-.16,.7);s.lineTo(-.16,4.6);s.lineTo(-.46,4.6);s.lineTo(0,5.6);s.lineTo(.46,4.6);s.lineTo(.16,4.6);s.lineTo(.16,.7);const g=new T.ShapeGeometry(s);g.rotateX(Math.PI/2);aimM=new T.Mesh(g,new T.MeshBasicMaterial({color:0xffe2a8,transparent:true,opacity:.55,side:T.DoubleSide,depthWrite:false,depthTest:false,fog:false}));aimM.renderOrder=8;sc.add(aimM)}aimM.visible=true;aimM.position.set(H.x,.12,H.z);aimM.rotation.y=Math.atan2(a.x,a.z)}
@@ -31,7 +31,7 @@ joyUI=function(x,y,a,b){const j=$('joy');if(x===undefined)return joyHome();j.hid
 function initTouch(cv){if(!$('pick')){const p=H_('<div id="pick" hidden></div>');document.body.append(p);/* 창을 연 바로 그 누름이 창 안의 기술을 잘못 고르지 않게, 창에서 새로 누른 것만 받음 */p.addEventListener('pointerdown',()=>{TC.pd=1},true);p.addEventListener('click',e=>{if(!TC.pd&&e.detail)return;const b=e.target.closest('[data-k]');if(b)pickSet(b.dataset.k);else if(e.target===p)pickSet('no')})}
  hudFit();addEventListener('resize',hudFit);/* 마우스: 기술 단추를 오른쪽으로 누르거나 더하기를 누르면 그 자리에서 고르기. 누른 단추가 자판 입력을 먹지 않게 초점 풀기 */
  if(!TOUCH){for(const[b,k]of[[$('bL'),'L'],[$('bR'),'R'],...[...$('hot').children].map((b,i)=>[b,i])]){b.addEventListener('contextmenu',e=>e.preventDefault());b.addEventListener('pointerdown',e=>{if(e.button===2||typeof k==='number'&&G.c.hot[k]===undefined){e.preventDefault();e.stopImmediatePropagation();mvClear();pickOpen(k)}},true)}
-  $('bL').title='왼쪽 단추 기술 (오른쪽 단추로 바꾸기)';$('bR').title='오른쪽 단추 기술 (오른쪽 단추로 바꾸기)';$('run').title='뛰기와 걷기 (Z)';$('ws').title='무기 바꾸기 (X)';$('hud').addEventListener('click',()=>{const a=document.activeElement;if(a&&a.tagName==='BUTTON')a.blur()})}
+  $('bL').title='왼쪽 단추 기술 (오른쪽 단추로 바꾸기)';$('bR').title='오른쪽 단추 기술. 끌면 화면 돌리기 (오른쪽 단추로 바꾸기)';$('run').title='뛰기와 걷기 (Z)';$('ws').title='무기 바꾸기 (X)';$('hud').addEventListener('click',()=>{const a=document.activeElement;if(a&&a.tagName==='BUTTON')a.blur()})}
  if(!TOUCH)return;touchFit();addEventListener('resize',touchFit);
  /* 부채꼴 자리: 가운데 큰 공격 단추를 엄지로, 나머지는 그 둘레에 */
  const A=[...$('hot').children],put=(el,r,a,z)=>{const t=a*Math.PI/180;el.style.setProperty('--x',(66+Math.cos(t)*r).toFixed(1));el.style.setProperty('--y',(66+Math.sin(t)*r).toFixed(1));el.style.setProperty('--z',z)};put($('bL'),0,0,96);put($('bR'),104,4,64);[36,64,92].forEach((a,i)=>put(A[i],104,a,50));[2,24.5,47,69.5,92].forEach((a,i)=>put(A[i+3],172,a,54));

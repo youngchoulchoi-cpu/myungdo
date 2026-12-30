@@ -14,7 +14,9 @@ async function redress(){const c=G.c;if(!c||hBusy){hBusy&&(hBusy=2);return}const
 function goTo(x,z){const H=G.H;H.path=pathTo(G.m,H.x,H.z,x,z);H.pg=[x,z];return H.path}
 function stepH(dx,dz,sp,dt){const H=G.H,m=G.m,s=sp*dt,r=.3;const bl=(x,z)=>!m.ok(x,z,r)||G.walls.some(w=>w.side===1&&Math.hypot(w.x-x,w.z-z)<.7);let mv=0;if(!bl(H.x+dx*s,H.z+dz*s)){H.x+=dx*s;H.z+=dz*s;return 1}if(!bl(H.x+dx*s,H.z)){H.x+=dx*s;mv=Math.abs(dx)}if(!bl(H.x,H.z+dz*s)){H.z+=dz*s;mv=Math.max(mv,Math.abs(dz))}return mv>.05?1:0}
 function heroSpeed(){const H=G.H,S=G.S;const run=(G.run||INP.ct)&&(H.st>0&&!H.tired)||G.town&&(G.run||INP.ct);let s=run?S.rn:S.wk;if(H.chT>0)s*=.6;if(H.slT>0)s*=.65;H.runs=run;return s}
-function doMove(dt){const H=G.H,P=H.path;if(!P||!P.length)return 0;const p=P[0],dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);const sp=heroSpeed();if(d<Math.max(.09,sp*dt)){P.shift();if(!P.length){H.path=null;return 0}return doMove(dt*.5)}const ok=stepH(dx/d,dz/d,sp,dt);if(!ok){H.stk=(H.stk||0)+dt;if(H.stk>.25){H.stk=0;const g=H.pg;H.path=null;if(g&&H.cmd&&!H.rep){H.rep=1;const f=G.m.free(H.x,H.z,2);H.x=f.x;H.z=f.z;goTo(g[0],g[1])}return 0}}else{H.stk=0}turn(H,H.x+dx,H.z+dz,dt,13);return sp}
+/* 갈 쪽으로 몸 돌리기. 등진 쪽으로 가면 뒤로 뛰는 것처럼 보이므로 먼저 빠르게 돌고, 도는 동안은 발을 늦춤(제자리에서 치다가 뒤로 달아날 때도 같음) */
+function faceGo(H,a,dt){const d=angD(H.ry,a),b=Math.abs(d)>1.2;H.ry+=b?d:d*Math.min(1,dt*13);return b?.3:1}
+function doMove(dt){const H=G.H,P=H.path;if(!P||!P.length)return 0;const p=P[0],dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);const w=faceGo(H,Math.atan2(dx,dz),dt),sp=heroSpeed()*w;if(d<Math.max(.09,sp*dt)){P.shift();if(!P.length){H.path=null;return 0}return doMove(dt*.5)}const ok=stepH(dx/d,dz/d,sp,dt);if(!ok){H.stk=(H.stk||0)+dt;if(H.stk>.25){H.stk=0;const g=H.pg;H.path=null;if(g&&H.cmd&&!H.rep){H.rep=1;const f=G.m.free(H.x,H.z,2);H.x=f.x;H.z=f.z;goTo(g[0],g[1])}return 0}}else{H.stk=0}return sp}
 function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  if(H.dead){G.dieT+=dt;drawHero(dt,0);return}
  for(const k of['chT','slT','hrT','iv','hid','hurtT'])if(H[k]>0)H[k]-=dt;
@@ -24,7 +26,7 @@ function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  for(const p of H.pot||[]){const q=Math.min(p.t,dt);p.t-=dt;if(p.k==='hp')H.hp=Math.min(S.mhp,H.hp+p.r*q);else H.mp=Math.min(S.mmp,H.mp+p.r*q)}if(H.pot)H.pot=H.pot.filter(p=>p.t>0);
  /* 스스로 채워지는 던질 무기 */if(S.repl&&S.w&&S.w.qt!==undefined&&(H.rpT=(H.rpT||0)-dt)<=0){H.rpT=4;S.w.qt=Math.min(120,S.w.qt+1)}
  if(H.stT>0){H.stT-=dt;H.path=null;if(H.act&&!H.act.un)H.act=null;if(G.form&&H.stT>0&&H.fu.an!=='hit'){H.fu.an='hit';H.fu.anR=1;H.fu.anS=1}return drawHero(dt,0)}
- let sp=0;if(H.act)actTick(dt);else if(H.joy){const j=H.joy,l=Math.hypot(j.x,j.z);H.path=null;if(l>.15){const s=heroSpeed()*Math.min(1,l*1.3);H.ry+=angD(H.ry,Math.atan2(j.x,j.z))*Math.min(1,dt*13);if(stepH(j.x/l,j.z/l,s,dt))sp=s}}
+ let sp=0;if(H.act)actTick(dt);else if(H.joy){const j=H.joy,l=Math.hypot(j.x,j.z);H.path=null;if(l>.15){const w=faceGo(H,Math.atan2(j.x,j.z),dt),s=heroSpeed()*Math.min(1,l*1.3)*w;if(stepH(j.x/l,j.z/l,s,dt))sp=s}}
  if(!H.act&&H.cmd)cmdTick(dt);if(!H.act&&H.path){sp=doMove(dt)}
  H.mv=sp;H.mvn=sp>.3?1:0;if(sp>.3){H.sT=(H.sT||0)+dt*sp;if(H.sT>2.1){H.sT=0;sfx('step',.8);if(!G.town&&Q>.5)puff(H.x,.05,H.z,rf(-.3,.3),.3,rf(-.3,.3),.5,.35,0x6a5f50)}}
  if(sp>.3&&H.runs&&!G.town&&!S.stamInf){H.st-=dt*(2.4-Math.min(1.2,(S.stamPct||0)/100));if(H.st<=0){H.st=0;H.tired=1}}else H.st=Math.min(S.mst,H.st+dt*(sp>.3?2:6)*(1+S.mst/200));if(H.tired&&H.st>S.mst*.25)H.tired=0;

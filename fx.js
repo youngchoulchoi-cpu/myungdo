@@ -102,7 +102,7 @@ const flat=new T.PlaneGeometry(2,2);flat.rotateX(-Math.PI/2);
 const gPool=[],rPool={};
 const gridG=new T.PlaneGeometry(2,2,12,12);gridG.rotateX(-Math.PI/2);
 const ground=(kd,x,z,r,c,d,upd,o={})=>{let g=gridG,own=0;if(r>1.6){g=gPool.pop()||(()=>{const q=gridG.clone();q.userData={gp:gPool};return q})();own=1;const p=g.attributes.position,y0=hgt(x,z);for(let i=0;i<p.count;i++)p.setY(i,(hgt(x+p.getX(i)*r,z+p.getZ(i)*r)-y0)/r);p.needsUpdate=true}const m=eff(g,fxS(kd,c,{off:1,...o}),d,upd);m.userData.own=own;m.position.set(x,hgt(x,z)+.08,z);m.scale.setScalar(r);m.renderOrder=3;return m};
-const wave=(x,z,r,c,d=.5)=>{ground('ring',x,z,r*1.12,c,d*1.15,0);if(r>4.5){const m=eff(ballG,fxS('dome',c,{op:.38}),d*.8,(m,k)=>m.scale.setScalar(.2+r*.8*(1-(1-k)**3)));m.position.set(x,hgt(x,z)+.2,z);dust(x,z,r*.55,10)}};
+const wave=(x,z,r,c,d=.5)=>{ground('ring',x,z,r*1.12,c,d*1.15,0,{op:r>4.5?.5:1});if(r>4.5){const m=eff(ballG,fxS('dome',c,{op:.2}),d*.8,(m,k)=>m.scale.setScalar(.2+r*.8*(1-(1-k)**3)));m.position.set(x,hgt(x,z)+.2,z);dust(x,z,r*.55,10)}};
 const circle=(x,z,r,c,d=1.2)=>ground('circ',x,z,r,c,d,0,{map:circT,op:.95});
 const crack=(x,z,r,c)=>{if(typeof envHit==='function'&&started)envHit(x,z,r,c);return ground('crack',x,z,r*1.15,c,3.2,0,{map:crackT})};
 const lights=[0,1].map(()=>{const l=new T.PointLight(0xffffff,0,22,1.8);l.userData.d=20;return l});let li=0;

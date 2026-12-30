@@ -114,7 +114,13 @@ function drawUnits(dt){const H=G.H;CSEEN.clear();const put_=(k,u)=>{const t=TPL[
  if(G.town)for(const o of G.m.objs)if(o.k==='npc'){if(!o.u_)o.u_={x:o.x,z:o.z,ry:o.ry||0,sc:1,an:'idle',at:rf(0,2),anS:rf(.85,1.1)};const u=o.u_,d=dst(o,H);const w=d<4?Math.atan2(H.x-o.x,H.z-o.z):o.ry||0;u.ry+=angD(u.ry,w)*Math.min(1,dt*3);put_('npc_'+npcK(o),u)}
  for(const k in TPL){const C=TPL[k].c;if(!C)continue;if(CSEEN.has(C))crowdEnd(C);else C.g.visible=false}}
 /* ── 보는 자리 ── */
-const CAMD={d:18,x:0,z:0};function camTick(dt){const H=G.H,k=Math.min(1,dt*9);CAMD.x+=(H.x-CAMD.x)*k;CAMD.z+=(H.z-CAMD.z)*k;if(Math.hypot(H.x-CAMD.x,H.z-CAMD.z)>6){CAMD.x=H.x;CAMD.z=H.z}let sx=0,sy=0;if(G.shake>0){G.shake-=dt;const a=Math.min(.16,G.shake*.7);sx=rf(-a,a);sy=rf(-a,a)}const D=CAMD.d*(innerHeight>innerWidth?1.18:1);cam.position.set(CAMD.x+D*.455+sx,D*.766+sy,CAMD.z+D*.455-sx);cam.lookAt(CAMD.x+sx,.9+sy,CAMD.z-sx);CAMD.D=D;P.x=H.x;P.z=H.z}
+/* a: 화면을 돌린 각도, ta: 돌아갈 각도. sn, cs 는 화면 아래쪽의 땅 방향 */
+const CAMD={d:18,x:0,z:0,a:0,ta:0,sn:Math.SQRT1_2,cs:Math.SQRT1_2};
+/* 화면의 오른쪽 x, 아래쪽 y 를 땅 방향으로 */
+const scr2w=(x,y)=>({x:x*CAMD.cs+y*CAMD.sn,z:y*CAMD.cs-x*CAMD.sn});
+const camHome=()=>{const n=Math.round(CAMD.a/TAU)*TAU;CAMD.a-=n;CAMD.ta=0};
+function camTurn(dt){const d=CAMD.ta-CAMD.a;if(d){CAMD.a=Math.abs(d)<.0005?CAMD.ta:CAMD.a+d*Math.min(1,dt*20);MAPV.t=0}const t=Math.PI/4+CAMD.a;CAMD.sn=Math.sin(t);CAMD.cs=Math.cos(t);uC.value.set(CAMD.sn,CAMD.cs);for(const o of G.m.objs)if(o.k==='portal'&&o.m)o.m.rotation.y=t;for(const q of G.drops)if(q.g&&!q.i.gold&&q.t>=.5)q.g.rotation.y=CAMD.a}
+function camTick(dt){camTurn(dt);const H=G.H,k=Math.min(1,dt*9);CAMD.x+=(H.x-CAMD.x)*k;CAMD.z+=(H.z-CAMD.z)*k;if(Math.hypot(H.x-CAMD.x,H.z-CAMD.z)>6){CAMD.x=H.x;CAMD.z=H.z}let sx=0,sy=0;if(G.shake>0){G.shake-=dt;const a=Math.min(.16,G.shake*.7);sx=rf(-a,a);sy=rf(-a,a)}const D=CAMD.d*(innerHeight>innerWidth?1.18:1);cam.position.set(CAMD.x+D*.6435*CAMD.sn+sx,D*.766+sy,CAMD.z+D*.6435*CAMD.cs-sx);cam.lookAt(CAMD.x+sx,.9+sy,CAMD.z-sx);CAMD.D=D;P.x=H.x;P.z=H.z}
 /* 화면 점 → 땅 */
 const _ray=new T.Raycaster(),_v2=new T.Vector2();function toGround(px,py){_v2.set(px/innerWidth*2-1,-(py/innerHeight)*2+1);_ray.setFromCamera(_v2,cam);const o=_ray.ray.origin,d=_ray.ray.direction,t=-(o.y-.05)/d.y;return{x:o.x+d.x*t,z:o.z+d.z*t}}
 const toScr=(x,y,z,o={})=>{_va.set(x,y,z).project(cam);o.x=(_va.x+1)/2*innerWidth;o.y=(1-_va.y)/2*innerHeight;o.b=_va.z>1;return o};

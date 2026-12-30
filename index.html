@@ -135,6 +135,42 @@ body:not(.touch) #mid{padding:12px 22px 10px;border-image:url(ui/b_panel.webp?v=
 .port.touch #belt{gap:3px}.port.touch #belt button{width:43px;height:43px}
 .pn{border-radius:22px}#pick>div{border-radius:22px}.pb{scrollbar-gutter:stable}#tip,.ch,.cs button,.gr,.sl,.it,#mini,input[type=text],#nn,select,.dl,#bufs span,#mode{border-radius:10px}.it,.sl{border-radius:7px}.dl{border-radius:6px}.gr{overflow:hidden}#mini{border-radius:14px}.touch .orb,.touch .orb::after,.touch .orb::before,.touch .orb i{border-radius:10px!important}.sk{border-radius:10px}
 /* 단추 끝 */
+/* 화면 비우기: 싸움터를 가리지 않게 작고 옅게, 가장자리로 */
+#nav [data-b=ws]::before{content:"";flex:none;width:32px;height:32px;background:url(ui/btn.webp?v=fd5bde98) 75% 50%/500% 300%;filter:drop-shadow(0 1px 1px #000)}
+#nav,#auto,#ws,#belt,.touch .sb{transition:opacity .25s}
+body:not(.touch) #bot{transform:translateX(-50%) scale(var(--ps,.8));transform-origin:50% 100%;bottom:calc(14px + var(--b));opacity:var(--bo,.85)}body:not(.touch) #bot:hover,body:not(.touch).any #bot{opacity:1}
+body:not(.touch) #nav{display:grid;grid-template-columns:repeat(3,44px);justify-content:end;gap:3px;opacity:var(--bo,.85)}body:not(.touch).fight #nav{opacity:calc(var(--bo,.85)*.55)}body:not(.touch) #nav:hover,body:not(.touch).any #nav{opacity:1}
+body:not(.touch) #nav button{width:44px;min-height:44px;height:44px;padding:0;font-size:0;line-height:0}body:not(.touch) #nav button::before{width:30px;height:30px}
+.touch .sb,.touch #belt,.touch #auto,.touch #ws,.touch #nav{opacity:var(--bo,.85)}.touch .sb.dn{opacity:1}
+.touch.fight #nav:not(.open),.touch.fight #auto:not(.on),.touch.fight #ws{opacity:calc(var(--bo,.85)*.5)}.touch #nav.open{opacity:1}
+.touch:not(.sedit) #hot .sb:not(.has):not(.add),.touch:not(.sedit) #bR.same,.touch #belt .emp,.touch #ws.none{display:none}
+.touch #hot .sb.add{opacity:calc(var(--bo,.85)*.7)}.sedit.touch .sb{opacity:1!important}
+.touch #auto,.touch #ws,.port.touch #auto,.port.touch #ws{right:auto;left:calc(10px + var(--l));bottom:calc(166px*var(--s) + 6px + var(--b));width:44px;height:44px;min-height:44px;padding:0;gap:0;font-size:0;border-image:none;background:url(ui/b_round.webp?v=89b7a02a) center/100% 100%}
+.touch #ws,.port.touch #ws{left:calc(60px + var(--l))}.touch #auto::before,.touch #ws::before{width:26px;height:26px}.touch #auto.on{border-radius:50%;box-shadow:0 0 0 2px #ffc46a,0 0 14px #ff9a40aa}
+.port.touch #auto,.port.touch #ws{bottom:calc(166px*var(--s) + 56px + var(--b))}
+.touch #belt,.port.touch #belt{gap:2px}.touch #belt button,.port.touch #belt button{width:44px;height:44px}.touch #belt{bottom:calc(6px + var(--b))}.port.touch #belt{bottom:calc(166px*var(--s) + 6px + var(--b))}
+.touch #pets{bottom:calc(166px*var(--s) + 56px + var(--b))}.port.touch #pets{bottom:calc(166px*var(--s) + 106px + var(--b))}
+.touch #ctx{bottom:calc(58px + var(--b))}.port.touch #ctx{bottom:calc(var(--e) + 16px + var(--b))}
+.touch #nav:not(.open){grid-template-columns:repeat(2,44px)}.touch #nav:not(.open) button{width:44px;min-height:44px;height:44px;padding:0;font-size:0;line-height:0}.touch #nav:not(.open) button::before{width:30px;height:30px}
+.touch #nav.open{grid-template-columns:repeat(5,58px);max-width:none;width:max-content;padding:5px;background:#0b0908d9;border-radius:14px}.touch #nav.open button{font-size:11px}
+.touch #lvup{min-height:36px;padding:0 8px 0 4px;font-size:13px;margin-top:4px}
+@media(max-height:480px){.touch #nav:not(.open){grid-template-columns:repeat(2,44px)}.touch #lvup{position:absolute;right:calc(100% + 6px);top:50px;margin:0;white-space:nowrap}.touch #nav.open~#lvup{visibility:hidden}.touch #bot{width:min(210px,30vw)}.touch #foe{width:min(320px,32vw)}}
+@media(max-width:350px){.touch #nav.open{grid-template-columns:repeat(5,53px);gap:3px}.touch #nav.open button{width:53px}.port.touch #belt{bottom:calc(var(--e) + 6px + var(--b))}.port.touch #auto,.port.touch #ws{bottom:calc(var(--e) + 56px + var(--b))}.port.touch #pets{bottom:calc(var(--e) + 106px + var(--b))}.port.touch #ctx{bottom:calc(var(--e) + 58px + var(--b))}}
+.touch .sb i{position:absolute;left:50%;top:50%;margin:-22px 0 0 -22px}
+body.turning,body.turning *{cursor:grabbing!important}
+/* PC: 얇은 한 줄, 단추마다 자판 글자 */
+body:not(.touch) .orb{zoom:.74}body:not(.touch) #bot{gap:0;align-items:center}
+body:not(.touch) #mid{position:relative;display:flex;align-items:center;gap:4px;padding:8px 16px 24px}body:not(.touch) #row{display:contents}body:not(.touch) #bars{position:absolute;left:18px;right:18px;bottom:5px;width:auto}
+body:not(.touch) #bL{order:0}body:not(.touch) #bR{order:1}body:not(.touch) #hot{order:2}body:not(.touch) #belt{order:3;margin-left:8px}body:not(.touch) #run{order:4;margin-left:8px}body:not(.touch) #ws{order:5}
+body:not(.touch) #hot .sb:not(.has):not(.add){display:none}body:not(.touch) .sb.add::before{content:"+";font-size:24px;line-height:1;color:var(--gold)}body:not(.touch) .sb.add i{display:none}
+body:not(.touch) #belt button{width:48px;height:48px}
+body:not(.touch) #run,body:not(.touch) #ws{position:relative;width:40px;height:40px;min-height:40px;padding:0;font-size:0;border-image:none;background:url(ui/b_slot.webp?v=122b08e5) center/100% 100%}body:not(.touch) #run.walk{filter:grayscale(1) brightness(.7)}
+body:not(.touch) .sb kbd,body:not(.touch) #belt kbd,body:not(.touch) #run::after,body:not(.touch) #ws::after,body:not(.touch) #bL::after,body:not(.touch) #bR::after,body:not(.touch) #nav button::after{position:absolute;left:3px;top:2px;min-width:15px;padding:0 3px;border-radius:4px;background:#0b0908d9;color:#efe3c6;font:700 12px/15px "Gowun Batang",serif;text-align:center;text-shadow:none;z-index:1}
+body:not(.touch) #run::after{content:"Z"}body:not(.touch) #ws::after{content:"X"}body:not(.touch) #bL::after{content:"좌"}body:not(.touch) #bR::after{content:"우"}
+body:not(.touch) #nav [data-p=inv]::after{content:"I"}body:not(.touch) #nav [data-p=char]::after{content:"C"}body:not(.touch) #nav [data-p=skill]::after{content:"T"}body:not(.touch) #nav [data-p=quest]::after{content:"L"}body:not(.touch) #nav [data-p=merc]::after{content:"O"}body:not(.touch) #nav [data-p=menu]::after{content:"H"}
+body:not(.touch) button:hover{cursor:pointer}body:not(.touch) #ctx{right:auto;left:50%;transform:translateX(-50%);bottom:calc(118px + var(--b));min-height:40px;font-size:15px}body:not(.touch) #ctx::after{content:"빈칸";font-size:12px;padding:0 5px;border-radius:4px;background:#0b0908b0}
+body:not(.touch) .pn:not(.c){bottom:calc(112px + var(--b))}
+/* 화면 비우기 끝 */
 </style>
 </head>
 <body>
@@ -144,7 +180,7 @@ body:not(.touch) #mid{padding:12px 22px 10px;border-image:url(ui/b_panel.webp?v=
 <canvas id="map" hidden></canvas><div id="names"></div><div id="labs"></div><div id="fly"></div>
 <div id="foe" hidden><div id="fn"></div><div id="fb"><i></i></div><div id="fm"></div></div>
 <div id="says" role="status"></div><div id="big"></div><div id="bufs"></div><div id="pets"></div>
-<div id="mm"><canvas id="mini"></canvas><div id="arean"></div><div id="nav"><button data-p="inv">가방</button><button data-p="char">능력</button><button data-p="skill">기술</button><button data-p="quest">임무</button><button data-p="merc">용병</button><button data-p="menu">설정</button></div><button id="lvup" hidden></button></div>
+<div id="mm"><canvas id="mini"></canvas><div id="arean"></div><div id="nav"><button data-p="inv" title="가방 (I)">가방</button><button data-p="char" title="능력 (C)">능력</button><button data-p="skill" title="기술 (T)">기술</button><button data-p="quest" title="임무 (L)">임무</button><button data-p="merc" title="용병 (O)">용병</button><button data-p="menu" title="설정 (Esc)">설정</button></div><button id="lvup" hidden></button></div>
 <button id="ctx" hidden></button>
 <div id="bot"><div class="orb" id="oh"><i></i><span></span></div>
 <div id="mid"><div id="hot"><button class="sb"><i></i><kbd>Q</kbd></button><button class="sb"><i></i><kbd>W</kbd></button><button class="sb"><i></i><kbd>E</kbd></button><button class="sb"><i></i><kbd>R</kbd></button><button class="sb"><i></i><kbd>A</kbd></button><button class="sb"><i></i><kbd>S</kbd></button><button class="sb"><i></i><kbd>D</kbd></button><button class="sb"><i></i><kbd>F</kbd></button></div>
@@ -157,6 +193,6 @@ body:not(.touch) #mid{padding:12px 22px 10px;border-image:url(ui/b_panel.webp?v=
 <div id="veil" hidden><h2 id="vn"></h2><div class="bar"><i id="vb"></i></div></div>
 <div id="load"><h1>명도</h1><div class="bar"><i id="ldb"></i></div><p id="ldt">불러오는 중</p></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');window.ERRS=[];addEventListener('error',e=>ERRS.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>ERRS.push('P '+(e.reason&&e.reason.stack||e.reason)));</script>
-<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=596bb71a"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=86232e19"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=47b63b67"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=8eb36051"></script><script src="fx.js?v=48a27688"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=4f98122b"></script><script src="suit.js?v=9c6b4b63"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=70169133"></script>
+<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=596bb71a"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=86232e19"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=47b63b67"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=8eb36051"></script><script src="fx.js?v=48a27688"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=4f98122b"></script><script src="suit.js?v=9c6b4b63"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=9976005f"></script>
 </body>
 </html>

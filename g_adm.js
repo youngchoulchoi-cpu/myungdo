@@ -86,6 +86,7 @@ function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(
   if(i===-1){if(adBow())return adSet(0,'화살이 떨어져 자동 사냥을 끕니다');if(S.bow&&!m.los(H.x,H.z,t.x,t.z,0))return walk()}H.cmd={k:'sk',i,tg:t,x:t.x,z:t.z,au:1};return}
  /* 3. 다 잡았으면 다음 지역. 창을 보는 동안에는 옮기지 않음 */if(UI.open.size){AD.st='창을 닫으면 다음 지역으로';H.path=null;return}
  if(AD.story)return adStory();
+ if(G.town&&adTownTrip())return;
  AD.st=G.town?'들판으로 가는 중':'다음 지역으로';if(!AD.D||AD.D.length!==m.w*m.h||(AD.wT||0)<G.t){adMap();AD.wT=G.t+1}
  let e=null,bs_=1e9;for(const o of m.objs){if(o.k!=='exit'||!AREA[o.to])continue;const l=adD(o.x,o.z);if(l<0&&!m.los(H.x,H.z,o.x,o.z,0)&&Math.hypot(o.x-H.x,o.z-H.z)>3)continue;const v=(AD.vis[o.to]||0)*2+(o.bk?1:0)+(AREA[o.to].kind==='town'?3:0)+((AD.bad[m.A.id+o.to]||0)>G.t?100:0)+l*.001;if(v<bs_){bs_=v;e=o}}
  if(!e||bs_>=100){AD.st='갈 곳이 없음';AD.tT=1;for(const u of G.mobs)u.aX=0;return}
@@ -126,6 +127,10 @@ function adRoute(){
   }
  }
  const goal=list.find(id=>goals.has(id)||AREA[id].wp&&!c.wp[c.diff][id])||list[list.length-1];
+ if(G.town&&goal!==A.id){
+  const to=adTownDestination(goal);
+  if(to)return {k:'travel',to}
+ }
  if(goal===A.id){
   if(goals.has(goal))return G.m.objs.find(o=>o.k==='qobj'&&!o.used&&o.it===goals.get(goal));
   if(A.wp&&!c.wp[c.diff][goal])return G.m.objs.find(o=>o.k==='wp');
@@ -138,11 +143,41 @@ function adRoute(){
  return G.m.objs.find(o=>o.k==='exit'&&o.to===to)
 }
 function missionDone(){const a=G.m.A.act;return QUEST[a].some((q,i)=>/^(act|end)$/.test(q.rw)&&qS(a,i))}
+/* 현재 막에서 확보한 길목만 사용. 임무 재료가 있는 갈림길은 건너뛰지 않음 */
+function adTownDestination(goal){
+ const {c,m}=G,wp=c.wp[c.diff];
+ if(goal){
+  for(let id=goal;id&&id!==m.A.id;id=AREA[id].back)
+   if(AREA[id].act===m.A.act&&AREA[id].wp&&wp[id])return id
+  return
+ }
+ let best,score=Infinity;
+ for(const id of ACT[m.A.act].list){
+  const a=AREA[id],map=G.maps[id];
+  if(!wp[id]||!a.wp||a.kind==='town'||map&&!map.mobs.some(u=>!u.dead&&!u.noxp))continue;
+  const v=Math.abs(aLv(a,c.diff)-c.lv);
+  if(v<score){score=v;best=id}
+ }
+ return best
+}
+function adTownTrip(to=adTownDestination()){
+ const H=G.H,stone=G.m.objs.find(o=>o.k==='wp');
+ if(!to||!stone||!G.c.wp[G.c.diff][to])return false;
+ AD.st='길목 · '+AREA[to].n;
+ if(dst(H,stone)<1.55){
+  H.path=H.cmd=null;
+  if(!G.busy)enter(to,{wp:1})
+ }else if(!adTravel(stone.x,stone.z)&&(!H.path||H.adP!==stone)){
+  H.adP=stone;adMap();return !!adGo(stone.x,stone.z)
+ }
+ return true
+}
 function adStory(){
  const H=G.H,A=G.m.A;
  if(A.secret)return adSet(0,'일반 지역에서 진행해 주세요');
  if(missionDone()&&!ACT[A.act+1])return adSet(0,'마지막 막을 완료했습니다');
  const o=adRoute();if(!AD.on)return;
+ if(o?.k==='travel')return adTownTrip(o.to);
  if(!o||o.lock&&!G.m.bossDead){AD.st='보스 대기';H.path=null;return}
  AD.st=o.k==='wp'?'길목 확보':o.k==='qobj'?'임무 재료':AREA[o.to].n;
  if(dst(o,H)<1.55){
@@ -182,18 +217,18 @@ function adEvade(H){
 }
 function adTeleport(p,escape){
  const H=G.H,c=G.c,m=G.m;
- if(c.cls!==6||G.town||AD.teleT>G.t)return false;
+ if(c.cls!==6||AD.teleT>G.t)return false;
  const i=adSlots().find(i=>hsk(i).k==='tele');
- if(i===undefined||!skOk(i,1)||(!escape&&H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.35))return false;
- if(!m.ok(p.x,p.z,.4)||m.dist(p)<0||G.act_.some(u=>!u.dead&&dst(u,p)<2.8))return false;
+ if(i===undefined||!skOk(i,1)||(!escape&&!G.town&&H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.35))return false;
+ if(!m.ok(p.x,p.z,.4)||!G.town&&(m.dist(p)<0||G.act_.some(u=>!u.dead&&dst(u,p)<2.8)))return false;
  if(doSk(i,p.x,p.z,null)!==1)return false;
- H.cmd=H.path=H.adP=null;AD.teleT=G.t+(escape?1.5:2);AD.st='순간이동';return true
+ H.cmd=H.path=H.adP=null;AD.teleT=G.t+(G.town?.7:escape?1.5:2);AD.st='순간이동';return true
 }
 function adTravel(x,z){
  const H=G.H,d=Math.hypot(x-H.x,z-H.z);
- if(d>8&&G.c.cls===6){
+ if(d>(G.town?4:8)&&G.c.cls===6){
   const r=Math.min(12,d-1)/d,p={x:H.x+(x-H.x)*r,z:H.z+(z-H.z)*r};
-  if(G.m.los(H.x,H.z,p.x,p.z,.4)&&adTeleport(p,false))return true
+  if((G.town||G.m.los(H.x,H.z,p.x,p.z,.4))&&adTeleport(p,false))return true
  }
  return false
 }

@@ -1900,7 +1900,7 @@ function wpnHit(u,s,l,o={}){const S=G.S,H=G.H;if(u.dead)return 0;const df=S.itd&
 const isAtk=k=>['melee','strafe','charge','finish','rush','whirl','leap'].includes(k);
 /* 기술에 필요한 무기: [이름, 지금 들었는지]. 실제로 쓸 때와 기술 창 표시가 같은 규칙을 봄 */
 const skNeed=s=>{const S=G.S,t=S.ty||'';if(s.bow)return['활이나 쇠뇌',!!S.bow];if(s.jav&&s.spear)return['투창',/jav/.test(t)];if(s.spear)return['창이나 투창',/spear|pole|jav/.test(t)];if(s.jav)return['던지는 무기(투창·던지기 도끼·표창)',/jav|throw/.test(t)];if(s.shield||s.id==='hshield')return['방패',!!S.sh];return null};
-function skOk(i,quiet){const c=G.c,S=G.S,H=G.H;if(i<0)return 1;const s=hsk(i),l=skl(i),no=t=>{if(!quiet)say(t);return 0};if(l<=0)return 0;if(s.ps)return 0;if(G.town&&!['buff','aura','shift'].includes(s.k))return no('마을 안에서는 쓸 수 없습니다');if(s.k==='aura')return 1;
+function skOk(i,quiet){const c=G.c,S=G.S,H=G.H;if(i<0)return 1;const s=hsk(i),l=skl(i),no=t=>{if(!quiet)say(t);return 0};if(l<=0)return 0;if(s.ps)return 0;if(G.town&&!['buff','aura','shift','tele'].includes(s.k))return no('마을 안에서는 쓸 수 없습니다');if(s.k==='aura')return 1;
  if(s.form&&s.k!=='shift'&&!(s.form==='any'?G.form:G.form===s.form))return no(s.form==='bear'?'곰으로 둔갑해야 합니다':'늑대로 둔갑해야 합니다');if(G.form&&!s.form&&s.k!=='shift')return no('둔갑한 동안에는 쓸 수 없습니다');{const q=skNeed(s);if(q&&!q[1])return no('필요한 무기: '+q[0])}if((s.k==='charge'||s.k==='finish'&&!s.kick)&&S.bow)return no('활로는 쓸 수 없습니다');if(isAtk(s.k)&&!s.arrow&&S.bow&&!s.kick)return no('근접 무기가 있어야 합니다');
  if((H.scd||{})[i]>G.t)return no('');if(H.mp<mpOf(s,l)){if(!quiet&&!(G.noMp>G.t)){G.noMp=G.t+1.5;say('기력이 모자랍니다');sfx('no')}return 0}return 1}
 const reach=u=>G.S.rng+(u.r||.4)+.3;
@@ -1999,7 +1999,7 @@ function castSk(s,l,H,x,z,tg,o={}){const S=G.S,c=EC[s.e]||s.col||0xffe0b0,k=s.k,
  static(){const r=rOf(s,l);each(0,H.x,H.z,r,u=>{const mn=u.mhp*[0,.33,.5][G.c.diff];const v=Math.max(0,Math.min(u.hp*.25,u.hp-mn));const e=resOf(u,3);if(e<100&&v>0)hurt(u,{mag:v*(1-Math.max(0,e)/100)},H,{noleech:1});zig(V(H.x,1.2,H.z),V(u.x,1.1,u.z),0xb0ccff,.08,.22)});wave(H.x,H.z,r,0xa8c8ff,.35);for(let i=0;i<9;i++){const a=rf(0,TAU);zig(V(H.x,1,H.z),V(H.x+Math.cos(a)*r*.8,rf(.2,1.6),H.z+Math.sin(a)*r*.8),0xa8c8ff,.05,.18)}sfx('ltn')},
  line(){const L=rOf(s,l),e=V(H.x+Math.sin(a0)*L,1.1,H.z+Math.cos(a0)*L);let q=L;for(let t=.5;t<L;t+=.5)if(G.m.at(H.x+Math.sin(a0)*t,H.z+Math.cos(a0)*t)===0){q=t;break}e.set(H.x+Math.sin(a0)*q,1.1,H.z+Math.cos(a0)*q);const st=V(H.x+Math.sin(a0)*.5,1.35,H.z+Math.cos(a0)*.5);zig(st,e,0xa8c8ff,.26,.3,.7);zig(st,e,0xffffff,.1,.26,.5);zig(st,e,0x8090ff,.1,.24,1.2);flash(H.x+Math.sin(a0)*3,1.6,H.z+Math.cos(a0)*3,0xa8c8ff,9,.25);burst(e.x,1.1,e.z,0xc0d8ff,14,5,.18,.3);beamHit(H,a0,q,.55,D(),0);sfx('ltn')},
  chain(){const u=tg||NEARR(x,z,3)[0]||NEARR(H.x+Math.sin(a0)*4,H.z+Math.cos(a0)*4,5)[0];if(u)chain(s,l,u,Math.round(cntOf(s.n,l)));else zig(V(H.x,1.4,H.z),V(x,1,z),0xb0ccff,.15,.25)},
- tele(){let d=Math.hypot(x-H.x,z-H.z),r=Math.min(13,d);let p=null;for(let q=r;q>1;q-=.7){const X=H.x+(x-H.x)/d*q,Z=H.z+(z-H.z)/d*q;if(G.m.ok(X,Z,.4)&&G.m.dist&&(G.town||G.m.dist({x:X,z:Z})>=0)){p={x:X,z:Z};break}}if(!p)return;burst(H.x,1.1,H.z,[0x8fb0ff,0xffffff],26,5,.2,.45,0);pillar(H.x,H.z,.6,3,0x8fb0ff,.4);H.x=p.x;H.z=p.z;for(const q of G.pets)if(!q.dead){const f=G.m.free(p.x+rf(-2,2),p.z+rf(-2,2),4);q.x=f.x;q.z=f.z}burst(H.x,1.1,H.z,[0x8fb0ff,0xffffff],26,5,.2,.45,0);pillar(H.x,H.z,.6,3,0x8fb0ff,.4);flash(H.x,1.6,H.z,0x8fb0ff,8,.3);G.camS=1;sfx('tele')},
+ tele(){let d=Math.hypot(x-H.x,z-H.z),r=Math.min(13,d);let p=null;for(let q=r;q>1;q-=.7){const X=H.x+(x-H.x)/d*q,Z=H.z+(z-H.z)/d*q;if(G.m.ok(X,Z,.4)&&(G.town||G.m.dist({x:X,z:Z})>=0)){p={x:X,z:Z};break}}if(!p)return;burst(H.x,1.1,H.z,[0x8fb0ff,0xffffff],26,5,.2,.45,0);pillar(H.x,H.z,.6,3,0x8fb0ff,.4);H.x=p.x;H.z=p.z;for(const q of G.pets)if(!q.dead){const f=G.m.free(p.x+rf(-2,2),p.z+rf(-2,2),4);q.x=f.x;q.z=f.z}burst(H.x,1.1,H.z,[0x8fb0ff,0xffffff],26,5,.2,.45,0);pillar(H.x,H.z,.6,3,0x8fb0ff,.4);flash(H.x,1.6,H.z,0x8fb0ff,8,.3);G.camS=1;sfx('tele')},
  meteor(){meteor(s,l,x,z)},chainx(){},
  leap(){},whirl(){},finish(){if(tg)finHit(s,l,tg)},melee(){if(tg)meleeHit(s,l,tg,0)},strafe(){if(s.arrow)shootW(s,l,x,z,tg)},aura(){}};if(Hn[k])Hn[k]()}
 let _rg;const rain_g=()=>_rg||(_rg=(()=>{const b=PB();b.add(smN(rough(new T.ConeGeometry(1,1,12,5),.14,2.4,3)),0x2a1c16,[0,.6,0],[0,0,0],[1.5,1.3,1.5]);return b.geo()})());
@@ -3353,6 +3353,7 @@ function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(
   if(i===-1){if(adBow())return adSet(0,'화살이 떨어져 자동 사냥을 끕니다');if(S.bow&&!m.los(H.x,H.z,t.x,t.z,0))return walk()}H.cmd={k:'sk',i,tg:t,x:t.x,z:t.z,au:1};return}
  /* 3. 다 잡았으면 다음 지역. 창을 보는 동안에는 옮기지 않음 */if(UI.open.size){AD.st='창을 닫으면 다음 지역으로';H.path=null;return}
  if(AD.story)return adStory();
+ if(G.town&&adTownTrip())return;
  AD.st=G.town?'들판으로 가는 중':'다음 지역으로';if(!AD.D||AD.D.length!==m.w*m.h||(AD.wT||0)<G.t){adMap();AD.wT=G.t+1}
  let e=null,bs_=1e9;for(const o of m.objs){if(o.k!=='exit'||!AREA[o.to])continue;const l=adD(o.x,o.z);if(l<0&&!m.los(H.x,H.z,o.x,o.z,0)&&Math.hypot(o.x-H.x,o.z-H.z)>3)continue;const v=(AD.vis[o.to]||0)*2+(o.bk?1:0)+(AREA[o.to].kind==='town'?3:0)+((AD.bad[m.A.id+o.to]||0)>G.t?100:0)+l*.001;if(v<bs_){bs_=v;e=o}}
  if(!e||bs_>=100){AD.st='갈 곳이 없음';AD.tT=1;for(const u of G.mobs)u.aX=0;return}
@@ -3393,6 +3394,10 @@ function adRoute(){
   }
  }
  const goal=list.find(id=>goals.has(id)||AREA[id].wp&&!c.wp[c.diff][id])||list[list.length-1];
+ if(G.town&&goal!==A.id){
+  const to=adTownDestination(goal);
+  if(to)return {k:'travel',to}
+ }
  if(goal===A.id){
   if(goals.has(goal))return G.m.objs.find(o=>o.k==='qobj'&&!o.used&&o.it===goals.get(goal));
   if(A.wp&&!c.wp[c.diff][goal])return G.m.objs.find(o=>o.k==='wp');
@@ -3405,11 +3410,41 @@ function adRoute(){
  return G.m.objs.find(o=>o.k==='exit'&&o.to===to)
 }
 function missionDone(){const a=G.m.A.act;return QUEST[a].some((q,i)=>/^(act|end)$/.test(q.rw)&&qS(a,i))}
+/* 현재 막에서 확보한 길목만 사용. 임무 재료가 있는 갈림길은 건너뛰지 않음 */
+function adTownDestination(goal){
+ const {c,m}=G,wp=c.wp[c.diff];
+ if(goal){
+  for(let id=goal;id&&id!==m.A.id;id=AREA[id].back)
+   if(AREA[id].act===m.A.act&&AREA[id].wp&&wp[id])return id
+  return
+ }
+ let best,score=Infinity;
+ for(const id of ACT[m.A.act].list){
+  const a=AREA[id],map=G.maps[id];
+  if(!wp[id]||!a.wp||a.kind==='town'||map&&!map.mobs.some(u=>!u.dead&&!u.noxp))continue;
+  const v=Math.abs(aLv(a,c.diff)-c.lv);
+  if(v<score){score=v;best=id}
+ }
+ return best
+}
+function adTownTrip(to=adTownDestination()){
+ const H=G.H,stone=G.m.objs.find(o=>o.k==='wp');
+ if(!to||!stone||!G.c.wp[G.c.diff][to])return false;
+ AD.st='길목 · '+AREA[to].n;
+ if(dst(H,stone)<1.55){
+  H.path=H.cmd=null;
+  if(!G.busy)enter(to,{wp:1})
+ }else if(!adTravel(stone.x,stone.z)&&(!H.path||H.adP!==stone)){
+  H.adP=stone;adMap();return !!adGo(stone.x,stone.z)
+ }
+ return true
+}
 function adStory(){
  const H=G.H,A=G.m.A;
  if(A.secret)return adSet(0,'일반 지역에서 진행해 주세요');
  if(missionDone()&&!ACT[A.act+1])return adSet(0,'마지막 막을 완료했습니다');
  const o=adRoute();if(!AD.on)return;
+ if(o?.k==='travel')return adTownTrip(o.to);
  if(!o||o.lock&&!G.m.bossDead){AD.st='보스 대기';H.path=null;return}
  AD.st=o.k==='wp'?'길목 확보':o.k==='qobj'?'임무 재료':AREA[o.to].n;
  if(dst(o,H)<1.55){
@@ -3449,18 +3484,18 @@ function adEvade(H){
 }
 function adTeleport(p,escape){
  const H=G.H,c=G.c,m=G.m;
- if(c.cls!==6||G.town||AD.teleT>G.t)return false;
+ if(c.cls!==6||AD.teleT>G.t)return false;
  const i=adSlots().find(i=>hsk(i).k==='tele');
- if(i===undefined||!skOk(i,1)||(!escape&&H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.35))return false;
- if(!m.ok(p.x,p.z,.4)||m.dist(p)<0||G.act_.some(u=>!u.dead&&dst(u,p)<2.8))return false;
+ if(i===undefined||!skOk(i,1)||(!escape&&!G.town&&H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.35))return false;
+ if(!m.ok(p.x,p.z,.4)||!G.town&&(m.dist(p)<0||G.act_.some(u=>!u.dead&&dst(u,p)<2.8)))return false;
  if(doSk(i,p.x,p.z,null)!==1)return false;
- H.cmd=H.path=H.adP=null;AD.teleT=G.t+(escape?1.5:2);AD.st='순간이동';return true
+ H.cmd=H.path=H.adP=null;AD.teleT=G.t+(G.town?.7:escape?1.5:2);AD.st='순간이동';return true
 }
 function adTravel(x,z){
  const H=G.H,d=Math.hypot(x-H.x,z-H.z);
- if(d>8&&G.c.cls===6){
+ if(d>(G.town?4:8)&&G.c.cls===6){
   const r=Math.min(12,d-1)/d,p={x:H.x+(x-H.x)*r,z:H.z+(z-H.z)*r};
-  if(G.m.los(H.x,H.z,p.x,p.z,.4)&&adTeleport(p,false))return true
+  if((G.town||G.m.los(H.x,H.z,p.x,p.z,.4))&&adTeleport(p,false))return true
  }
  return false
 }

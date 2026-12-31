@@ -15,6 +15,18 @@ function test(){
   assert.ok(['qPlate,qStaff','qBrain,qEye,qFlail,qHeart'].includes(ids),ids);
   return [{b:L.length===2?'qRod':'qWill'}]
  };
+ // 이미 확보한 길목을 쓰되, 다음 임무가 갈림길에 있으면 그 뒤로 가지 않음
+ G.town=true;G.m={A:AREA.t1,objs:[{k:'exit',to:'a1'}]};c.wp[0]={t1:1};
+ assert.equal(adRoute().to,'a1');
+ c.wp[0].a2=1;c.wp[0].a6=1;
+ assert.equal(adRoute().to,'a2');
+ G.m.A=AREA.t2;c.wp[0]={t2:1,b1:1,b2:1,b3:1};
+ assert.equal(adTownDestination('b2d_2'),'b2');
+ c.lv=15;G.maps={};
+ assert.equal(adTownDestination(),'b2');
+ G.maps.b2={mobs:[{dead:true}]};
+ assert.notEqual(adTownDestination(),'b2');
+ c.wp[0]={};G.town=false;
  for(const a of ACT){
   let id=a.list[0];c.wp[0][id]=1;
   for(let n=0;n<100;n++){

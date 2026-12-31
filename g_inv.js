@@ -33,15 +33,33 @@ function heldAt(x,y){const i=UI.held,el=document.elementFromPoint(x,y),gr=el&&el
  if(!i||!gr||gr.dataset.g==='shop'){gs.forEach(e=>e.remove());return}const k=gr.dataset.g,[L,W,H]=LISTS()[k],b=bs(i),c=CELL(),r=gr.getBoundingClientRect(),px=clamp(Math.round((x-r.left)/c-b.w/2),0,W-b.w),py=clamp(Math.round((y-r.top)/c-b.h/2),0,H-b.h),o=k==='inv'?UI.bag*4:0,n=L.filter(q=>{const d=bs(q);return px<q.x+d.w&&q.x<px+b.w&&py+o<q.y+d.h&&q.y<py+o+b.h}).length;let g=gr.querySelector('.gh');gs.forEach(e=>e!==g&&e.remove());if(!g){g=document.createElement('div');gr.prepend(g)}g.className='gh '+(k==='cube'&&b.id==='cube'||n>1?'bad':n?'swp':'');g.style.cssText=`left:${px*c}px;top:${py*c}px;width:${b.w*c}px;height:${b.h*c}px`}
 /* ── 끌기: 마우스는 바로, 손가락은 잠깐 누르고 있으면 들림. 옆으로 밀면 다음 가방 ── */
 let DR=null,drS=-1e9;
+const mobileBag=/iPad|iPhone|Android/.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1;
+let bagTap=null,lastBagTap=0;
+function selectBagItem(el,f){
+ const now=performance.now(),again=UI.tip?.i===f.i&&now-lastBagTap<350;
+ lastBagTap=now;
+ if(again){
+  const actions=acts(f.i,f.ctx).map(a=>a[0]);
+  const k=['mv','eq','off','mo','use'].find(a=>actions.includes(a)&&!(a==='mv'&&f.ctx==='belt'));
+  if(k){lastBagTap=0;return doAct(k,f)}
+ }
+ showTip(el,f.i,f.ctx,1)
+}
 function dragOn(){const f=DR&&findIt(DR.u);if(!f||f.ctx==='shop'||UI.held||UI.mode){DR=null;return}DR.on=1;INP.x=DR.x;INP.y=DR.y;hideTip();if(DR.touch&&navigator.vibrate&&OPT.vib)navigator.vibrate(12);lift(f)}
 function dragEnd(x,y){const d=DR,i=UI.held;DR=null;hvOff();document.querySelectorAll('.gh').forEach(e=>e.remove());if(!d||!d.on)return;drS=performance.now();if(!i)return;const el=document.elementFromPoint(x,y);if(el){if(el.closest('#pns,#belt'))placeHeld({target:el,clientX:x,clientY:y});else if(!d.touch&&el===$('cv')){UI.held=null;dropAt(G.H.x,G.H.z,i);heldUI();calc();save();return}}if(UI.held===i&&!backHeld())say('놓을 자리를 누르세요');else if(UI.held&&UI.held!==i)say('바꿔 든 물건을 놓을 자리를 누르세요')}
 /* 창 그림을 한가할 때 미리 풀어 둠: 가방을 처음 열 때 멈칫하지 않게 */
 const invPre=[];function preInv(){const t=[...document.querySelectorAll('style')].map(e=>e.textContent).join('');for(const u of new Set(t.match(/ui\/i_\w+\.webp\?v=\w+/g)||[])){const i=new Image();i.src=u;invPre.push(i);if(i.decode)i.decode().catch(()=>{})}/* 글씨도 한 번 짜 둠 */const w=H_('<div class="pn p_inv" style="position:fixed;left:-2000px;top:0;visibility:hidden"><h2>가방 조화의 함 보관함</h2><div class="bags"><div class="bt full"><b>123</b></div><div class="bt td">정리</div></div><div class="sl"><small>머리목무기몸방패손허리발</small></div><p class="gold">엽전 0123456789,냥</p></div>');document.body.append(w);w.offsetHeight;setTimeout(()=>w.remove(),400)}
 function initBag(){const P=$('pns');setTimeout(preInv,2500);
- P.addEventListener('pointerdown',e=>{if(DR&&DR.on||UI.held||UI.mode||e.pointerType==='mouse'&&e.button)return;const b=e.target.closest('.it'),w=e.target.closest('.bagw');if(DR)clearTimeout(DR.tm);DR=null;if(!b&&!w)return;const touch=e.pointerType!=='mouse';DR={id:e.pointerId,u:b&&b.dataset.u,w:!!w,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,touch};if(touch&&b){DR.tm=setTimeout(()=>{if(DR&&!DR.on)dragOn()},240)}});
+ P.addEventListener('pointerdown',e=>{bagTap=null;if(DR&&DR.on||UI.held||UI.mode||e.pointerType==='mouse'&&e.button)return;const b=e.target.closest('.it'),w=e.target.closest('.bagw');if(DR)clearTimeout(DR.tm);DR=null;if(!b&&!w)return;const touch=e.pointerType!=='mouse';DR={id:e.pointerId,u:b&&b.dataset.u,w:!!w,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,touch};if(touch&&b){DR.tm=setTimeout(()=>{if(DR&&!DR.on)DR.ready=true},240)}});
  P.addEventListener('touchmove',e=>{if(DR&&DR.on&&e.cancelable)e.preventDefault()},{passive:false});P.addEventListener('touchstart',e=>{const el=e.target;/* 들면 화면을 다시 그려 누른 것이 사라지므로 그 물건에도 직접 닮 */if(el.closest('.it'))el.addEventListener('touchmove',v=>{if(DR&&DR.on&&v.cancelable)v.preventDefault()},{passive:false})},{passive:true});
- addEventListener('pointermove',e=>{const d=DR;if(d&&e.pointerId===d.id){d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.x0,dy=d.y-d.y0;if(!d.on){if(!d.touch){if(!(e.buttons&1)){DR=null}else if(d.u&&Math.hypot(dx,dy)>6)dragOn()}else if(Math.hypot(dx,dy)>9){clearTimeout(d.tm);if(d.w&&Math.abs(dx)>44&&Math.abs(dy)<Math.abs(dx)*.6){DR=null;drS=performance.now();bagTab(UI.bag+(dx<0?1:-1))}}}else if(!d.touch&&!(e.buttons&1))return dragEnd(e.clientX,e.clientY)}else if(d&&d.on)return;if(UI.held){moveHeld(e.clientX,e.clientY);heldAt(e.clientX,e.clientY)}},true);
- addEventListener('pointerup',e=>{const d=DR;if(!d||e.pointerId!==d.id)return;clearTimeout(d.tm);if(d.on)dragEnd(e.clientX,e.clientY);else DR=null},true);
+ addEventListener('pointermove',e=>{const d=DR;if(d&&e.pointerId===d.id){d.x=e.clientX;d.y=e.clientY;const dx=d.x-d.x0,dy=d.y-d.y0;if(!d.on){if(!d.touch){if(!(e.buttons&1)){DR=null}else if(d.u&&Math.hypot(dx,dy)>6)dragOn()}else if(Math.hypot(dx,dy)>9){clearTimeout(d.tm);if(d.ready&&d.u){dragOn();return}d.moved=true;if(d.w&&Math.abs(dx)>44&&Math.abs(dy)<Math.abs(dx)*.6){DR=null;drS=performance.now();bagTab(UI.bag+(dx<0?1:-1))}}}else if(!d.touch&&!(e.buttons&1))return dragEnd(e.clientX,e.clientY)}else if(d&&d.on)return;if(UI.held){moveHeld(e.clientX,e.clientY);heldAt(e.clientX,e.clientY)}},true);
+ addEventListener('pointerup',e=>{const d=DR;if(!d||e.pointerId!==d.id)return;clearTimeout(d.tm);if(d.on)return dragEnd(e.clientX,e.clientY);
+ DR=null;
+ /* 터치 뒤 합성 click이 마우스 이동으로 처리되지 않게 손을 뗄 때 선택 */
+ if(!d.touch||!d.u||d.moved||Math.hypot(e.clientX-d.x0,e.clientY-d.y0)>9)return;
+ const f=findIt(d.u),el=P.querySelector('.it[data-u="'+CSS.escape(d.u)+'"]');
+ if(!f||!el||UI.held||UI.mode)return;
+ bagTap=d.u;audioOn();selectBagItem(el,f)},true);
  addEventListener('pointercancel',e=>{const d=DR;if(!d||e.pointerId!==d.id)return;clearTimeout(d.tm);DR=null;hvOff();if(d.on)backHeld()},true);
  addEventListener('click',e=>{if(DR&&DR.on||performance.now()-drS<80){e.stopPropagation();e.preventDefault()}},true);
  /* 1~3: 물건 위면 그 번호 가방으로, 가방 창 위면 가방 바꾸기, 들고 있으면 넣기. 그 밖에는 원래대로 기술 */

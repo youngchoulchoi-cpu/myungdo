@@ -26,8 +26,13 @@ function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  for(const p of H.pot||[]){const q=Math.min(p.t,dt);p.t-=dt;if(p.k==='hp')H.hp=Math.min(S.mhp,H.hp+p.r*q);else H.mp=Math.min(S.mmp,H.mp+p.r*q)}if(H.pot)H.pot=H.pot.filter(p=>p.t>0);
  /* 스스로 채워지는 던질 무기 */if(S.repl&&S.w&&S.w.qt!==undefined&&(H.rpT=(H.rpT||0)-dt)<=0){H.rpT=4;S.w.qt=Math.min(120,S.w.qt+1)}
  if(H.stT>0){H.stT-=dt;H.path=null;if(H.act&&!H.act.un)H.act=null;if(G.form&&H.stT>0&&H.fu.an!=='hit'){H.fu.an='hit';H.fu.anR=1;H.fu.anS=1}return drawHero(dt,0)}
- let sp=0;if(H.act)actTick(dt);else if(H.joy){const j=H.joy,l=Math.hypot(j.x,j.z);H.path=null;if(l>.15){const w=faceGo(H,Math.atan2(j.x,j.z),dt),s=heroSpeed()*Math.min(1,l*1.3)*w;if(stepH(j.x/l,j.z/l,s,dt))sp=s}}
+ const oldX=H.x,oldZ=H.z;let sp=0;if(H.act)actTick(dt);else if(H.joy){const j=H.joy,l=Math.hypot(j.x,j.z);H.path=null;if(l>.15){const w=faceGo(H,Math.atan2(j.x,j.z),dt),s=heroSpeed()*Math.min(1,l*1.3)*w;if(stepH(j.x/l,j.z/l,s,dt))sp=s}}
  if(!H.act&&H.cmd)cmdTick(dt);if(!H.act&&H.path){sp=doMove(dt)}
+ /* 벽을 따라 미끄러진 경우에도 실제 이동 방향으로 몸을 맞춤 */
+ if(sp>0&&!H.act&&(H.x!==oldX||H.z!==oldZ)){
+  H.ry=Math.atan2(H.x-oldX,H.z-oldZ);
+  if(H.o)H.o.vy=H.ry
+ }
  H.mv=sp;H.mvn=sp>.3?1:0;if(sp>.3){H.sT=(H.sT||0)+dt*sp;if(H.sT>2.1){H.sT=0;sfx('step',.8);if(!G.town&&Q>.5)puff(H.x,.05,H.z,rf(-.3,.3),.3,rf(-.3,.3),.5,.35,0x6a5f50)}}
  if(sp>.3&&H.runs&&!G.town&&!S.stamInf){H.st-=dt*(2.4-Math.min(1.2,(S.stamPct||0)/100));if(H.st<=0){H.st=0;H.tired=1}}else H.st=Math.min(S.mst,H.st+dt*(sp>.3?2:6)*(1+S.mst/200));if(H.tired&&H.st>S.mst*.25)H.tired=0;
  drawHero(dt,sp)}
@@ -43,7 +48,7 @@ function actTick(dt){const H=G.H,a=H.act,S=G.S;
 /* 시킨 일 */
 function cmdTick(dt){const H=G.H,q=H.cmd;H.cT=(H.cT||0)-dt;
  if(q.k==='move'){if(q.n){goTo(q.x,q.z);q.n=0;H.rep=0}if(!H.path)H.cmd=null;return}
- if(q.k==='sk'){let t=q.tg;if(t&&(t.dead||t.und)){if(q.hold){q.tg=t=null}else{H.cmd=null;H.path=null;return}}const x=t?t.x:q.x,z=t?t.z:q.z;if(q.i===-1&&!t&&!q.still){H.cmd={k:'move',x,z,n:1};return}const r=doSk(q.i,x,z,t);if(r===1&&q.hold)INP.fd=1;if(r==='far'){if(H.cT<=0||!H.path){H.cT=.22;if(!goTo(x,z)){H.cmd=null}}return}H.path=null;if(!q.hold||r===0&&!q.hold)H.cmd=null;return}
+ if(q.k==='sk'){let t=q.tg;if(t&&(t.dead||t.und)){if(q.hold){q.tg=t=null}else{H.cmd=null;H.path=null;return}}const x=t?t.x:q.x,z=t?t.z:q.z;if(q.i===-1&&!t&&!q.still){H.cmd={k:'move',x,z,n:1};return}const r=doSk(q.i,x,z,t);if(r===1&&q.au&&q.i>=0){const s=hsk(q.i),g=ADG[s.k]||(s.k==='aim'&&s.cr?8:0);if(g)AD.cd[q.i]=G.t+g}if(r===1&&q.hold)INP.fd=1;if(r==='far'){if(H.cT<=0||!H.path){H.cT=.22;if(!goTo(x,z)){H.cmd=null}}return}H.path=null;if(!q.hold||r===0&&!q.hold)H.cmd=null;return}
  if(q.k==='obj'){const o=q.o,d=Math.hypot(o.x-H.x,o.z-H.z),R=o.k==='npc'?1.7:o.k==='exit'||o.k==='portal'?1.3:1.75;if(d<R){H.path=null;H.cmd=null;face(H,o.x,o.z);useObj(o);return}if(!H.path){if(q.tr){H.cmd=null;if(d<R+1.4)useObj(o);return}q.tr=1;goTo(o.x,o.z)}return}
  if(q.k==='drop'){const d=q.d;if(d.gone){H.cmd=null;return}const l=dst(d,H);if(l<1.15){H.path=null;H.cmd=null;pickUp(d);return}if(!H.path){if(q.tr){H.cmd=null;if(l<2)pickUp(d);return}q.tr=1;goTo(d.x,d.z)}}}
 function drawHero(dt,sp){const H=G.H,o=H.o;if(!o)return;if(G.form){const f=H.fu;f.x=H.x;f.z=H.z;f.y=H.y||0;f.ry=H.ry;if(!H.act&&!(H.stT>0)){const a=H.dead?'die':sp>3?'run':sp>.2?'walk':'idle';if(f.an!==a){f.an=a;f.anR=1}f.anS=sp>3?sp/6:1}f.tint=H.hurtT>.12?[1,.6,.5,.4]:H.chT>0?[.45,.65,1,.4]:null}
@@ -52,7 +57,7 @@ function drawHero(dt,sp){const H=G.H,o=H.o;if(!o)return;if(G.form){const f=H.fu;
 function drink(i){const H=G.H,b=bs(i),S=G.S;if(b.pt==='hp'||b.pt==='mp'){const m=b.pt==='hp'?[1,1,2,1,1,1.5,1][G.c.cls]:[1.5,1.5,1,2,2,1.5,2][G.c.cls],v=b.v*m;(H.pot=H.pot||[]).push({k:b.pt,r:v/5,t:5});ringP(H.x,1,H.z,1.2,b.pt==='hp'?0xff4040:0x4070ff,.3)}else if(b.pt==='rj'){H.hp=Math.min(S.mhp,H.hp+S.mhp*b.v/100);H.mp=Math.min(S.mmp,H.mp+S.mmp*b.v/100);ringP(H.x,1,H.z,1.6,0xc060ff,.35)}else if(b.pt==='st'){H.st=S.mst;H.tired=0;addBuff('stam',{stamInf:1},30,{nm:'지구력 물약'})}else if(b.pt==='an'){H.po=null;addBuff('anti',{resPois:50},30,{nm:'해독 물약'})}else if(b.pt==='th'){H.chT=0;addBuff('thaw',{resCold:50},30,{nm:'해동 물약'})}sfx('pot')}
 /* ── 회피: 커서 쪽(자판이나 조종간으로 움직이는 중이면 그쪽)으로 굴러 피함. 구르는 동안은 맞지 않음 ── */
 const DG={d:4.4,T:.52,iv:.42,cd:5};
-function dodge(){const H=G.H;if(!H||H.dead||G.busy||G.paused||H.stT>0)return 0;if((H.dgT||0)>G.t||H.act&&(H.act.dg||H.act.lp)){sfx('no',.4);return 0}let x=Math.sin(H.ry),z=Math.cos(H.ry);const j=H.joy;if(j&&Math.hypot(j.x,j.z)>.2){x=j.x;z=j.z}else if(!TUI){const g=toGround(INP.x,INP.y);if(Math.hypot(g.x-H.x,g.z-H.z)>.3){x=g.x-H.x;z=g.z-H.z}}const l=Math.hypot(x,z)||1;x/=l;z/=l;H.y=0;H.dash=0;H.cmd=H.path=null;H.ry=Math.atan2(x,z);H.iv=Math.max(H.iv||0,DG.iv);H.dgT=G.t+DG.cd;H.act={t:0,T:DG.T,f:[],k:0,un:1,dg:{x,z}};if(G.form){H.fu.an='run';H.fu.anR=1;H.fu.anS=1.8}else strike(H.o,'roll',1.24/DG.T,.12,DG.T);sfx('swing',.8);for(let i=0;i<7;i++)puff(H.x,.1,H.z,rf(-1.6,1.6)-x,.5,rf(-1.6,1.6)-z,.45,.32,0x8a7a60);if(TUI)buzz(14);return 1}
+function dodge(dir){const H=G.H;if(!H||H.dead||G.busy||G.paused||H.stT>0)return 0;if((H.dgT||0)>G.t||H.act&&(H.act.dg||H.act.lp)){sfx('no',.4);return 0}let x=Math.sin(H.ry),z=Math.cos(H.ry);const j=dir||H.joy;if(j&&Math.hypot(j.x,j.z)>.2){x=j.x;z=j.z}else if(!TUI){const g=toGround(INP.x,INP.y);if(Math.hypot(g.x-H.x,g.z-H.z)>.3){x=g.x-H.x;z=g.z-H.z}}const l=Math.hypot(x,z)||1;x/=l;z/=l;H.y=0;H.dash=0;H.cmd=H.path=null;H.ry=Math.atan2(x,z);H.iv=Math.max(H.iv||0,DG.iv);H.dgT=G.t+DG.cd;H.act={t:0,T:DG.T,f:[],k:0,un:1,dg:{x,z}};if(G.form){H.fu.an='run';H.fu.anR=1;H.fu.anS=1.8}else strike(H.o,'roll',1.24/DG.T,.12,DG.T);sfx('swing',.8);for(let i=0;i<7;i++)puff(H.x,.1,H.z,rf(-1.6,1.6)-x,.5,rf(-1.6,1.6)-z,.45,.32,0x8a7a60);if(TUI)buzz(14);return 1}
 /* 물약 하나로: 체력이 모자라면 체력, 넉넉하면 기력. 위급하면 둘 다 차는 물약부터 */
 function potPick(){const H=G.H,S=G.S,B=G.c.belt,f=re=>{for(let k=0;k<4;k++)if(B[k]&&re.test(bs(B[k]).pt))return k;return-1},on=p=>(H.pot||[]).some(q=>q.k===p);const h=H.hp/S.mhp,m=H.mp/S.mmp;let k=-1;if(h<.3)k=f(/^rj$/);if(k<0&&h<.8&&!(on('hp')&&m<.4&&h>.5))k=f(/^hp$/);if(k<0&&m<.7)k=f(/^mp$/);if(k<0&&h<.995)k=f(/^hp$/);if(k<0&&(h<.5||m<.3))k=f(/^rj$/);return k}
 function quickPot(merc){const H=G.H,B=G.c.belt;if(!H||H.dead)return;if(merc){const k=[0,1,2,3].find(k=>B[k]&&/^(hp|rj)$/.test(bs(B[k]).pt));return k===undefined?(say('용병에게 줄 물약이 없습니다'),sfx('no')):useBelt(k,1)}const k=potPick();if(k>=0)return useBelt(k);say(H.hp>G.S.mhp*.99&&H.mp>G.S.mmp*.7?'체력과 기력이 넉넉합니다':'쓸 물약이 없습니다');sfx('no')}

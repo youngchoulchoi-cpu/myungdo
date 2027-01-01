@@ -12,7 +12,7 @@ function adUI(){let e=AD.el;if(!isAdm()){if(e){AD.mode.remove();e.remove();AD.el
  b.onclick=()=>{b.blur();AD.story=!AD.story;LS.set('mdo.admode',AD.story?'story':'farm');
  if(AD.on){adSet(0);adSet(1)}else adUI()};
  $('mm').append(e,b)}
- AD.mode.textContent=AD.story?'스토리 · 길목':'파밍 · 레벨업';AD.mode.title='사냥 모드 변경';const t=AD.on?'자동 · '+(AD.st||'살피는 중'):'자동 사냥';if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',!!AD.on);e.setAttribute('aria-pressed',AD.on?'true':'false')}
+ AD.mode.textContent=AD.story?'스토리 · 길목':'파밍 · 보스와 보물';AD.mode.title='사냥 모드 변경';const t=AD.on?'자동 · '+(AD.st||'살피는 중'):'자동 사냥';if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',!!AD.on);e.setAttribute('aria-pressed',AD.on?'true':'false')}
 /* 주인공에서 걸어갈 수 있는 거리 지도 */
 function adMap(){const m=G.m,H=G.H,f=m.ok(H.x,H.z,0)?H:m.free(H.x,H.z,3);if(AD.D&&AD.D.length!==m.w*m.h)AD.D=null;AD.D=m.bfs(f.x,f.z,1e9,AD.D||undefined)}
 const adD=(x,z)=>{const m=G.m,D=AD.D;let b=-1;for(const[i,j]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]]){const X=(x|0)+i,Z=(z|0)+j;if(X<0||Z<0||X>=m.w||Z>=m.h)continue;const d=D[Z*m.w+X];if(d>=0&&(b<0||d<b))b=d}return b};
@@ -70,22 +70,24 @@ function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(
  if((AD.tT-=dt)>0||H.act||H.stT>0)return;
  if(!G.town&&adEvade(H)){AD.tT=.08;return}
  if(adBuff(H)){AD.tT=.06;return}
+ if(!AD.story&&!AD.rb){const R=adPlan();if(R)R.here=m.A.id===R.to}
  /* 1. 적 */let t=AD.tg;if(t&&(t.dead||!G.mobs.includes(t)))t=AD.tg=null;
  AD.tT=t?.06:.2;if(!G.town&&(!t||(AD.wT||0)<G.t)){adMap();AD.wT=G.t+1;let b=null,bd=1e9;for(const u of G.mobs){if(u.dead||(u.aX||0)>G.t)continue;let d=adD(u.x,u.z);if(d<0)continue;
  if(AD.story){
   const required=u.boss===1||u.su&&/^boss[35]$/.test(m.A.kind);
   if(!required&&(dst(u,H)>3.5||d>5))continue
- }
+ }else if(AD.fm&&!adPrize(u,d)&&(dst(u,H)>3.5||d>5))continue;
  if(u===t)d-=4;if(d<bd){bd=d;b=u}}if(b!==t){if(H.cmd?.au)H.cmd=null;t=AD.tg=b;AD.gT=G.t;AD.gd=1e9;AD.gh=b?b.hp:0}}
  /* 다쳤고 둘레가 조용하면 잠깐 쉬어 채움(쉬면 4초 뒤부터 빨리 참) */if(!G.town){const q=H.hp/S.mhp;if(q<.55)AD.rs=1;else if(q>.9)AD.rs=0;if(AD.rs&&!H.po&&!G.act_.some(u=>!u.dead&&dst(u,H)<9&&(u.wake||dst(u,H)<5))){AD.st='쉬는 중';H.cmd=null;H.path=null;AD.gT=G.t;return}}
- /* 2. 떨어진 것: 코앞에 적이 없을 때만 */if(!t||dst(t,H)>5){let b=null,bd=AD.story?5:12;for(const d of G.drops){if(!adWant(d))continue;const l=Math.hypot(d.x-H.x,d.z-H.z);if(l<bd&&(l<2||m.los(H.x,H.z,d.x,d.z,.3))){bd=l;b=d}}
+ /* 2. 떨어진 것: 코앞에 적이 없을 때만 */if(!t||dst(t,H)>5){let b=null,bd=AD.story?5:12;for(const d of G.drops){if(!adWant(d))continue;const l=Math.hypot(d.x-H.x,d.z-H.z);if(!AD.story&&l>4&&(d.i.gold||bs(d.i).ty==='pot'))continue;/* 파밍: 엽전과 물약은 발밑 것만 */if(l<bd&&(l<2||m.los(H.x,H.z,d.x,d.z,.3))){bd=l;b=d}}
   if(b){AD.st='줍는 중';if(AD.dr!==b){AD.dr=b;AD.dT=G.t+5}if(AD.dT<G.t){b.aX=G.t+60;return}if(bd<1.15){H.path=null;if(adTake(b)){if(!b.i.gold)adMerge(b.i.b)}else{AD.full=G.t+30;b.aX=G.t+30}}else if(!H.path||H.adP!==b){H.adP=b;H.cmd=null;if(!goTo(b.x,b.z))b.aX=G.t+60}return}}
  if(t){const d=dst(t,H);/* 6초 동안 가까워지지도 다치지도 않으면 잠시 제쳐 둠 */if(d<AD.gd-.5||t.hp<AD.gh){AD.gd=Math.min(AD.gd,d);AD.gh=t.hp;AD.gT=G.t}if(G.t-AD.gT>6){t.aX=G.t+20;AD.tg=null;H.cmd=null;H.path=null;return}
-  const walk=()=>{if(H.cmd||!H.path||H.adP!==t||(H.adT||0)<G.t){H.adP=t;H.adT=G.t+.5;if(d>14&&adTravel(t.x,t.z))return;if(!AD.D)adMap();if(!adGo(t.x,t.z)){t.aX=G.t+20;AD.tg=null}}};
+  const walk=()=>{if(H.cmd||!H.path||H.adP!==t||(H.adT||0)<G.t){H.adP=t;H.adT=G.t+.5;if(d>10&&adTravel(t.x,t.z))return;if(!AD.D)adMap();if(!adGo(t.x,t.z)){t.aX=G.t+20;AD.tg=null}}};
   if(t.und||d>10){AD.st=d>10?'찾아가는 중':'싸우는 중';return walk()}AD.st='싸우는 중';if(H.cmd)return;const i=adPick(t,d);if(i===-8)return;if(i===-9)return walk();
   if(i===-1){if(adBow())return adSet(0,'화살이 떨어져 자동 사냥을 끕니다');if(S.bow&&!m.los(H.x,H.z,t.x,t.z,0))return walk()}H.cmd={k:'sk',i,tg:t,x:t.x,z:t.z,au:1};return}
  /* 3. 다 잡았으면 다음 지역. 창을 보는 동안에는 옮기지 않음 */if(UI.open.size){AD.st='창을 닫으면 다음 지역으로';H.path=null;return}
  if(AD.story)return adStory();
+ if(adFarm())return;
  /* 파밍이라도 이 지역 길목을 먼저 깨우고 넘어감 */{const o=m.A.wp&&!c.wp[c.diff][m.A.id]&&m.objs.find(o=>o.k==='wp');if(o)return adVisit(o)}
  if(G.town&&adTownTrip())return;
  AD.st=G.town?'들판으로 가는 중':'다음 지역으로';if(!AD.D||AD.D.length!==m.w*m.h||(AD.wT||0)<G.t){adMap();AD.wT=G.t+1}
@@ -288,19 +290,77 @@ function adEvade(H){
 function adTeleport(p,escape){
  const H=G.H,c=G.c,m=G.m;
  if(c.cls!==6||AD.teleT>G.t)return false;
- const i=adSlots().find(i=>hsk(i).k==='tele');
- if(i===undefined||!skOk(i,1)||(!escape&&!G.town&&H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.35))return false;
+ const i=adTele();
+ if(i<0||!skOk(i,1)||(!escape&&!G.town&&H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.15))return false;
  if(!m.ok(p.x,p.z,.4)||!G.town&&(m.dist(p)<0||G.act_.some(u=>!u.dead&&dst(u,p)<2.8)))return false;
  if(doSk(i,p.x,p.z,null)!==1)return false;
- H.cmd=H.path=H.adP=null;AD.teleT=G.t+(G.town?.7:escape?1.5:2);AD.st='순간이동';return true
+ H.cmd=H.path=H.adP=null;AD.teleT=G.t+(escape?1.2:.12);AD.tT=.05;AD.st='순간이동';return true
 }
+/* 배워 두었으면 단추 칸에 없어도 씀 */
+const adTele=()=>G.c.cls===6?HERO[6].sk.findIndex((s,i)=>s.k==='tele'&&skl(i)>0):-1;
+/* 먼 길은 순간이동으로: 목적지에서 거꾸로 잰 남은 길이가 가장 짧아지는 자리를 골라 벽도 넘어감 */
 function adTravel(x,z){
- const H=G.H,d=Math.hypot(x-H.x,z-H.z);
- if(d>(G.town?4:8)&&G.c.cls===6){
-  const r=Math.min(12,d-1)/d,p={x:H.x+(x-H.x)*r,z:H.z+(z-H.z)*r};
-  if((G.town||G.m.los(H.x,H.z,p.x,p.z,.4))&&adTeleport(p,false))return true
+ const H=G.H,m=G.m,W=m.w;
+ if(G.c.cls!==6||AD.teleT>G.t||Math.hypot(x-H.x,z-H.z)<4.5)return false;
+ const i=adTele();if(i<0||!skOk(i,1))return false;
+ let F=AD.F;if(!F||F.m!==m||F.x!==(x|0)||F.z!==(z|0)){const p=m.ok(x,z,0)?{x,z}:m.free(x,z,3);F=AD.F={m,x:x|0,z:z|0,D:m.bfs(p.x,p.z)}}
+ const at=(a,b)=>{const v=F.D[(b|0)*W+(a|0)];return v<0?1e6:v},now=at(H.x,H.z);let best=null,bv=now-5;
+ for(const r of[12.8,10.5,8,5.5])for(let k=0;k<24;k++){
+  const a=k*Math.PI/12,p={x:H.x+r*Math.sin(a),z:H.z+r*Math.cos(a)};
+  if(p.x<1||p.z<1||p.x>=W-1||p.z>=m.h-1||!m.ok(p.x,p.z,.4))continue;
+  const v=at(p.x,p.z);if(v>=bv||!G.town&&G.act_.some(u=>!u.dead&&dst(u,p)<2.8))continue;
+  bv=v;best=p
  }
- return false
+ return !!best&&adTeleport(best,false)
+}
+/* ── 파밍: 우두머리 하나를 골라 길목에서 곧장 가서 잡고, 가는 길의 정예와 상자만 챙긴 뒤 방을 새로 만듦 ── */
+const adPrize=(u,d)=>u.boss===1||u.su||u.rk>=2&&d<(AD.fm.here?40:22);
+/* 그 지역까지 걸어 들어갈 길: [가진 길목, ..., 그 지역]. 너무 멀면 없음 */
+function adPath(id){const wp=G.c.wp[G.c.diff],P=[id];for(let k=0;k<5;k++){const a=AREA[P[0]];if(a.kind==='town'||a.wp&&wp[a.id])return P;if(!a.back)return;P.unshift(a.back)}}
+function adGoals(){
+ const c=G.c,ok=id=>{const a=AREA[id];return a.act<=c.mx[c.diff]&&!a.secret&&aLv(a,c.diff)<=c.lv+6&&!((AD.bad['g'+id]||0)>G.t)&&adPath(id)};
+ const L=ORDER.filter(id=>(AREA[id].boss&&id!=='e10')&&ok(id));
+ return L.length?L:ORDER.filter(id=>AREA[id].u.length&&AREA[id].kind!=='boss3'&&ok(id))
+}
+/* 이번 방에서 잡을 우두머리. 들어갈 수 있는 곳을 차례로 돌아감 */
+function adPlan(){
+ const c=G.c;let R=AD.fm;if(R&&R.ses===G.ses&&R.c===c.id&&R.df===c.diff)return R;
+ if((AD.np||0)>G.t)return null;const L=adGoals();if(!L.length){AD.np=G.t+10;return AD.fm=null}
+ const to=L.find(id=>ORDER.indexOf(id)>ORDER.indexOf(AD.last))||L[0];AD.last=to;return AD.fm={ses:G.ses,c:c.id,df:c.diff,to,t0:G.t}
+}
+function adFarm(){
+ const c=G.c,m=G.m,H=G.H,A=m.A;
+ if(AD.rb)return true;
+ const R=adPlan();if(!R)return false;
+ R.here=A.id===R.to;const B=AREA[R.to],nm=B.boss?BOSS_[B.boss].n:B.u[0][0];
+ const give=()=>{AD.bad['g'+R.to]=G.t+900;adRoom()};
+ if(G.t-R.t0>420){give();return true}
+ /* 상자 */
+ if(!G.town){if(!AD.D||AD.D.length!==m.w*m.h||(AD.wT||0)<G.t){adMap();AD.wT=G.t+1}
+  const key=c.cls===1||c.inv.some(i=>i.b==='key');let o=null,bd=R.here?45:20;
+  for(const q of m.objs){if(q.k!=='chest'||q.used||q.lk&&!key||(q.aX||0)>G.t)continue;const d=adD(q.x,q.z);if(d>=0&&d<bd){bd=d;o=q}}
+  if(o){AD.st='상자로 가는 중';if(R.o!==o){R.o=o;R.oT=G.t+15}if(R.oT<G.t){o.aX=G.t+600;return true}adWalk(o,()=>{useObj(o);R.gT=G.t+1.2});return true}}
+ if((R.gT||0)>G.t){AD.st='살피는 중';return true}
+ /* 우두머리를 잡았으면 떨어진 것을 마저 줍고 새 방 */
+ if(R.here){
+  const left=G.mobs.some(u=>!u.dead&&(u.boss===1||u.su)),done=B.boss?m.bossDead:!left;
+  if(done){if(!R.end){R.end=G.t+2.4;return true}if(R.end<G.t)adRoom();else AD.st='살피는 중';return true}
+  AD.st=nm+' 찾는 중';const p=m.boss||G.mobs.find(u=>!u.dead&&(u.boss===1||u.su));if(p)adWalk(p,()=>{});return true
+ }
+ const P=adPath(R.to);if(!P){give();return true}
+ const k=P.indexOf(A.id);
+ if(k<0){if(!G.town){adRoom();return true}if(!adTownTrip(P[0]))give();else AD.st=nm+' 잡으러 가는 중';return true}
+ const e=m.objs.find(o=>o.k==='exit'&&o.to===P[k+1]);
+ if(!e){give();return true}
+ if(dst(e,H)<1.6&&(R.eN=(R.eN||0)+1)>12){give();return true}
+ adVisit(e);AD.st=nm+' 잡으러 가는 중';return true
+}
+/* 가까이 가서 f 를 함 */
+function adWalk(o,f){const H=G.H;if(dst(o,H)<1.55){H.cmd=H.path=null;return f()}if(adTravel(o.x,o.z))return;if(!H.path||H.adP!==o){H.adP=o;adMap();if(!adGo(o.x,o.z))o.aX=G.t+600}}
+/* 저장하고 나갔다가 같은 난이도로 다시 들어가 우두머리와 상자를 새로 놓음 */
+async function adRoom(){
+ if(AD.rb||G.busy||!G.c)return;AD.rb=1;const c=G.c;
+ try{AD.rooms=(AD.rooms||0)+1;AD.fm=null;leave();await start(ROST.find(q=>q.id===c.id)||c);if(G.c&&AD.on)say('새 방 · '+AD.rooms+'번째',2)}catch(e){console.error('새 방',e);adSet(0,'새 방을 만들지 못해 자동 사냥을 멈췄습니다')}finally{AD.rb=0}
 }
 /* 피격 직전에는 직업에 관계없이 기본 구르기 사용 */
 function adRoll(H){
@@ -326,28 +386,45 @@ function adRoll(H){
 
 /* ── 직업별 최고 인물 ── 관리자 계정의 계정 창 단추(data-ac=kit)로만 만듦. 이름은 직업 이름, 레벨 99, 장비와 부적은 모두 가장 높은 값.
    u: 유일한 것 이름, [룬말 이름, 밑감]. sk 앞의 셋은 20, 넷째는 남은 만큼, 나머지 기술은 모두 1 (모든 기술 레벨 덕에 다 쓸 수 있음) */
-const KSW='sword4_2',KSH='shield3_2',KAR='armor7_2';
+const KSW='sword4_2',KSH='shield3_2',KAR='armor6_2',KV=2;
 const KIT=[
- {eq:{helm:'단군의 관',armor:['사슬 끊기',KAR],w1:['신앙','bow3_2'],s1:'arr',w2:'번개 무녀',s2:['넋',KSH],belt:'삼신 허리띠',r1:'까마귀 반지',r2:'첫날밤'},tab:0,sk:[3,7,18,11],R:3,hot:[7,6,9,18]},
- {eq:{helm:'단군의 관',armor:['수수께끼',KAR],w1:'흑야',s1:'흑야',w2:['군령기',KSW],s2:['바다 울음',KSH],belt:'거미줄 허리띠',r1:'옥새',r2:'첫날밤'},tab:2,sk:[26,28,23,21],R:26,hot:[28,23,17,19,15,18]},
- {eq:{helm:'산군',armor:['바른 마음',KAR],w1:['슬픔',KSW],s1:'광개토의 검',w2:['군령기',KSW],s2:['군령기',KSW],belt:'삼신 허리띠',r1:'까마귀 반지',r2:'첫날밤'},tab:2,sk:[28,27,10,6],R:28,hot:[27,8,25,6,3,9]},
+ {eq:{helm:'단군의 관',armor:['바른 마음',KAR],w1:['얼음성','bow3_2'],s1:'arr',w2:'번개 무녀',s2:['넋',KSH],belt:'삼신 허리띠',r1:'까마귀 반지',r2:'첫날밤'},tab:0,sk:[3,7,18,11],R:3,hot:[7,6,9,18]},
+ {eq:{helm:'단군의 관',armor:['바른 마음',KAR],w1:'흑야',s1:'흑야',w2:['군령기',KSW],s2:['바다 울음',KSH],belt:'거미줄 허리띠',r1:'옥새',r2:'첫날밤'},tab:2,sk:[26,28,23,21],R:26,hot:[28,23,17,19,15,18]},
+ {eq:{helm:'산군',armor:['바른 마음',KAR],w1:['마지막 소원','mace4_2'],w2:['군령기',KSW],s2:['군령기',KSW],belt:'삼신 허리띠',r1:'까마귀 반지',r2:'첫날밤'},tab:2,sk:[28,27,10,6],R:28,hot:[27,8,25,6,3,9]},
  {eq:{helm:'웅녀',armor:['수수께끼',KAR],w1:['별똥별',KSW],s1:['넋',KSH],w2:['군령기',KSW],s2:['바다 울음',KSH],belt:'거미줄 허리띠',r1:'옥새',r2:'첫날밤'},tab:0,sk:[7,5,9,4],R:7,hot:[5,9,8,29,4,22]},
  {eq:{helm:'단군의 관',armor:['수수께끼',KAR],w1:'염라의 붓',s1:['넋',KSH],w2:['군령기',KSW],s2:['바다 울음',KSH],belt:'거미줄 허리띠',r1:'옥새',r2:'첫날밤'},tab:1,sk:[16,19,10,13],R:16,hot:[19,13,9,21,11]},
  {eq:{helm:'단군의 관',armor:['수수께끼',KAR],w1:'관음보살의 손',s1:'일월오봉',w2:['군령기',KSW],s2:['바다 울음',KSH],belt:'거미줄 허리띠',r1:'옥새',r2:'첫날밤'},tab:2,sk:[26,14,6,28],R:26,hot:[29,23,25,10,28],aura:14},
- {eq:{helm:'해모수의 관',armor:'천의무봉',w1:'하늘못',s1:['넋',KSH],w2:'마고할미의 지팡이',belt:'거미줄 허리띠',r1:'옥새',r2:'옥새'},tab:0,sk:[8,6,9,0],R:8,hot:[6,16,5,2,7,18]}];
+ {eq:{helm:'해모수의 관',armor:['사슬 끊기',KAR],w1:'하늘못',s1:['넋',KSH],w2:'마고할미의 지팡이',belt:'거미줄 허리띠',r1:'옥새',r2:'옥새'},tab:0,sk:[8,6,9,0],R:8,hot:[6,16,5,2,7,18]}];
 /* 능력마다 나올 수 있는 가장 높은 값으로 */
-const kitMax=i=>{const B=bs(i);delete i.eth;if(B.df)i.df=B.df[1];if(i.du)i.du=[B.du,B.du];i.id=1;return i};
+/* 고칠 수 없는 신령한 밑감(1.5배)에 부서지지 않음(룬 운을 조화의 함에서 더한 것)까지 */
+const kitMax=i=>{const B=bs(i);delete i.eth;if(B.df)i.df=B.df[1];if(i.du){i.eth=1;const d=Math.max(1,B.du>>1);i.du=[d,d];if(!itA(i).some(a=>a[0]==='ind'))i.a.push(['ind',1])}i.id=1;return i};
+/* 갈아 끼울 수 있게 가방에 넣어 두는 직업별 룬말 */const KAX='axe4_2',KMC='mace4_2',KHL='helm4_2',KRW=[
+ [['신앙','bow3_2'],['천둥','bow3_2'],['사슬 끊기',KAR],['수수께끼',KAR],['용비늘',KAR],['깊은 산',KHL]],
+ [['한밤','claw1_2'],['마지막 소원',KMC],['수수께끼',KAR],['사슬 끊기',KAR],['용비늘',KAR],['불사조',KSH],['깊은 산',KHL]],
+ [['슬픔',KSW],['죽음',KAX],['끝없는 길',KAX],['왕의 손','axe2_2'],['수수께끼',KAR],['용비늘',KAR],['깊은 산',KHL]],
+ [['폭풍','staff2_2'],['왕의 손',KMC],['무한','pole2_2'],['사슬 끊기',KAR],['용비늘',KAR],['불사조',KSH],['깊은 산',KHL]],
+ [['꽃상여','wand1_2'],['무한','pole2_2'],['사슬 끊기',KAR],['고요',KAR],['불사조',KSH],['깊은 산',KHL]],
+ [['왕의 손','scep1_2'],['마지막 소원',KMC],['깨달음','pole2_2'],['사슬 끊기',KAR],['용비늘',KAR],['불사조',KSH],['깊은 산',KHL]],
+ [['폭풍','orb1_2'],['깨달음','staff2_2'],['무한','pole2_2'],['수수께끼',KAR],['불사조',KSH],['깊은 산',KHL]]];
+/* 같은 룬말이 가방에 없을 때만 더함 */const kitBag=c=>{for(const r of KRW[c.cls]){const i=kitRw(r);if(!c.inv.some(q=>q.rw===i.rw&&q.b===i.b&&q.eth))put(c.inv,i,10,0)}};
 function kitUni(n){const k=UNI.findIndex(u=>u.n===n),i=mkUni(k,99);i.a=UNI[k].a.map(a=>a[0]==='clsSk'?['clsSk',a[2],a[3]]:/^(fire|cold|ltn|pois)D$/.test(a[0])||a.length<3?a[1]===undefined?[a[0],1]:a.slice():[a[0],a[2]]);return kitMax(i)}
 function kitRw([n,b]){const k=RW.findIndex(r=>r[0]===n),r=RW[k],i=mkIt(b,2,99,{so:r[2].length,a:[]});i.a=[[BASE[b].df?'defPct':'dmgPct',15]];i.in=r[2].map(x=>mkIt('r'+x));i.rw=k;return kitMax(i)}
 function kitGlove(h,tab){const i=mkIt('glove2_2',4,99);i.a=[['tabSk',3,tab,h.id],['ls',8],['defPct',200],['ias',40],['str',30],['cb',12]];i.nm='천둥 손길';i.rq=56;return kitMax(i)}
 function kitChar(cls){const h=HERO[cls],K=KIT[cls],c=newChar(cls,h.n,0),one=v=>v==='arr'?mkIt('arr',1,1,{qt:350}):Array.isArray(v)?kitRw(v):kitUni(v);
- c.kit=1;c.lv=99;c.xp=NEEDXP[99];c.kills=1300;c.play=600;/* 레벨 99 기록이 갖춰야 하는 가장 적은 값(g_safe.js, server/core.js) */
+ c.kit=KV;c.lv=99;c.xp=NEEDXP[99];c.kills=1300;c.play=600;/* 레벨 99 기록이 갖춰야 하는 가장 적은 값(g_safe.js, server/core.js) */
  c.eq={amu:kitUni('마패'),boots:kitUni('축지'),glove:kitGlove(h,K.tab)};for(const k in K.eq)c.eq[k]=one(K.eq[k]);
  const t=[Math.max(135,c.st[0]),Math.max(cls?100:145,c.st[1])];let p=490-(t[0]-c.st[0])-(t[1]-c.st[1]);c.st=[t[0],t[1],c.st[2]+p,c.st[3]];c.pt=0;
  c.sk=c.sk.map(()=>1);let n=98+1-30;for(const i of K.sk){const v=Math.min(19,n);c.sk[i]+=v;n-=v}c.sp=0;c.R=K.R;c.L=-1;c.hot=Object.fromEntries(K.hot.map((s,i)=>[i,s]));if(K.aura!==undefined)c.aura=K.aura;
  c.diff=2;c.done=2;c.mx=[4,4,4];for(let d=0;d<3;d++)for(const id in AREA)if(AREA[id].wp)c.wp[d][id]=1;
  c.inv=[];for(let y=0;y<BAGH;y++)for(let x=0;x<10;x++){const i=kitUni('씨간장');i.x=x;i.y=y;c.inv.push(i)}
  for(const i of[mkIt('cube'),mkIt('tpt',1,1,{qt:20}),mkIt('idt',1,1,{qt:20})])put(c.inv,i,10,0);
- c.belt=[];for(let k=4*BELTROW(bs(c.eq.belt));k--;)c.belt[k]=mkIt('rj1');c.t=Date.now();return fixChar(c)}
-/* 이미 만든 직업은 그대로 두고 없는 직업만 더함. 만든 수를 돌려줌 */
-function kitAll(){const l=accL(),nw=HERO.map((h,i)=>i).filter(i=>!l.some(c=>c.kit&&c.cls===i));if(!nw.length)return 0;if(l.length+nw.length>40)return-1;return accKeep([...l,...nw.map(kitChar)])?nw.length:-2}
+ kitBag(c);
+ c.belt=[];for(let k=4*BELTROW(bs(c.eq.belt));k--;)c.belt[k]=mkIt('rj1');c.t=Date.now();kitQ(fixChar(c));c.sk[K.sk[3]]+=c.sp;const x=Math.max(0,c.sk[K.sk[3]]-20);c.sk[K.sk[3]]-=x;c.sp=x;for(const i of K.hot)while(c.sp&&c.sk[i]<20){c.sk[i]++;c.sp--}c.st[2]+=c.pt;c.pt=0;return c}
+/* 세 난이도의 임무를 모두 마친 것으로: 길을 막는 문이 열리고 보상(생명, 저항, 기술·능력 점수)도 받음. 이미 한 임무는 건드리지 않음 */
+function kitQ(c){for(let d=0;d<3;d++)QUEST.forEach((Q,a)=>Q.forEach((q,i)=>{const k=a+'.'+i;if(c.q[d][k])return;c.q[d][k]=2;if(q.rw==='sk'||q.rw==='book')c.sp++;else if(q.rw==='sk2')c.sp+=2;else if(q.rw==='stat')c.pt+=5;else if(q.rw==='life')c.qb.hp+=20;else if(q.rw==='res')c.qb.res+=10}));return c}
+/* 예전 판으로 만든 최고 인물의 착용 장비를 지금 가장 좋은 것으로 바꿈. 차고 있던 것은 가방으로 가고, 레벨·기술·가방은 그대로. 자리가 없으면 그 칸은 그대로 둠 */
+function kitUp(c){if(!c.kit||c.kit>=KV)return 0;fixChar(c);const n=kitChar(c.cls),key=i=>i?i.b+'|'+(i.nm||'')+'|'+(i.rw===undefined?'':i.rw)+'|'+(i.un===undefined?'':i.un)+'|'+JSON.stringify(i.a):'';
+ /* 두 손 무기로 바뀌면 왼손 것은 가방으로 */if(!n.eq.s1&&c.eq.s1){if(!put(c.inv,c.eq.s1,10,0))return 0;delete c.eq.s1}for(const s in n.eq){const o=c.eq[s];if(key(o)===key(n.eq[s]))continue;if(o&&o.b!=='arr'&&!put(c.inv,o,10,0))continue;c.eq[s]=n.eq[s]}
+ kitBag(c);kitQ(c);c.sp=Math.max(0,Math.min(c.sp,sfSp(c.lv)-sfSum(c.sk)));c.pt=Math.max(0,Math.min(c.pt,sfPt(c.lv)-sfSum(c.st)+sfSum(HERO[c.cls].st)));c.kit=KV;c.t=Date.now();delete c._z;return 1}
+/* 없는 직업은 더하고(add), 예전 판의 최고 인물은 장비를 바꿈. 손댄 수를 돌려줌 */
+function kitAll(add=1){const l=accL();let n=0;for(const c of l)n+=kitUp(c);const nw=add?HERO.map((h,i)=>i).filter(i=>!l.some(c=>c.kit&&c.cls===i)):[];if(!nw.length&&!n)return 0;if(l.length+nw.length>40)return-1;return accKeep([...l,...nw.map(kitChar)])?nw.length+n:-2}

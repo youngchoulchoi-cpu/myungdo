@@ -116,7 +116,7 @@ function bloom(e,x,z,k=1){const y=hgt(x,z);
  if(/^(proj|cbolt|orb|cone|chain|line|boomer|aim|hammer)$/.test(k)){sigil(X,Y,Z,a,.95,c);later(()=>sigil(X+Math.sin(a)*.5,Y,Z+Math.cos(a)*.5,a,.58,c,.26),.05);rays(X,Y,Z,5,1.3,c,.5,.06,.2);if(k==='line'){const L=rOf(s,l);for(let i=1;i<(Q<1?3:6);i++){const d=L*i/6,q=i%2?1:-1;later(()=>{const bx=H.x+Math.sin(a)*d,bz=H.z+Math.cos(a)*d;zig(V(bx,1.1,bz),V(bx+Math.cos(a)*q*1.3,rf(.1,1.8),bz-Math.sin(a)*q*1.3),0xb8d0ff,.06,.2)},i*.012)}}}
  else if(/^(buff|cry|nova|static)$/.test(k)){rays(H.x,y+.4,H.z,10,k==='buff'?2.6:3.8,c,k==='buff'?1:.3,.11,.4);shell(H.x,y+.8,H.z,k==='buff'?1.9:3,c,.42,.6);circle(H.x,H.z,k==='buff'?2.7:3.4,c,.9);swirl(H.x,H.z,1.2,2.8,c,22,1,.45);if(k==='buff')for(let i=0;i<3;i++)later(()=>{if(!H.dead)ixMk('ring',H.x,H.z,1.6+i*.5,c,.34)},.01+i*.1)}
  else if(k==='rain'||k==='curse'||k==='field'||k==='aoe'||k==='wall'){const R_=Math.min(6,k==='wall'?2.6:rOf(s,l));circle(x,z,R_*1.05,c,.9);rays(x,hgt(x,z)+.3,z,9,R_*.9,c,.9,.1,.42);shell(x,hgt(x,z)+.3,z,R_*.85,c,.45,.4)}
- else if(k==='summon'||k==='trap'||k==='corpse'||k==='shift'){const p=k==='summon'?G.pets[G.pets.length-1]:k==='shift'?H:{x,z};if(p){circle(p.x,p.z,1.9,c,.9);rays(p.x,hgt(p.x,p.z)+.3,p.z,8,2.4,c,1,.09,.42);swirl(p.x,p.z,1.1,2.4,c,18,7,.4)}}
+ else if(k==='summon'||k==='trap'&&!s.hydra||k==='corpse'||k==='shift'){const p=k==='summon'?G.pets[G.pets.length-1]:k==='shift'?H:{x,z};if(p){circle(p.x,p.z,1.9,c,.9);rays(p.x,hgt(p.x,p.z)+.3,p.z,8,2.4,c,1,.09,.42);swirl(p.x,p.z,1.1,2.4,c,18,7,.4)}}
  else if(k==='tele'){sigil(H.x,1.2,H.z,H.ry,1.25,0x9fb8ff,.42);rays(H.x,1,H.z,9,2.4,0x9fb8ff,.8,.09,.3);circle(H.x,H.z,1.8,0x9fb8ff,.6)}}catch(x_){fxErr(x_)}return r}}
 {const f=shootW;shootW=function(s,l,x,z,tg){const r=f(s,l,x,z,tg);try{const H=G.H,c=e_fl(s)?EC[s.e]:0;if(c&&fzOk(.7)){const X=H.x+Math.sin(H.ry)*.95,Z=H.z+Math.cos(H.ry)*.95;sigil(X,1.3,Z,H.ry,.72,c,.28);rays(X,1.3,Z,4,1.1,c,.5,.05,.18)}}catch(x_){fxErr(x_)}return r}}
 /* 가까이서 치는 것: 한 겹 더 큰 검기와 땅을 가르는 빛 */
@@ -177,7 +177,7 @@ function orbFx(m){const g=new T.Group(),M=fxS('ice',0xd4f6ff,{c2:0x1a5cd0,op:1})
  else if(k==='hammer'){beam(H.x,H.z,.8,5,0xffe8a0,.45);shk(.1)}
  else if(k==='curse'){const r_=Math.min(6,rOf(s,l));beam(x,z,r_*.35,5.5,c,.6);for(let i=0;i<6;i++){const b=i*1.047;later(()=>{if(G.m){pillar(x+Math.sin(b)*r_*.8,z+Math.cos(b)*r_*.8,.24,3.2,c,.5);smoke(x+Math.sin(b)*r_*.8,.3,z+Math.cos(b)*r_*.8,2,.5,1.2,0x201028,1.4,1)}},.03+i*.035)}swirl(x,z,r_*.9,3,c,26,7,.4)}
  else if(k==='summon'||k==='corpse'){const p=k==='summon'&&G.pets[G.pets.length-1]||{x,z};beam(p.x,p.z,.9,5.5,c,.7);for(let i=0;i<5;i++)rift(p.x,p.z,i*1.257,2.6,c);shk(.18)}
- else if(k==='trap'){beam(x,z,.5,3.6,c,.45)}
+ else if(k==='trap'&&!s.hydra){beam(x,z,.5,3.6,c,.45)}
  else if(k==='field'){for(let i=0;i<4;i++)later(()=>G.m&&sky(x+rf(-2,2),z+rf(-2,2),.7),i*.06)}
  else if(k==='wall'){const b=a+1.571;for(let i=-3;i<=3;i++)later(()=>{const X=x+Math.sin(b)*i*.9,Z=z+Math.cos(b)*i*.9;if(!G.m||!G.m.at(X,Z))return;s.fire?fireT(X,Z,.5,4.4):(pillar(X,Z,.35,3,0xe8dcff,.45),dust(X,Z,.7,4))},Math.abs(i)*.035);shk(.24)}
  else if(k==='tele'){beam(H.x,H.z,.7,6,0xa8b8ff,.4);for(let i=0;i<8;i++){const b=i*.785;zig(V(H.x,1,H.z),V(H.x+Math.sin(b)*2.2,rf(.2,2.4),H.z+Math.cos(b)*2.2),0xb0c0ff,.08,.24)}}

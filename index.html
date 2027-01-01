@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="a8f29bb870c0">
-<meta name="gsum" content="0abaf64620214f98">
+<meta name="ver" content="f9b867ab1f28">
+<meta name="gsum" content="31611c22c1cdfafa">
 <title>귀문: 저승이 열린 밤</title>
 <meta name="claude:search" content="귀문: 저승이 열린 밤은 조선을 배경으로 한 혼자 하는 3D 액션 롤플레잉 게임이다. 위에서 비스듬히 내려다보며 일곱 직업 가운데 하나로 다섯 고장을 돌고, 요괴를 물리쳐 장비와 룬을 모은다. 기술 210가지, 소켓과 룬말, 조화의 함, 용병, 세 가지 난이도가 있다. 어두운 조선 판타지 풍경이며 PC와 태블릿, 휴대전화에서 할 수 있다. 핵앤슬래시, 던전, ARPG.">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Song+Myung&display=swap" rel="stylesheet">
 <style>
@@ -14,10 +14,11 @@
 *{scrollbar-width:thin;scrollbar-color:#5c4a3b #0000;box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font:15px/1.5 "Gowun Batang","Nanum Myeongjo",Batang,serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 [hidden]{display:none!important}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+/* 브라우저가 화면 전체를 키우지 못하게: 밀어 넘기기만 허락하고 벌리기와 두 번 누르기 확대는 모든 곳에서 막음 */html,body{overscroll-behavior:none}*{touch-action:pan-x pan-y}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--jade);outline-offset:1px}
 h1,h2{font-family:"Song Myung","Gowun Batang",serif;font-weight:400;line-height:1.2}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+:root{--ic1:url(ui/ic_r.webp?v=6c4fa5c9);--ic2:url(ui/ic_u.webp?v=dc7b1dc4)}
 .ic{display:block;background-image:url(ui/itemsa.webp?v=26fe4309);background-repeat:no-repeat;pointer-events:none}
 .no{color:#ef7a62}.dim{color:var(--dim)}.mg{color:#93a6ff}.q5{color:#5ad46a}.q6{color:#d3ac68}.q7{color:#ff9a3a}.gd{color:var(--gold)}
 /* 불러오기, 옮겨 가기 */
@@ -85,7 +86,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}input[type=r
 .tabs{display:flex;gap:4px;margin-bottom:8px;flex-wrap:wrap}.tabs .on{background:var(--red)!important;border-color:var(--red)!important}
 .doll{position:relative;margin:0 auto 8px}.sl{position:absolute;background:#0b0908a8;border:1px solid #3d3128}.sl small{position:absolute;inset:0;display:grid;place-items:center;color:#75685a;font-size:13px}.ws{position:absolute;right:0;top:0;display:flex}.ws button{min-height:30px!important;padding:0 9px!important;font-size:13px}.ws .on{color:var(--jade)}
 .gr{position:relative;margin:0 auto;background-color:#0b0908;background-image:linear-gradient(#33291f 1px,#0000 1px),linear-gradient(90deg,#33291f 1px,#0000 1px);outline:1px solid #33291f}
-.it{position:absolute;display:grid;place-items:center;padding:0;background:#38465524}.it.q3{background:#33489a42}.it.q4{background:#8c7a1c45}.it.q5{background:#1f7a2c45}.it.q6{background:#8a5c1c50}.it.q7{background:#9a4a0c42}.it.bad{background:#8a1c1455}.it.eth .ic{opacity:.62}.it.un .ic{filter:brightness(.55)}.it:hover{box-shadow:inset 0 0 0 1px #e9dfc8aa}.it em{position:absolute;font:700 17px "Song Myung",serif;color:#ffb060;text-shadow:0 0 6px #f60,0 1px 2px #000}.so{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;pointer-events:none}.so u{width:15px;height:15px;border-radius:50%;background:#0b0908cc;box-shadow:inset 0 0 0 1px #8f8372;overflow:hidden;display:grid;place-items:center}
+.it{position:absolute;display:grid;place-items:center;padding:0;background:#38465524}.it.q3{background:#33489a42}.it.q4{background:#8c7a1c45}.it.q5{background:#1f7a2c45}.it.q6{background:#8a5c1c50}.it.q7{background:#9a4a0c42}.it.bad{background:#8a1c1455}.it.eth .ic{opacity:.94;filter:drop-shadow(0 0 3px #bfe3ff) drop-shadow(0 0 1px #fff8)}.it.un .ic{filter:brightness(.55)}.it:hover{box-shadow:inset 0 0 0 1px #e9dfc8aa}.it em{position:absolute;font:700 17px "Song Myung",serif;color:#ffb060;text-shadow:0 0 6px #f60,0 1px 2px #000}.so{position:absolute;inset:0;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2px;pointer-events:none}.so u{width:15px;height:15px;border-radius:50%;background:#0b0908cc;box-shadow:inset 0 0 0 1px #8f8372;overflow:hidden;display:grid;place-items:center}
 #held{position:fixed;left:0;top:0;z-index:50;pointer-events:none}#held .it{position:relative;background:none}
 .shop{display:flex;flex-wrap:wrap;gap:5px;align-items:flex-start}.shop .it{position:relative;background-color:#0b0908}
 .gold{color:var(--gold);display:flex;align-items:center;gap:10px;justify-content:center}.hint{color:var(--dim);font-size:14px}.cu{display:flex;gap:18px;align-items:center;justify-content:center;margin-bottom:10px}.cu .gr{margin:0}
@@ -302,7 +303,7 @@ body:not(.touch) .sb kbd,body:not(.touch) #belt kbd,body:not(.touch) #run::after
 .bt.nw::after{content:"";position:absolute;right:5px;top:3px;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c0,#f0a020 60%,#a05808);box-shadow:0 0 0 1px #000,0 0 8px #ffb84a}
 .bt u{position:absolute;inset:-3px;border-radius:12px;opacity:0;padding:3px;background:conic-gradient(#ffe6a0 var(--hv),#0000 0);-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}@property --hv{syntax:"<angle>";inherits:false;initial-value:0deg}.bt.hv{filter:brightness(1.25);transform:scale(1.07)}.bt.hv u{opacity:1;animation:hvr .35s linear both}@keyframes hvr{from{--hv:0deg}to{--hv:360deg}}
 .bt.got{animation:got .22s}@keyframes got{40%{transform:scale(1.14);filter:brightness(1.9)}}.bt.no_{animation:nop .36s}@keyframes nop{0%,100%{transform:none}20%,60%{transform:translateX(-5px);filter:brightness(1.2) hue-rotate(-28deg) saturate(2.4)}40%,80%{transform:translateX(5px);filter:brightness(1.2) hue-rotate(-28deg) saturate(2.4)}}
-.gr.sr{animation:bgs .16s ease-out}.gr.sl_{animation:bgs .16s ease-out;--sx:-26px}@keyframes bgs{from{transform:translateX(var(--sx,26px));opacity:.35}}.flyi{position:fixed;left:0;top:0;z-index:60;pointer-events:none;filter:drop-shadow(0 6px 5px #000a)}
+.gr.sr{animation:bgs .16s ease-out}.gr.sl_{animation:bgs .16s ease-out;--sx:-26px}@keyframes bgs{from{transform:translateX(calc(var(--sx,26px)*.35))}}.flyi{position:fixed;left:0;top:0;z-index:60;pointer-events:none;filter:drop-shadow(0 6px 5px #000a)}
 .bagw{touch-action:pan-y}@media (pointer:coarse){#tip .tb button{min-height:44px;min-width:44px}}#pns .bagw .it{touch-action:none;-webkit-touch-callout:none}.bagw .gold{margin-top:9px!important}.pn .bagw .gold button{margin:-4px -12px -4px 4px}
 /* 조화의 함: 안쪽 칸은 함 속에, 뚜껑은 위로 젖혀 둠. 합치면 닫혔다가 무늬에 빛이 돌고 열림 */
 .pn.p_cube{background:radial-gradient(90% 46% at 40% 26%,#d99a4a2e,#0000 70%),linear-gradient(#0000,#0008),url(ui/p_lac.webp?v=2c84e612) 0 0/420px}
@@ -390,6 +391,69 @@ body:not(.touch) #nav button::after{left:-3px;top:-4px}
 body:has(#title.selon) #joy{display:none!important}
 #sel.bad .smv{visibility:hidden}
 /* 새 인물 화면 끝 */
+/* ══ 놀이 단추 한 벌(hb_*): 검은 옻칠, 낡은 놋쇠 테, 왼쪽 위 빛 하나. 자개는 으뜸 단추(공격, 조종간 손잡이, 말·열기 판)에만 ══
+   자리·크기·누름 범위는 위 규칙 그대로 두고 겉모습만 바꿈. hb_wp 4x4 무기(--wx --wy 는 g_touch hudDraw), hb_ico 5x5, hb_pot 빈 병·생명·기력·회춘 */
+.touch #bL,.touch #bR,.touch #hot .sb,.touch #dg,.touch #pot{background:url(ui/hb_rnd.webp?v=7db52b33) center/100% 100%;box-shadow:0 3px 8px #000c;border-radius:50%;transition:opacity .25s,transform .14s ease-out,filter .14s ease-out}
+.touch #bL{background-image:url(ui/hb_atk.webp?v=8796851d);box-shadow:0 5px 14px #000d}
+.touch .sb i{transform:scale(calc(var(--z)*var(--s)/52.8));box-shadow:inset 0 3px 7px #000d,inset 2px 0 5px #0009,inset 0 -1px 1px #ffffff1f}
+.touch #bL:not(.wp) i{transform:scale(calc(var(--z)*var(--s)/60))}
+.touch #hot .sb:not(.has)::after,body:not(.touch) .sb.add::before{content:none}
+/* 기본 공격: 든 무기 */
+#hud .sb.wp i{background:url(ui/hb_wp.webp?v=050232f9) calc(var(--wx,3)*33.3333%) calc(var(--wy,3)*33.3333%)/400% 400% no-repeat!important;border-radius:0;box-shadow:none}
+.touch #hud .sb.wp i,.touch .sb#dg i,.touch .sb#pot i{position:absolute;left:0;right:0;top:0;bottom:0;margin:auto!important;transform:none;width:62%!important;height:62%!important}
+.touch #hud #bL.wp i{width:66%!important;height:66%!important}
+#hud #dg i{background:url(ui/hb_ico.webp?v=7a45ffcd) 0 0/500% 500% no-repeat}
+.touch .sb#dg i{width:66%!important;height:66%!important}
+/* 약병 */
+#hud #pot i{background:url(ui/hb_pot.webp?v=c39438b0) 0 0/400% 100% no-repeat!important;border-radius:0}.touch .sb#pot i{width:80%!important;height:80%!important}
+#pot i::after{content:"";position:absolute;inset:0;background:url(ui/hb_pot.webp?v=c39438b0) 33.3333% 0/400% 100% no-repeat;clip-path:inset(calc(91.5% - 45%*var(--pf,1)) 0 0 0)}
+#pot[data-t=mp] i::after{background-position-x:66.6667%}#pot[data-t=rj] i::after{background-position-x:100%}
+#pot.off{opacity:1}#pot.off i{filter:grayscale(.8) brightness(.55)}#pot.off i::after{content:none}
+#pot s:not(:empty),.touch #pot s:not(:empty){right:-3px;bottom:-3px;min-width:19px;height:19px;padding:0 4px;border-radius:10px;background:#0c0a09;box-shadow:0 0 0 1px #8d6b38,0 1px 3px #000;font-size:14px;line-height:19px;text-align:center}
+/* 누름: 바로 가라앉고 그림자가 줄며 빛이 안쪽으로 */
+.touch #bL.dn,.touch #bR.dn,.touch #hot .sb.dn,.touch #dg.dn,.touch #pot.dn,.touch #dg:active,.touch #pot:active{transform:translateY(2px) scale(.95);filter:brightness(1.28);box-shadow:0 0 0 1.5px #e9dcb8,0 0 12px #cfe9e088;transition:none}
+.touch .sb.dn i{margin-top:-22px!important;filter:none}
+/* 켜 둔 기운 */
+.sb.aur,.touch #hot .sb.aur,.touch #bL.aur,.touch #bR.aur{box-shadow:0 0 0 2px #a9f0d2,0 0 12px 3px #46c996b8}
+/* 식는 중, 기력 모자람 */
+.touch .sb.cool::before,.touch #dg.cool::before,.touch .sb.nomp:not(.cool)::before{inset:8%}.touch #bL.cool::before,.touch #bL.nomp:not(.cool)::before{inset:13%}
+.sb.cool::before,#dg.cool::before{background:conic-gradient(#030405c9 calc(var(--cd,0)*360deg - 2deg),#dff3ea calc(var(--cd,0)*360deg - 1deg) calc(var(--cd,0)*360deg + 1deg),#0000 calc(var(--cd,0)*360deg + 2deg))}#dg.cool i{opacity:.6}
+.sb.nomp i{filter:grayscale(.85) brightness(.45)}.sb.nomp:not(.cool)::before{box-shadow:inset 0 0 0 1.5px #5f93d8,inset 0 -12px 12px -5px #2a66c8c0}
+/* 빈 홈 */
+.touch #hot .sb:not(.has){background-image:url(ui/hb_emp.webp?v=48ee570a);box-shadow:0 1px 4px #0009}.touch #hot .sb.add{opacity:var(--bo,.85)}
+/* 조종간 */
+#joy{background:url(ui/hb_joy.webp?v=d269540e) center/100% 100%;opacity:.9}#joy.idle{opacity:.62}#joy i{left:30%;top:30%;width:40%;height:40%;background:url(ui/hb_knob.webp?v=87b1d99c) center/100% 100%;box-shadow:0 5px 10px #000c}
+/* 곁 단추: 자동, 무기 바꾸기 */
+.touch #auto,.touch #ws,.port.touch #auto,.port.touch #ws{background:url(ui/hb_rnd.webp?v=7db52b33) center/100% 100%;border-radius:50%;box-shadow:0 2px 6px #000b}
+#nav button::before,#nav [data-b=ws]::before,#ws::before,#auto::before,#run::before,#ctx::before,#lvup::before{background:url(ui/hb_ico.webp?v=7a45ffcd) 0 0/500% 500%!important}
+.touch #auto::before,.touch #ws::before{width:32px;height:32px}
+#ws::before,#nav [data-b=ws]::before{background-position:25% 0!important}#auto::before{background-position:50% 0!important;opacity:.85}#run::before{background-position:25% 100%!important}
+.touch #auto.on,.port.touch #auto.on{background-image:url(ui/hb_knob.webp?v=87b1d99c);box-shadow:0 0 0 1.5px #a9f0d2,0 0 11px 2px #46c996a8;filter:none}#auto.on::before{opacity:1}.touch #auto.on::before{width:27px;height:27px}
+.touch #auto:active,.touch #ws:active{transform:translateY(2px) scale(.93);filter:brightness(1.3);box-shadow:0 0 2px #000}
+/* 오른쪽 위 차림표 */
+#nav button,#nav button:hover,.touch #nav.open button,body:not(.touch) #nav button{background:url(ui/hb_key.webp?v=3a54ca1f) center/100% 100%;filter:none;box-shadow:0 2px 5px #000a;border-radius:4px}
+#nav button:hover{filter:brightness(1.25)}#nav button:active{transform:translateY(2px) scale(.95);filter:brightness(1.35);box-shadow:0 0 2px #000}
+#nav [data-p=inv]::before{background-position:50% 50%!important}#nav [data-p=char]::before{background-position:75% 50%!important}#nav [data-p=skill]::before{background-position:100% 50%!important}#nav [data-p=quest]::before{background-position:0 75%!important}#nav [data-p=merc]::before{background-position:25% 75%!important}#nav [data-p=menu]::before{background-position:50% 75%!important}#nav #more::before{background-position:75% 75%!important}#nav [data-b=edit]::before{background-position:100% 75%!important}#nav [data-b=tp]::before{background-position:0 100%!important}
+.touch #nav:not(.open) button::before,body:not(.touch) #nav button::before{width:31px;height:31px}
+/* 열기·줍기·말 걸기 판 */
+#ctx,.touch #ctx{border-image:url(ui/hb_go.webp?v=f95ba477) 75 53 fill/20px 14px round;border-radius:13px;box-shadow:0 4px 12px #000b;filter:none;min-height:54px;padding:0 26px 0 20px;gap:8px;color:#f8eed6;font-size:17px;text-shadow:0 1px 2px #000}body:not(.touch) #ctx{min-height:50px;font-size:16px;padding:0 20px 0 18px}
+#ctx::before{width:32px;height:32px;background-position:100% 100%!important}#ctx[data-k=chest]::before{background-position:75% 0!important}#ctx[data-k=item]::before{background-position:100% 0!important}#ctx[data-k=npc]::before{background-position:0 25%!important}#ctx:is([data-k=exit],[data-k=portal])::before{background-position:25% 25%!important}#ctx[data-k=shrine]::before{background-position:50% 25%!important}#ctx[data-k=well]::before{background-position:75% 25%!important}#ctx[data-k=wp]::before{background-position:100% 25%!important}#ctx[data-k=stash]::before{background-position:0 50%!important}#ctx[data-k=qobj]::before{background-position:25% 50%!important}
+#ctx:hover{filter:brightness(1.2)}#ctx:active:active{filter:brightness(1.3);box-shadow:0 1px 3px #000}.touch #ctx:active{transform:translateY(2px) scale(.98)}body:not(.touch) #ctx:active{transform:translateX(-50%) translateY(2px) scale(.98)}
+/* 오를 점수, 관리자 단추 */
+#lvup,.touch #lvup{border-image:url(ui/hb_sq.webp?v=3e9585a0) 34 fill/11px stretch;border-radius:5px;box-shadow:0 0 0 1px #a9f0d280,0 0 10px #46c99680;filter:none;animation:none;color:#f3ead2}#lvup::before{background-position:50% 100%!important}#lvup:active:active{transform:translateY(2px);filter:brightness(1.35)}
+#adm,#admMode{border-image:url(ui/hb_key.webp?v=3a54ca1f) 34 fill/11px stretch}#adm.on{border-image-source:url(ui/hb_key.webp?v=3a54ca1f)}
+#belt button{background:url(ui/hb_key.webp?v=3a54ca1f) center/100% 100%}#belt button:active{transform:translateY(2px);filter:brightness(1.3)}
+/* 마우스 */
+body:not(.touch) .sb{background:url(ui/hb_sq.webp?v=3e9585a0) center/100% 100%}body:not(.touch) #bot :is(#bL,#bR,#dg,#pot){background:url(ui/hb_rnd.webp?v=7db52b33) center/100% 100%;border-radius:50%}body:not(.touch) #bot #bL{background-image:url(ui/hb_atk.webp?v=8796851d);width:56px;height:56px}
+body:not(.touch) #hot .sb.add{background:url(ui/hb_emp.webp?v=48ee570a) center/74% 74% no-repeat,url(ui/hb_sq.webp?v=3e9585a0) center/100% 100%}
+body:not(.touch) #bot :is(#bL,#bR):not(.wp) i{border-radius:50%}body:not(.touch) #bot #bL:not(.wp) i{transform:scale(.9)}body:not(.touch) #bot .sb.wp i,body:not(.touch) #bot #dg i{position:absolute;inset:0;margin:auto;width:66%!important;height:66%!important;transform:none}
+body:not(.touch) #bot #pot i{position:absolute;inset:0;margin:auto;width:80%!important;height:80%!important;transform:none}
+body:not(.touch) :is(#bL,#bR,#dg).sb.cool::before,body:not(.touch) :is(#bL,#bR,#dg).sb.nomp:not(.cool)::before{border-radius:50%;inset:9%}body:not(.touch) #bL.sb.cool::before,body:not(.touch) #bL.sb.nomp:not(.cool)::before{inset:13%}body:not(.touch) :is(#bL,#bR).aur{border-radius:50%}
+body:not(.touch) #bot .sb:active,body:not(.touch) #bot .sb.hit{transform:translateY(2px);filter:brightness(1.25);box-shadow:0 0 0 1.5px #e9dcb8,0 0 9px #cfe9e088}body:not(.touch) #bot .sb:is(:active,.hit):is(.wp,#dg,#pot) i{transform:none;filter:none}
+body:not(.touch) #run,body:not(.touch) #ws{background:url(ui/hb_sq.webp?v=3e9585a0) center/100% 100%}body:not(.touch) #run::before,body:not(.touch) #ws::before{width:29px;height:29px}body:not(.touch) :is(#run,#ws):active{transform:translateY(2px);filter:brightness(1.3)}
+body:not(.touch) #dg kbd,body:not(.touch) #bL::after,body:not(.touch) #bR::after{left:50%;top:auto;bottom:-5px;transform:translateX(-50%);white-space:nowrap}body:not(.touch) #pot kbd{left:-3px;top:-3px}
+/* 단추 배치: 바꿀 수 있는 것에 옥빛 고리 */.sedit.touch :is(#bL,#bR,#hot .sb){box-shadow:0 0 0 2.5px #a9f0d2,0 0 14px 3px #46c996b8}
+/* ══ 놀이 단추 끝 ══ */
 </style>
 </head>
 <body>
@@ -412,6 +476,6 @@ body:has(#title.selon) #joy{display:none!important}
 <div id="veil" hidden><h2 id="vn"></h2><div class="bar"><i id="vb"></i></div></div>
 <div id="load"><h1>귀문</h1><p class="lsub">저승이 열린 밤</p><div class="bar"><i id="ldb"></i></div><p id="ldt">불러오는 중</p></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');window.ERRS=[];addEventListener('error',e=>ERRS.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>ERRS.push('P '+(e.reason&&e.reason.stack||e.reason)));</script>
-<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=10657397"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=2bfd502c"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=fe2dc428"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=d622b2c9"></script>
+<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=10657397"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=2bfd502c"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=fe2dc428"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=149281f3"></script>
 </body>
 </html>

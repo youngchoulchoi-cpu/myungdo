@@ -76,4 +76,4 @@ function rollFx(s,dx,dz){const H=G.H;if(!H||!G.m)return;const x=H.x,z=H.z,y=hgt(
  else if(k==='ash'){cl(8,0x5c6068,1,.38,.5);bit(3,[0x3a3c42],.05,1.5)}
  else if(k==='emb'){cl(6,0x4a3a34,.9,.36,.5);for(let i=0;i<N(5);i++)part(x+rf(-.3,.3),y+.1,z+rf(-.3,.3),-dx*rf(.3,1.2)+rf(-.5,.5),rf(.8,2),-dz*rf(.3,1.2)+rf(-.5,.5),rf(.5,.9),.06,0xff7a28,-.4,1.4,0)}
  else{cl(4,0x8c8880,.6,.26,.24);if(s===1)bit(3,[0x6a6660],.035,1.6)}
- if(s===1)sfx('step',1.1,H)}
+ if(s===1)stepSnd(HERO[G.c.cls].id,k,1.15,1)}

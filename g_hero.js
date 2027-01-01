@@ -135,13 +135,13 @@ function camClr(e,r){const m=G.m,k=Math.tan(e),L=r*Math.cos(e),hit=s=>{if(CAMD.f
 const scr2w=(x,y)=>({x:x*CAMD.cs+y*CAMD.sn,z:y*CAMD.cs-x*CAMD.sn});
 const camHome=()=>{const n=Math.round(CAMD.a/TAU)*TAU;CAMD.a-=n;CAMD.ta=0;CAMD.t=0};
 function camTurn(dt){const d=CAMD.ta-CAMD.a;if(d){CAMD.a=Math.abs(d)<.0005?CAMD.ta:CAMD.a+d*Math.min(1,dt*20);MAPV.t=0}const t=Math.PI/4+CAMD.a;CAMD.sn=Math.sin(t);CAMD.cs=Math.cos(t);uC.value.set(CAMD.sn,CAMD.cs);for(const o of G.m.objs)if(o.k==='portal'&&o.m)o.m.rotation.y=t;for(const q of G.drops)if(q.g&&!q.i.gold&&q.t>=.5)q.g.rotation.y=CAMD.a}
-function camTick(dt){camTurn(dt);const H=G.H,k=Math.min(1,dt*9);CAMD.x+=(H.x-CAMD.x)*k;CAMD.z+=(H.z-CAMD.z)*k;if(Math.hypot(H.x-CAMD.x,H.z-CAMD.z)>6){CAMD.x=H.x;CAMD.z=H.z}let sx=0,sy=0;if(G.shake>0){G.shake-=dt;const a=Math.min(.16,G.shake*.7);sx=rf(-a,a);sy=rf(-a,a)}const pt=innerHeight>innerWidth,d=CAMD.d,D=d*(pt?1.18:1),B=camB(D),dn=Math.max(0,-CAMD.t),z=ss(5,1.6,d);CAMD.D=D;CAMD.c=B.c;
+function camTick(dt){camTurn(dt);const H=G.H,k=Math.min(1,dt*9);CAMD.x+=(H.x-CAMD.x)*k;CAMD.z+=(H.z-CAMD.z)*k;if(Math.hypot(H.x-CAMD.x,H.z-CAMD.z)>6){CAMD.x=H.x;CAMD.z=H.z}let sx=0,sy=0;if(G.shake>0){G.shake-=dt;const a=Math.min(.16,G.shake*.7);sx=rf(-a,a);sy=rf(-a,a)}const pt=innerHeight>innerWidth,d=CAMD.d,tz=tkCam(dt),D=d*(pt?1.18:1)*(1-.34*tz),B=camB(D),dn=Math.max(0,-CAMD.t),z=ss(5,1.6,d);CAMD.D=D;CAMD.c=B.c;
  /* 얼굴 높이: 뛸 때 머리가 흔들려도 화면은 천천히 따라감 */if(z>0){const b=H.o&&!G.form&&H.o.bones&&H.o.bones.head,y=G.form?(H.fu&&H.fu.H||1.2)*.8:b?_va.setFromMatrixPosition(b.matrixWorld).y+.07:1.7;if(y>.2&&y<4)CAMD.ey+=(y-CAMD.ey)*Math.min(1,dt*(z<.3?9:2.5))}
  const p=CAMD.t>0?Math.min(B.b,PF-CAMD.t):B.b+dn*((1.36-B.b)*(1-B.c)+.3*B.c);let fy=.9+(CAMD.ey-.9)*z;fy+=(.25-fy)*dn*ss(9,3,d);
  CAMD.dp+=(p-B.p-CAMD.dp)*k;if(Math.abs(p-B.p-CAMD.dp)<1e-4)CAMD.dp=p-B.p;CAMD.fy+=(fy-CAMD.fy)*k;if(Math.abs(fy-CAMD.fy)<1e-4)CAMD.fy=fy;
  /* 지평선 위를 볼 때는 카메라를 낮춘 채 고개만 들고, 하늘이 넓게 보이게 눈을 넓힘. 주인공은 화면 아래쪽에 남음 */const g=CAMD.g=B.p+CAMD.dp,up=Math.max(0,B.o-g),e=up?B.o-up*.25:g,u=ss(0,.5,up);let r=B.r+(D-B.r)*B.c;r+=(Math.min(r,9.5)-r)*u;
  const w=ss(.06,.3,B.p-e);if(w>0){/* 당길 때는 바로, 물러날 때는 .5초 트인 뒤에 천천히. 한 번에 튀지 않게 빠르기를 묶음(그사이 코앞의 벽은 FADE 가 걷어 냄) */const q=camClr(e,r),s=dt>.5?9:dt*11/r;if(q<CAMD.q)CAMD.qt=.5;if(q<CAMD.q||(CAMD.qt-=dt)<0)CAMD.q+=clamp((q-CAMD.q)*Math.min(1,dt*(q<CAMD.q?7:1.8)),-s,s);r*=1+(CAMD.q-1)*w}else CAMD.q=1;
- CAMD.low=ss(.62,.2,g);const X=CAMD.x+sx,Z=CAMD.z-sx,cy=Math.max(.35,CAMD.fy+r*Math.sin(e))+sy,h=r*Math.cos(e);cam.position.set(X+h*CAMD.sn,cy,Z+h*CAMD.cs);
+ CAMD.low=ss(.62,.2,g);const o_=tz?UI.npc:null,X=CAMD.x+sx+(o_?((o_.x-H.x)*.5+CAMD.sn*(pt?2.6:1.2))*tz:0),Z=CAMD.z-sx+(o_?((o_.z-H.z)*.5+CAMD.cs*(pt?2.6:1.2))*tz:0),cy=Math.max(.35,CAMD.fy+r*Math.sin(e))+sy,h=r*Math.cos(e);cam.position.set(X+h*CAMD.sn,cy,Z+h*CAMD.cs);
  if(up){const l=Math.cos(g);cam.lookAt(X+(h-l)*CAMD.sn,cy-Math.sin(g),Z+(h-l)*CAMD.cs)}else cam.lookAt(X,CAMD.fy+sy,Z);
  const fv=30+(pt?36:28)*u,nr=.3-.2*B.c;if(Math.abs(cam.fov-fv)>.001||Math.abs(cam.near-nr)>1e-4){cam.fov=fv;cam.near=nr;cam.updateProjectionMatrix()}FGO.x=X;FGO.z=Z;P.x=H.x;P.z=H.z}
 /* 화면 점 → 땅 */

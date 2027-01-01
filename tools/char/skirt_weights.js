@@ -1,0 +1,3 @@
+﻿(()=>{const S=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
+/* 떠다니는 넋의 긴 치마: 겹친 안팎 천이 따로 놀아 안감이 뚫고 나오지 않게, 자리만으로 무게를 정함 */
+window.SKW=(W,p,IX,J)=>{const[x,y]=p,ax=Math.abs(x),lim=.185+Math.max(0,.9-y)*.27;if(y>1.08)return;const arm=['uarmL','farmL','handL','uarmR','farmR','handR'].reduce((a,k)=>a+(W[IX[k]]||0),0);if(ax>lim&&arm>.4&&y>.5)return;const f=1-S(.96,1.08,y),t=(1-S(.3,.95,y))*.9,l=S(-.16,.16,x);for(const k in W)W[k]*=1-f;const add=(k,v)=>W[IX[k]]=(W[IX[k]]||0)+v*f;const sL=J[IX.thighL][0]>0?l:1-l;add('hips',1-t);add('thighL',t*sL);add('thighR',t*(1-sL))};return 1})()

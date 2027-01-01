@@ -3,7 +3,7 @@ const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),HEXC=h=>new T.Color(h);
 const LOADS=[],TX={};let loaded=0;const texL=new T.TextureLoader();
 // 그림 하나가 늦거나 실패해도 나머지가 끝없이 기다리지 않게 함. 실패한 파일은 몇 번 다시 받음
 LOADS.push=function(...a){for(const p of a)Array.prototype.push.call(this,Promise.race([p,new Promise(r=>setTimeout(r,9000))]));return this.length};
-const napT=ms=>new Promise(r=>setTimeout(r,ms)),FGET=async(u,n=5)=>{for(let i=0;;i++){try{const r=await fetch(i?u+'?r='+i:u);if(r.ok)return r;throw Error(r.status+' '+u)}catch(e){if(i>=n)throw e;await napT(350*(i+1)**2)}}};
+const napT=ms=>new Promise(r=>setTimeout(r,ms)),FGET=async(u,n=5)=>{for(let i=0;;i++){try{const r=await fetch(i?u+'?r='+i:u);if(r.ok)return r;throw Error(r.status+' '+u)}catch(e){if(i>=n)throw e;await napT(Math.min(1500,350*(i+1)**2))}}};
 {const l0=texL.load.bind(texL);texL.load=(u,ok,pg,er)=>{let n=0,done=0,t;const again=()=>{if(done)return;if(++n>5){done=1;er&&er();return}setTimeout(()=>{if(done)return;const m=new Image();m.onload=()=>{if(done)return;done=1;t.image=m;t.needsUpdate=true;ok&&ok(t)};m.onerror=again;m.src=u+'?r='+n},300*n*n)};t=l0(u,q=>{if(done)return;done=1;ok&&ok(q)},pg,again);setTimeout(()=>{if(!done&&!n)again()},12000);return t}}
 function tex(n,srgb,rep){const k=n;if(TX[k])return TX[k];let res;const t=texL.load(n,()=>{loaded++;res()},undefined,()=>{loaded++;res()});LOADS.push(new Promise(r=>res=r));t.name=n;t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;if(srgb)t.encoding=T.sRGBEncoding;return TX[k]=t}
 const pbr=(n,o={})=>new T.MeshStandardMaterial({map:tex(n+'_a.jpg',1),normalMap:tex(n+'_n.jpg'),roughnessMap:tex(n+'_r.jpg'),metalnessMap:tex(n+'_r.jpg'),aoMap:null,roughness:1,metalness:1,...o});

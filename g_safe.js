@@ -25,10 +25,24 @@ function sfOne(c){if(!c||typeof c!=='object'||!HERO[c.cls]||!Array.isArray(c.sk)
 const pnow=performance.now.bind(performance),SPD={b:1.5,w:-1,on:0};
 function sfClk(w){if(SPD.w>=0&&w>SPD.w)SPD.b=Math.min(1.5,SPD.b+(w-SPD.w)/1000*1.03);SPD.w=w;SPD.on=1}
 function sfDt(raw){if(!SPD.on||!(raw>0))return raw>0?raw:0;const v=Math.min(raw,Math.max(0,SPD.b));SPD.b-=v;return v}
+/* 다른 창과 함께 켜 둔 때: 저장된 목록이 이 창이 마지막으로 읽거나 적은 것(SF.mr)과 다르면 인물마다 새로 바뀐 쪽을 남김.
+   SF.base 는 그때의 인물별 시각. 지금 하는 인물을 다른 창이 이어 하고 있으면 나중에 연 그 창에 맡기고 이 창은 물러남 */
+const sfTm=l=>Object.fromEntries(l.filter(c=>c&&c.id).map(c=>[c.id,c.t||0])),sfSync=l=>{SF.mr=SF.raw;SF.base=sfTm(l);return l};
+function sfMrg(l){let raw,s;try{raw=localStorage.getItem('mdo.chars');if(!raw||raw===SF.mr)return l;s=JSON.parse(raw);if(!Array.isArray(s))return l;s=s.map(sfOne)}catch{return l}
+ const me=G.c&&G.c.id,b=SF.base||{},S=new Map(s.filter(c=>c&&c.id).map(c=>[c.id,c])),out=[];
+ for(const c of l){const o=S.get(c.id),mi=(c.t||0)!==b[c.id];S.delete(c.id);if(!o){if(c.id===me||mi)out.push(c);continue}const th=(o.t||0)!==b[c.id];
+  if(c.id===me&&th){out.push(o);accBak(c,'다른 창에서 같은 인물을 이어 함');if(SF.off!==me){SF.off=me;setTimeout(sfYield)}}else out.push(th&&(!mi||(o.t||0)>(c.t||0))?o:c)}
+ for(const[id,o]of S)if((o.t||0)!==b[id])out.push(o);SF.mr=raw;SF.base=sfTm(s);return out}
+function sfYield(){if(!G.c||G.c.id!==SF.off){SF.off='';return}if(G.busy||UPD.on)return setTimeout(sfYield,300);SF.msg=G.c.n+': 다른 창에서 이어 하고 있어 이 창은 첫 화면으로 돌아왔습니다';accLeave();SF.off=''}
+addEventListener('storage',e=>{if(e.key!=='mdo.chars'&&e.key!==null||LS.bad)return;const k=()=>ROST.map(c=>c.id+c.lv+c.diff+c.dead).join(),a=k();ROST=sfMrg(ROST);if(!G.c&&!$('title').hidden&&$q('#tbox .cl')&&!ACC.open&&!SEL.on&&k()!==a)titleUI()});
+/* 읽을 수 없는 저장 글: 지우지 않고 그대로 따로 두고(mdo.bad), 마지막으로 멀쩡했던 사본(mdo.ok)으로 이어 감. 따로 둘 자리도 없으면 덮어쓰지 않음(LS.hold) */
+function sfKeep(v){for(const k of['mdo.bad','mdo.bad2','mdo.bad3'])try{const o=localStorage.getItem(k);if(o===v)return 1;if(!o){localStorage.setItem(k,v);return 1}}catch{return 0}return 0}
+function sfBad(v,d){if(!sfKeep(v))LS.hold=v;const L=Object.values(LS.get('mdo.ok',{})||{}).filter(c=>{try{return c&&HERO[c.cls]&&c._z===sfSig(c)}catch{return 0}});/* 계정에서 지운 것으로 잘못 알지 않게 */const a=LS.get('mdo.accb',null);if(a)LS.set('mdo.accb',{u:a.u,b:{},s:{}});
+ SF.msg=L.length?'저장된 기록이 깨져 있어 마지막으로 멀쩡했던 때로 이어 갑니다. 깨진 원본은 지우지 않았습니다':'저장된 기록을 읽지 못했습니다. 원본은 지우지 않고 따로 두었습니다';return L.length?L:d}
 /* 저장을 읽는 길목 */
 function sfIn(l,raw){if(!Array.isArray(l))return l;if(raw===SF.raw)return l;let ch=0;const o=l.map(c=>{const r=sfOne(c);if(r!==c||c&&!c._z)ch=1;return r});
  {let n=0;const G_=LS.get('mdo.ok',{})||{},N={};for(const c of o)if(c&&c.id){if(SF.seen[c.id])N[c.id]=G_[c.id]||c;else{N[c.id]=c;SF.seen[c.id]=n=1}}if(n)LS.set('mdo.ok',N)}
  const s=JSON.stringify(o);if(s!==raw)try{localStorage.setItem('mdo.chars',s)}catch{}SF.raw=s;return o}
 /* 저장을 적는 길목: 지금 하는 인물과 표 없는 인물에 서명 */
 function sfOut(l){if(Array.isArray(l))for(const c of l)if(c&&typeof c==='object'&&(G.c===c||!c._z))c._z=sfSig(c);return l}
-{const t0=titleUI;titleUI=function(){t0();if(SF.msg){const p=document.createElement('p');p.setAttribute('role','status');p.style.cssText='margin:8px 4px;color:#ffd9a0;text-shadow:0 1px 3px #000';p.textContent=SF.msg;$('tbox').append(p)}}}
+{const t0=titleUI;titleUI=function(){t0();if(SF.msg||LS.bad){const p=document.createElement('p');p.setAttribute('role','status');p.style.cssText='margin:8px 4px;color:#ffd9a0;text-shadow:0 1px 3px #000';p.textContent=[LS.bad?'기록을 저장하지 못하고 있습니다. 이 창을 닫으면 사라집니다. 브라우저의 저장 공간을 비워 주세요':'',SF.msg].filter(Boolean).join(' · ');$('tbox').append(p)}}}

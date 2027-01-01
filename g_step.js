@@ -26,7 +26,8 @@ const STPG={
  ash:{n:260,tau:[.0004,.0018],b:[[420,.7,.9],[1700,.7,.5],[4500,.7,.16]],d:1.4,th:.95,hk:.05,rv:.08,v:.9},
  emb:{n:210,tau:[.0005,.0034],b:[[500,.8,.8],[2100,1,.8],[5400,.8,.40]],d:1.2,th:.95,hk:.20,rv:.08,v:1},
  stone:{n:34,tau:[.0004,.0022],b:[[620,1,.5],[2100,1,.55],[5200,.9,.30]],d:.8,th:.85,hk:1,rv:.22,v:.95},
- wet:{n:40,tau:[.0005,.0030],b:[[560,1,.6],[1900,1,.55],[4600,.9,.32]],d:.9,th:.85,hk:.8,rv:.2,wet:.5,v:.95}
+ wet:{n:40,tau:[.0005,.0030],b:[[560,1,.6],[1900,1,.55],[4600,.9,.32]],d:.9,th:.85,hk:.8,rv:.2,wet:.5,v:.95},
+ wood:{n:24,tau:[.0005,.0026],b:[[340,1.4,.9],[980,1.3,.55],[2700,1,.16]],d:.8,th:1.1,hk:.5,rv:.05,wd:1,v:.72}
 };
 /* 소리 한 걸음. run 이면 앞꿈치가 거의 같이 닿고 세게 눌림 */
 function stepGen(cls,sf,run){const C=STPC[cls]||STPC.ama,S=STPG[sf]||STPG.dirt,sr=STPR,N=Math.round(sr*(run?.40:.50)),R=Math.random,out=new Float32Array(N),ex=new Float32Array(N),J=(a,k)=>a*(1+(R()*2-1)*k);
@@ -40,6 +41,7 @@ function stepGen(cls,sf,run){const C=STPC[cls]||STPC.ama,S=STPG[sf]||STPG.dirt,s
  const th=C.w*S.th*(run?1.25:1);mode(t0,J(C.th,.07),.030,.34*th*lh,.9);mode(t0+.002,J(C.th*1.9,.08),.016,.14*th*lh,.5);mode(toe,J(C.th*1.25,.08),.022,.24*th*lt,.6);
  {let lp=0,l2=0;for(let i=0;i<N;i++){const t=i/sr,e=(t>t0?Math.exp(-(t-t0)/.016)*lh:0)+(t>toe?Math.exp(-(t-toe)/.014)*lt*.8:0);lp+=.07*((R()*2-1)*e-lp);l2+=.16*(lp-l2);soft[i]=l2}for(let i=0;i<N;i++)out[i]+=soft[i]*2.1*(.35+C.w*.65)*S.th}
  /* 뒤꿈치와 밑창이 굳은 바닥에 부딪는 소리 */const hk=C.hl*S.hk;if(hk>.01){for(const[t,k]of[[t0,1],[toe,.42]])for(const[m,ta,a]of[[1,.0065,.30],[1.63,.0042,.20],[2.71,.0028,.15],[4.4,.0016,.09]])mode(t+R()*.0012,J(C.so*m,.09),ta,a*k*hk)}
+ /* 널마루: 밑이 빈 널이 울리고 가끔 삐걱 */if(S.wd){const F=J(148,.10);for(const[t,k]of[[t0,lh],[toe,lt*.7]])for(const[m,ta,a]of[[1,.050,.26],[2.3,.026,.15],[3.9,.013,.08]])mode(t+.001,J(F*m,.03),ta,a*k*(.5+C.w*.5),.12);if(R()<.13){const g=J(240,.25),c=t0+.05,l=.10+R()*.06,i0=c*sr|0;let p=0;for(let i=i0,L=Math.min(N,i0+l*sr|0);i<L;i++){const u=(i-i0)/sr/l;p+=g*(1+.35*u)/sr;const q=p%1;out[i]+=.030*Math.sin(u*Math.PI)*(Math.exp(-q*6)*Math.sin(q*24)+.2*(R()-.5))}}}
  /* 끌림: 밑창이 바닥을 스침 */const sl=C.sl*(run?.6:1);if(sl>.03){const e=new Float32Array(N),a=off-.01,l=run?.06:.11;let z=0;for(let i=a*sr|0;i<N;i++){const u=(i/sr-a)/l;if(u>1.6)break;z+=.02*(R()-z);e[i]=(R()*2-1)*Math.sin(Math.min(1,u/1.6)*Math.PI)*(.4+z*1.2)}bp(e,J(1500,.15),.7,sl*.50,out);bp(e,J(3600,.15),.8,sl*.28,out)}
  /* 물기: 눌려 튀고 떨어지며 빨리는 소리 */if(S.wet){const w=S.wet,e=new Float32Array(N);for(const[c,l,a]of[[t0,.05,.8],[toe,.07,.7],[off,.05,.45]])for(let i=c*sr|0,z=Math.min(N,(c+l*3)*sr|0);i<z;i++){const u=i/sr-c;e[i]+=(R()*2-1)*a*Math.min(1,u/.006)*Math.exp(-u/l)*(.5+.5*R())}bp(e,J(1300,.15),.9,w*.30,out);bp(e,J(3600,.15),.8,w*.18,out);/* 물방울 */for(let k=0,m=w*(3+R()*5)|0;k<m;k++){const t=toe+R()*.16,F=500+R()*1500,ta=.004+R()*.010,a=.05*w*R(),i0=t*sr|0;let p=0;for(let i=i0,L=Math.min(N,i0+ta*6*sr|0);i<L;i++){const u=(i-i0)/sr;p+=2*Math.PI*F*(1+u*14)/sr;out[i]+=a*Math.min(1,u/.001)*Math.exp(-u/ta)*Math.sin(p)}}}
  /* 눈: 눌리며 뽀드득 */if(S.sq){const e=new Float32Array(N);let nx=0;for(let i=(t0+.012)*sr|0;i<N;i++){const t=i/sr,g=f(t);if(t>nx&&g>.05){nx=t+.0026+R()*.0038;const a=S.sq*Math.sqrt(g)*(.4+R());for(let j=i,d=1;j<Math.min(N,i+70);j++,d*=.94)e[j]+=a*d*(R()*2-1)}}bp(e,J(760,.12),2.2,.95,out);bp(e,J(1900,.12),1.8,.5,out)}
@@ -64,12 +66,12 @@ function stepBuf(cls,sf,run){const L=stepWarm(cls,sf,run),n=L.b.length;if(!n)ret
 {const f=enter;enter=async function(...a){const r=await f(...a);try{const H=G.H,id=HERO[G.c.cls].id,s=rgK(H.x,H.z);stepWarm(id,s,0);stepWarm(id,s,1)}catch(e){fxErr(e)}return r}}
 /* side -1 왼발, 1 오른발 */
 function stepSnd(cls,sf,v=1,run=0,side=0){const C=AU.c;if(!C||C.state!=='running'||AU.vs<=0||!STPC[cls])return;const t=C.currentTime;if(t-(AU.last.step||-1)<.06)return;const B_=stepBuf(cls,sf,run);if(!B_)return;AU.last.step=t;if(SX.mu)v*=.35;
- const S=STPG[sf]||STPG.dirt,s=C.createBufferSource(),g=C.createGain();s.buffer=B_;s.playbackRate.value=rf(.96,1.04);g.gain.value=v*S.v*STPC[cls].v*rf(.84,1.08)*.62;s.connect(g);let o=g;if(side&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=side*.10;g.connect(p);o=p}o.connect(AU.s);
- const in_=G.m&&G.m.thm&&G.m.thm.in&&!G.town?.16:0,rv=S.rv*.6+in_;if(rv>.02&&AU.rs){const r=C.createGain();r.gain.value=rv;o.connect(r);r.connect(AU.rs);s.onended=()=>{r.disconnect();o.disconnect();g.disconnect()}}else s.onended=()=>{o.disconnect();g.disconnect()};s.start(t)}
+ const S=STPG[sf]||STPG.dirt,s=C.createBufferSource(),g=C.createGain();s.buffer=B_;s.playbackRate.value=rf(.96,1.04);g.gain.value=v*S.v*STPC[cls].v*rf(.84,1.08)*.9;s.connect(g);let o=g;if(side&&C.createStereoPanner){const p=C.createStereoPanner();p.pan.value=side*.10;g.connect(p);o=p}o.connect(AU.s);
+ const in_=G.m&&G.m.thm&&G.m.thm.in&&!G.town?.16:0,rv=S.rv*.6+in_;const R_=SFN.rs||AU.rs;if(rv>.02&&R_){const r=C.createGain();r.gain.value=rv;o.connect(r);r.connect(R_);s.onended=()=>{r.disconnect();o.disconnect();g.disconnect()}}else s.onended=()=>{o.disconnect();g.disconnect()};s.start(t)}
 /* 게임 속 걸음: 발 뼈가 내려와 땅에 닿는 때를 잡음. 둔갑했거나 뼈를 못 쓰면 간 거리로 */
 const stV=new T.Vector3();
 function stepTick(dt,sp){const H=G.H;if(!H||H.dead||sp<.3||H.act){if(H)H.stF=null;return}const o=H.o,B=o&&o.bones,run=sp>3.6?1:0,id=HERO[G.c.cls].id,v=(run?1:.72)*(G.town?.85:1);
- const hit=(side,x,z)=>{const sf=rgK(x,z);stepSnd(id,sf,v,run,side);if(!G.town&&Q>.5&&sf!=='stone'&&sf!=='ice'&&sf!=='wat'&&sf!=='wet')puff(x,hgt(x,z)+.05,z,rf(-.3,.3),.3,rf(-.3,.3),.5,.3,sf==='snow'?0x9aa4b0:0x6a5f50)};
+ const hit=(side,x,z)=>{const sf=rgK(x,z);stepSnd(id,sf,v,run,side);if(sf==='snow')dyPrint(x,z,G.H.ry||0,0);if(!G.town&&Q>.5&&sf!=='stone'&&sf!=='wood'&&sf!=='ice'&&sf!=='wat'&&sf!=='wet')puff(x,hgt(x,z)+.05,z,rf(-.3,.3),.3,rf(-.3,.3),.5,.3,sf==='snow'?0x9aa4b0:0x6a5f50)};
  if(G.form||!B||!B.footL||!B.footR){H.sT=(H.sT||0)+dt*sp;if(H.sT>(run?1.5:.85)){H.sT=0;H.sS=-(H.sS||1);hit(H.sS,H.x,H.z)}return}
  /* 발이 내려오다 멈추는 순간. 몸 높이도 같은 때의 행렬에서 읽어야 비탈에서 어긋나지 않음. pk 지난 디딤 뒤 가장 높이 든 곳 */
  const F=H.stF||(H.stF=[0,1].map(()=>({y:null,lo:9,pk:-9,a:0}))),g0=o.g.matrixWorld.elements[13];H.stD=(H.stD||0)+dt*sp;

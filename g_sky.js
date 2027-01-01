@@ -19,18 +19,18 @@ lava:{z:0x0d0302,m:0x4a1408,h:0x3c1208,l:0xb4421a,d:0x1a0705,r:0x120403,c:[.40,.
 snow:{z:0x0e1a33,m:0x3c5170,h:0x3a4a60,l:0xb4c8e4,d:0x28364c,r:0x43556e,c:[.57,.28,1.4,1.2],o:[13,27,.05,0],k:0xf0f4ff,g:[.72,.14,.7],u:[.24,.7,0]},
 void:{z:0x07040f,m:0x281a4a,h:0x1a1230,l:0x7458b8,d:0x100a20,r:0x0a0614,c:[.50,.40,.6,1.5],o:[13,28,.075,2],k:0xc0a8ff,g:[.5,0,1],u:[0,0,0]}};
 function skyInit(){const C=()=>({value:new T.Color()}),V3=()=>({value:new T.Vector3()}),V4=()=>({value:new T.Vector4()});
- const M=new T.ShaderMaterial({depthWrite:false,toneMapped:false,defines:TOUCH?{LO:1}:{},uniforms:{n:{value:noiseT},t:FT,fl:{value:0},fc:C(),zc:C(),mc:C(),cl:C(),cd:C(),rc:C(),kc:C(),cv:V4(),ms:V4(),ga:V4(),rg:V4(),mo:V3(),mr:V3(),mu:V3()},
+ const M=new T.ShaderMaterial({depthWrite:false,toneMapped:false,defines:TOUCH?{LO:1}:{},uniforms:{n:{value:noiseT},t:FT,fl:{value:0},dk:{value:new T.Vector2(1,0)},fc:C(),zc:C(),mc:C(),cl:C(),cd:C(),rc:C(),kc:C(),cv:V4(),ms:V4(),ga:V4(),rg:V4(),mo:V3(),mr:V3(),mu:V3()},
   /* 가장 먼 깊이(1)에 그려 땅과 물건에 가린 곳은 셈하지 않음 */vertexShader:'varying vec3 w;void main(){vec2 p=position.xy;w=vec3(p.x/projectionMatrix[0][0],p.y/projectionMatrix[1][1],-1.)*mat3(viewMatrix);gl_Position=vec4(p,1.,1.);}',
-  fragmentShader:`varying vec3 w;uniform sampler2D n;uniform float t,fl;uniform vec3 fc,zc,mc,cl,cd,rc,kc,mo,mr,mu;uniform vec4 cv,ms,ga,rg;
+  fragmentShader:`varying vec3 w;uniform sampler2D n;uniform float t,fl;uniform vec3 fc,zc,mc,cl,cd,rc,kc,mo,mr,mu;uniform vec4 cv,ms,ga,rg;uniform vec2 dk;
 float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float star(vec2 p,float k){vec2 i=floor(p),f=fract(p)-.5;float h=hs(i),b=hs(i+17.3);if(h>k)return 0.;vec2 o=(vec2(hs(i+3.1),hs(i+9.7))-.5)*.7;float r=length(f-o),s=.05+.07*b*b;return smoothstep(s,0.,r)*(.35+.65*b*b)*(.75+.25*sin(t*(1.+3.*b)+h*400.));}
 void main(){vec3 d=normalize(w);float y=d.y;if(y<-.001){gl_FragColor=vec4(fc,1.);return;}float h=max(y,0.);
  vec3 c=mix(mc,zc,smoothstep(.04,.66,h));
- /* 달·해: q 는 달을 가운데 둔 자리(반지름 1) */vec2 q=vec2(dot(d,mr),dot(d,mu))/ms.x;float r=length(q);if(dot(d,mo)<0.)r=2./ms.x-r;float disc=ms.w<2.5?1.-smoothstep(.97,1.03,r):0.;
+ /* 달·해: q 는 달을 가운데 둔 자리(반지름 1) */vec2 q=vec2(dot(d,mr),dot(d,mu))/ms.x;float r=length(q);if(dot(d,mo)<0.)r=2./ms.x-r;float disc=ms.w<2.5?(1.-smoothstep(.97,1.03,r))*dk.x:0.;
  /* 별과 은하수 */if(cv.w>0.){vec2 s=d.xz/(1.+y);float m=dot(d,vec3(.52,.30,-.80)),b=exp(-m*m*22.)*ga.z,k=star(s*38.,.24)+.6*star(s*83.+7.,.22+b*.5);if(b>.01){float e=texture2D(n,s*.9).r,g=texture2D(n,s*2.1+.3).r;c+=mix(vec3(.16,.2,.32),vec3(.34,.28,.26),e)*b*smoothstep(.34,.8,e*.6+g*.4)*.9;}c+=vec3(.86,.92,1.)*k*cv.w*smoothstep(.04,.3,h)*(1.-disc)*smoothstep(1.,7.,r);}
  float gl=ga.x*(.60*exp(-max(r-1.,0.)*.62)+.34*exp(-r*.17)+.10*exp(-r*.05));
  if(ms.w<.5){/* 달: 바다 무늬와 둥근 그늘, 가장자리 */float e=texture2D(n,q*.15+.37).r,g=texture2D(n,q*.33+.11).r,a=texture2D(n,q*.8+.2).g,z=sqrt(max(0.,1.-r*r));vec3 k=kc*(1.06-.34*smoothstep(.40,.66,e*.7+g*.3))*(.80+.24*z);k*=.97+.06*a;c=mix(c,k,disc);}
- else if(ms.w<1.5)c=mix(c,vec3(1.,.97,.86),disc);
+ else if(ms.w<1.5)c=mix(c,mix(vec3(1.,.97,.86),kc*1.25,dk.y),disc);
  else if(ms.w<2.5){/* 먹힌 달: 검은 원 둘레로 새는 빛 */float e=texture2D(n,vec2(atan(q.y,q.x)*.3183,r*.06-t*.006)).r;c=mix(c,vec3(.012,.008,.03),disc);gl=disc>0.?0.:ga.x*(1.5*exp(-(r-1.)*5.5)+(.35+.7*e)*.62*exp(-(r-1.)*.85)+.10*exp(-r*.09));}
  /* 구름: 세 겹 무늬. 달 쪽이 옅으면 밝게 */vec2 p=d.xz/(h+.17),v=vec2(t*.0011,-t*.0006)*cv.z,p1=p*.085+v,p2=p*.23+v*1.9;float n1=texture2D(n,p1).r,n2=texture2D(n,p2).r,k=n1*.60+n2*.27
 #ifdef LO

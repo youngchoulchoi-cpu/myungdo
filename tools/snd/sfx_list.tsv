@@ -1,0 +1,203 @@
+name	source	seconds	played at (file:line)	new set
+bigswing	sfx.mp3	0.446	g_fxi:101 g_sel:7 g_sel:8	swingh
+blade	live+sheet	0.639	g_core:135 g_hsd:46 g_jui:19 g_jui:22 g_jui:108 g_jui:114 g_jui:143 g_skill:91 g_skill:105 g_skill:159 g_snd:190 g_vfx:285 g_vk_ass:272	blades
+block	sfx.mp3	0.472	g_hsd:82	block
+bone	sfx.mp3	0.382	g_core:90 g_core:250 g_fxi:50 g_fxi:55 g_fxi:65 g_jui:115 g_skill:88 g_skill:91 g_skill:102 g_skill:112 g_skill:117 g_skill:159 g_snd:182 g_snd:185 g_vk_nec:145 g_vk_nec:255 g_voc:22 g_wm:114 g_wm:116 g_wm:147 g_wm:148 g_wm:149 g_wm:172 g_wm:204 g_wm:206 g_wm:207	bonespell
+boom	sfx.mp3	1.342	g_core:108 g_fxi:37 g_hero:109 g_skill:55 g_skill:69 g_skill:73 g_skill:80 g_skill:88 g_skill:98 g_skill:109 g_skill:134 g_skill:150 g_wx:81	boom
+boss	sfx.mp3	3.153	g_core:222 g_main:21 g_snd:68 g_snd:69 g_snd:70 g_snd:72 g_snd:74 g_voc:20 g_voc:22	boss
+bow	sfx.mp3	0.31	g_adm:23 g_core:167 g_core:219 g_crowd:56 g_lot:33 g_sel:7 g_skill:25 g_skill:51 g_tgd:92 g_tgd:104 g_touch:27 g_wm:181 g_wm:183 g_wm:187 g_wm:230	bow
+buff	sfx.mp3	2.027	g_adm:39 g_adm:146 g_fxi:64 g_main:82 g_sel:8 g_skill:20 g_skill:102 g_snd:185 g_snd:193 g_ui:171	buff
+cast	sfx.mp3	0.802	g_core:167 g_core:195 g_core:196 g_core:197 g_core:198 g_core:203 g_core:219 g_core:224 g_core:225 g_core:228 g_core:229 g_core:230 g_core:231 g_core:232 g_core:233 g_core:234 g_core:235 g_core:236 g_core:237 g_core:238 g_core:239 g_core:240 g_core:245 g_fxi:84 g_fxi:86 g_fxi:107 g_fxi:109 g_mm:52 g_mm:55 g_mv:19 g_mv:45 g_sel:7 g_sel:8 g_sel:40 g_skill:88 g_skill:143 g_skill:145 g_vk_bar:122	magcast
+cfire	sfx.mp3	0.796	g_fxi:107 g_sel:8 | ixGather cast by element, g_fxi	firecast
+charge	sfx.mp3	0.757	g_adm:50 g_core:245 g_skill:17 g_skill:21 g_skill:36 g_skill:38 g_snd:184 g_vk_ass:258	charge
+chest	sfx.mp3	1.388	g_adm:328 g_hero:95 g_hero:96 g_hero:101 g_hold:7 g_map:169 g_map:282 g_mm:43 g_mm:46 g_mm:53 g_mm:54	chest
+chime	live+sheet	1.314	g_snd:64	multi
+cice	sfx.mp3	0.772	g_fxi:107 | ixGather cast by element, g_fxi	icecast
+cltn	sfx.mp3	0.765	g_fxi:107 g_sel:8 | ixGather cast by element, g_fxi	ltncast
+cmag	sfx.mp3	0.745	g_fxi:107 | ixGather cast by element, g_fxi	magcast
+cpois	sfx.mp3	0.785	g_fxi:107 | ixGather cast by element, g_fxi	poiscast
+crit	sfx.mp3	0.77	g_hsd:58 g_hsd:59	crit
+cry	sfx.mp3	1.16	g_adm:42 g_fxi:66 g_fxi:81 g_fxi:83 g_snd:193 | shout skills, g_snd	voice: keep
+cry0	live	1.3	g_sel:7 g_sel:44 | shout skills, g_snd	voice: keep
+cry2	live	1.4	shout skills, g_snd	voice: keep
+cry3	live	2.3	shout skills, g_snd	voice: keep
+cry5	live	2.1	shout skills, g_snd	voice: keep
+cry6	live	2.6	shout skills, g_snd	voice: keep
+cry8	live	2.9	shout skills, g_snd	voice: keep
+cry9	live	3.3	shout skills, g_snd	voice: keep
+curse	sfx.mp3	1.669	g_core:165 g_core:195 g_fxi:67 g_fxi:83 g_sel:8 g_skill:94 g_skill:109 g_skill:145 g_snd:185	curse
+d_big	sfx.mp3	1.854	monster death voice, g_voc (not in scope)	voice: keep
+d_boss	sfx.mp3	3.457	g_voc:22 | monster death voice, g_voc (not in scope)	bossdie
+d_brd	sfx.mp3	0.834	monster death voice, g_voc (not in scope)	voice: keep
+d_bst	sfx.mp3	0.906	monster death voice, g_voc (not in scope)	voice: keep
+d_bug	sfx.mp3	0.736	monster death voice, g_voc (not in scope)	voice: keep
+d_gho	sfx.mp3	2.042	monster death voice, g_voc (not in scope)	voice: keep
+d_gob	sfx.mp3	0.825	monster death voice, g_voc (not in scope)	voice: keep
+d_man	sfx.mp3	0.971	monster death voice, g_voc (not in scope)	voice: keep
+d_und	sfx.mp3	1.269	monster death voice, g_voc (not in scope)	voice: keep
+d_wom	sfx.mp3	1.454	monster death voice, g_voc (not in scope)	voice: keep
+die	fallback only		g_core:108 g_crowd:14 g_crowd:54 g_eye:51 g_hero:70 g_hold:52 g_mm:40 g_mm:44 g_mm:45 g_mm:46 g_mm:57	kill
+door	sfx.mp3	1.532	g_main:41 g_plh:59	door
+drop	sfx.mp3	0.353	g_acc:76 g_hero:69 g_ui:36 g_ui:58 g_ui:205	drop
+equip	sfx.mp3	0.383	g_main:129 g_skill:106 g_skill:108 g_ui:56 g_ui:62	equip
+fire	sfx.mp3	0.905	g_core:4 g_core:31 g_core:57 g_core:67 g_core:91 g_core:112 g_core:155 g_core:156 g_core:158 g_core:159 g_core:167 g_core:184 g_core:197 g_core:198 g_core:228 g_core:229 g_core:230 g_day:72 g_fire:11 g_fire:88 g_fxi:26 g_fxi:39 g_fxi:46 g_fxi:59 g_fxi:76 g_fxx:11 g_fxx:15 g_fxx:30 g_fxx:33 g_hero:101 g_hero:109 g_hsd:49 g_hyd:114 g_jui:12 g_jui:26 g_map:276 g_map:303 g_skill:12 g_skill:34 g_skill:51 g_skill:55 g_skill:56 g_skill:61 g_skill:73 g_skill:78 g_skill:80 g_skill:88 g_skill:106 g_skill:114 g_skill:115 g_skill:117 g_skill:134 g_skill:148 g_skill:149 g_skill:155 g_skill:161 g_snd:182 g_snd:183 g_town:419 g_town:446 g_ui:120 g_ui:125 g_vfx:209 g_vfx:210 g_vfx:224 g_vfx:227 g_vfx:236 g_vfx:244 g_vfx:253 g_vfx:262 g_vfx:270 g_vfx:275 g_vfx:276 g_vfx:280 g_vfx:289 g_vfx:290 g_vfx:294 g_vfx:318 g_vfx:320 g_vfx:331 g_vfx:339 g_vfx:342 g_vk_ama:96 g_vk_ama:97 g_vk_ama:112 g_vk_ama:124 g_vk_ama:141 g_vk_ama:142 g_vk_ama:143 g_vk_ama:144 g_vk_ama:165 g_vk_ama:167 g_vk_ama:168 g_vk_ama:169 g_vk_ama:195 g_vk_ama:196 g_vk_ama:197 g_vk_ass:78 g_vk_ass:86 g_vk_ass:88 g_vk_ass:105 g_vk_ass:108 g_vk_ass:118 g_vk_ass:186 g_vk_ass:215 g_vk_ass:219 g_vk_ass:223 g_vk_bar:180 g_vk_bar:242 g_vk_dru:248 g_vk_dru:250 g_vk_dru:251 g_vk_dru:253 g_vk_dru:263 g_vk_dru:270 g_vk_dru:271 g_vk_dru:274 g_vk_dru:278 g_vk_dru:279 g_vk_dru:308 g_vk_nec:271 g_vk_pal:233 g_vk_pal:272 g_vk_pal:273 g_vk_sor:93 g_vk_sor:105 g_vk_sor:220 g_vk_sor:239 g_vk_sor:266	fire
+fuse1	live	2.75	g_fuse:84	fuse1
+fuse2	live	3.6	g_fuse:84	fuse2
+g_big	sfx.mp3	1.786	g_snd:193 | monster voice, g_voc (not in scope)	voice: keep
+g_brd	sfx.mp3	0.929	monster voice, g_voc (not in scope)	voice: keep
+g_bst	sfx.mp3	1.008	monster voice, g_voc (not in scope)	voice: keep
+g_bug	sfx.mp3	0.833	monster voice, g_voc (not in scope)	voice: keep
+g_gho	sfx.mp3	2.428	monster voice, g_voc (not in scope)	voice: keep
+g_gob	sfx.mp3	0.843	monster voice, g_voc (not in scope)	voice: keep
+g_man	sfx.mp3	0.828	g_snd:193 | monster voice, g_voc (not in scope)	voice: keep
+g_und	sfx.mp3	1.658	monster voice, g_voc (not in scope)	voice: keep
+g_wom	sfx.mp3	1.429	monster voice, g_voc (not in scope)	voice: keep
+gem	live	.8	g_fuse:24 g_fuse:25 g_fuse:26 g_hero:109 g_lot:28 g_lot:43 g_lot:48 g_snd:190 g_ui:16 g_ui:24 g_wm:213	gem
+gold	live+sheet	0.52	g_crowd:68 g_hero:86 g_lot:39 g_main:32 g_main:33 g_robe:36 g_robe:40 g_robe:44 g_snd:191 g_ui:55 g_ui:94 g_ui:166 g_ui:168	gold
+growl	fallback only		g_skill:116	voice: keep
+grunt	fallback only		g_core:95 g_hsd:81	voice: keep
+gruntf	sfx.mp3	0.432	g_sel:40	voice: keep
+gruntm	sfx.mp3	0.396	g_sel:40 g_snd:193	voice: keep
+hammer	sfx.mp3	0.874	g_fxi:79 g_skill:119 g_ui:66 g_ui:67 g_ui:96	hammer
+hdie	fallback only		g_core:116	voice: keep
+hdief	sfx.mp3	4.084	(no direct call found)	voice: keep
+hdiem	sfx.mp3	4.031	(no direct call found)	voice: keep
+hit	sfx.mp3	0.3	g_core:81 g_core:83 g_core:95 g_core:180 g_eye:54 g_fxx:23 g_hero:44 g_hsd:51 g_mm:34 g_mm:56 g_mv:21 g_skill:27 g_ui:193	blade/axe/blunt + flesh/bone/armor
+hitb	sfx.mp3	0.35	(no direct call found)	axe/blunt + material
+hurt	sfx.mp3	0.45	g_hsd:79	hurt
+ice	sfx.mp3	0.895	g_core:231 g_core:232 g_fxx:47 g_fxx:59 g_map:21 g_skill:55 g_skill:57 g_skill:75 g_skill:88 g_skill:102 g_skill:115 g_skill:118 g_skill:120 g_skill:147 g_skill:151 g_snd:183 g_snd:185 g_step:74	icehit
+ifire	sfx.mp3	0.503	(no direct call found)	efire
+iice	sfx.mp3	0.535	(no direct call found)	eice
+iltn	sfx.mp3	0.23	(no direct call found)	eltn
+imag	sfx.mp3	0.635	(no direct call found)	emag
+ipois	sfx.mp3	0.437	(no direct call found)	epois
+jar	sfx.mp3	0.453	g_hero:95 g_hero:96 g_hero:100 g_map:17 g_map:19 g_map:20 g_map:170 g_map:272 g_map:282 g_ui:212	jar
+kick	sfx.mp3	0.3	g_sel:7 g_snd:182 g_snd:184	kick
+kill	sfx.mp3	0.6	g_core:110 g_main:20 g_snd:64	kill / killbone
+killb	sfx.mp3	1.301	g_snd:64	kill / killbone
+laugh	sfx.mp3	1.912	(no direct call found)	voice: keep
+leap	sfx.mp3	0.515	g_fxi:101 g_fxi:102 g_fxi:103 g_skill:17 g_skill:44 g_snd:182 g_snd:184	leap
+leather	live	.34	g_inv:18 g_inv:23 g_inv:27 g_lot:17 g_lot:63 g_snd:190 g_ui:54 g_ui:78 g_ui:80 g_ui:163 g_ui:166 g_ui:172	leather
+level	sfx.mp3	3.343	g_core:115 g_ui:84	level
+ltn	sfx.mp3	1.03	g_core:4 g_core:57 g_core:91 g_core:113 g_core:155 g_core:156 g_core:159 g_core:160 g_core:167 g_core:233 g_core:234 g_day:8 g_fxi:62 g_fxi:74 g_fxx:11 g_fxx:17 g_fxx:30 g_fxx:33 g_hero:101 g_hsd:49 g_jui:12 g_jui:26 g_plc:94 g_skill:7 g_skill:12 g_skill:51 g_skill:54 g_skill:61 g_skill:62 g_skill:74 g_skill:76 g_skill:78 g_skill:79 g_skill:100 g_skill:101 g_skill:104 g_skill:118 g_skill:121 g_skill:122 g_skill:123 g_skill:134 g_skill:150 g_skill:155 g_ui:120 g_ui:125 g_vfx:224 g_vfx:230 g_vfx:238 g_vfx:246 g_vfx:255 g_vfx:264 g_vfx:269 g_vfx:270 g_vfx:275 g_vfx:276 g_vfx:280 g_vfx:282 g_vfx:292 g_vfx:294 g_vfx:321 g_vk_ama:99 g_vk_ama:114 g_vk_ama:124 g_vk_ama:240 g_vk_ama:243 g_vk_ama:245 g_vk_ama:248 g_vk_ama:249 g_vk_ama:251 g_vk_ama:268 g_vk_ama:269 g_vk_ama:270 g_vk_ama:271 g_vk_ama:283 g_vk_ama:284 g_vk_ama:285 g_vk_ama:287 g_vk_ass:82 g_vk_ass:88 g_vk_ass:106 g_vk_ass:215 g_vk_ass:221 g_vk_ass:255 g_vk_pal:235 g_vk_pal:272 g_vk_pal:273 g_vk_pal:297 g_vk_sor:93 g_vk_sor:96 g_vk_sor:98 g_vk_sor:104 g_vk_sor:172 g_vk_sor:173 g_vk_sor:177 g_vk_sor:186 g_vk_sor:192	thunder
+mag	sfx.mp3	1.066	g_core:4 g_core:57 g_core:91 g_core:155 g_core:156 g_core:166 g_core:235 g_core:240 g_fxi:6 g_fxi:56 g_fxx:11 g_fxx:19 g_fxx:29 g_fxx:30 g_fxx:33 g_fxx:35 g_hsd:49 g_jui:12 g_jui:26 g_jui:29 g_skill:100 g_skill:101 g_skill:119 g_vfx:224 g_vfx:240 g_vfx:248 g_vfx:257 g_vfx:278 g_vfx:331 g_vfx:339 g_vfx:343 g_vk_ama:116 g_vk_ama:135 g_vk_ama:216 g_vk_ama:221 g_vk_pal:208 g_vk_pal:250	nova
+mail	live	.5	g_hsd:79 g_snd:190	mail
+no	sfx.mp3	0.221	g_acc:77 g_hero:76 g_hero:79 g_hero:88 g_hero:101 g_inv:16 g_inv:27 g_lot:17 g_lot:51 g_lot:54 g_lot:64 g_main:40 g_main:41 g_main:110 g_skill:22 g_touch:20 g_touch:31 g_touch:46 g_ui:46 g_ui:63 g_ui:78 g_ui:79 g_ui:84 g_ui:94 g_ui:125 g_ui:133 g_ui:163 g_ui:164 g_ui:165 g_ui:166 g_ui:169	no
+nova	sfx.mp3	1.256	g_adm:34 g_core:224 g_core:230 g_fxi:38 g_skill:118	nova
+page	sfx.mp3	0.264	g_talk:39 g_ui:61 g_ui:107	paper
+paper	live	.4	g_snd:190 g_wm:131 g_wm:222	paper
+pick	live	.42	g_acc:61 g_adm:73 g_main:110 g_main:113 g_main:114 g_snd:191 g_touch:19 g_touch:20 g_touch:31 g_ui:228	pick
+pois	sfx.mp3	0.888	g_core:4 g_core:67 g_core:77 g_core:113 g_core:155 g_core:156 g_core:159 g_core:164 g_core:167 g_core:224 g_core:225 g_core:242 g_fxi:69 g_fxx:11 g_fxx:18 g_fxx:30 g_fxx:33 g_hero:101 g_hero:109 g_hsd:49 g_jui:12 g_jui:26 g_jui:203 g_skill:8 g_skill:55 g_skill:78 g_skill:110 g_snd:53 g_snd:183 g_ui:120 g_ui:125 g_vfx:224 g_vfx:231 g_vfx:239 g_vfx:247 g_vfx:256 g_vfx:265 g_vfx:275 g_vfx:276 g_vfx:280 g_vfx:283 g_vfx:289 g_vfx:291 g_vfx:327 g_vfx:339 g_vk_ama:96 g_vk_ama:115 g_vk_ama:254 g_vk_ama:261 g_vk_ama:262 g_vk_ama:263 g_vk_ama:265 g_vk_ama:275 g_vk_ama:276 g_vk_ama:277 g_vk_ama:278 g_vk_ass:80 g_vk_ass:104 g_vk_ass:167 g_vk_dru:306 g_vk_dru:326 g_vk_dru:329	poison
+portal	sfx.mp3	2.478	g_adm:188 g_hero:68 g_hero:96 g_hero:105 g_hero:106 g_hero:111 g_hero:112 g_hero:149 g_main:50 g_main:51 g_main:52 g_main:136 g_ui:169 g_ui:213	portal
+pot	sfx.mp3	1.028	g_adm:70 g_adm:89 g_btn:4 g_btn:15 g_core:25 g_fuse:24 g_hero:73 g_hero:80 g_hero:102 g_lot:28 g_lot:43 g_snd:190 g_touch:27 g_touch:34 g_touch:35 g_touch:38 g_town:156 g_town:270	potion
+quest	sfx.mp3	2.857	g_hero:88 g_main:16 g_main:17 g_main:29 g_main:34 g_main:106 g_ui:62 g_ui:113	quest
+rare4	live	1.5	g_snd:191	rare
+rare5	live	1.9	g_snd:191	uniq
+rare6	live	3	g_snd:191	uniqhigh
+rune	sfx.mp3	2.409	g_core:123 g_fuse:24 g_fuse:25 g_ico:21 g_ico:33 g_ico:39 g_lot:28 g_lot:45 g_lot:48 g_snd:190 g_ui:16 g_ui:24 g_ui:62 g_wm:233	rune
+runeh	live	2.6	g_snd:190 g_snd:191	runehigh
+shrine	sfx.mp3	3.338	g_hero:96 g_hero:103 g_hero:108 g_hero:109 g_main:30 g_main:38 g_map:169 g_map:282 g_ui:213	shrine
+smash	sfx.mp3	0.9	g_core:227 g_core:236 g_core:247 g_hero:62 g_mtn:40 g_skill:101 g_skill:103 g_skill:113	slam
+snap	live	.4	g_ui:80	snap
+step	sfx.mp3	0.128	(no direct call found)	g_step.js makes steps: keep
+stone	live	.9	g_core:57 g_core:87 g_crowd:56 g_fxx:47 g_fxx:48 g_jui:117 g_jui:125 g_jui:143 g_mtn:40 g_mtn:53 g_mtn:55 g_sel:75 g_snd:190 g_snd:191 g_step:74	stone
+summon	sfx.mp3	1.599	g_adm:40 g_fxi:68 g_skill:99 g_skill:111 g_snd:185	summon
+swing	sfx.mp3	0.274	g_fxi:101 g_hero:76 g_hsd:85 g_mtn:39 g_sel:7 g_sel:8 g_vk_bar:122	swing
+tele	sfx.mp3	0.975	g_adm:37 g_adm:287 g_core:189 g_fxi:77 g_fxi:107 g_skill:20 g_skill:49 g_skill:125 g_snd:182	tele
+trink	live	.5	g_snd:190	trink
+ui	sfx.mp3	0.097	g_acc:60 g_adm:9 g_inv:9 g_main:113 g_talk:43 g_touch:20 g_ui:78 g_ui:84 g_ui:87 g_ui:113 g_ui:168 g_ui:170 g_ui:172	ui
+uniq	sfx.mp3	2.746	g_inv:71 g_lot:63 g_ui:61 g_ui:65	uniq
+vial	live	.5	g_snd:190	vial
+whirl	sfx.mp3	0.898	g_fxi:105 g_skill:17 g_skill:43 g_snd:184	whirl
+win	sfx.mp3	3.137	g_core:114 g_main:36	win
+wind	sfx.mp3	1.227	g_core:155 g_day:8 g_day:15 g_day:75 g_fxi:26 g_fxi:44 g_sel:8 g_skill:88 g_skill:90 g_skill:114 g_skill:150 g_skill:159 g_snd:182 g_snd:185 g_vfx:209 g_vk_ama:155 g_vk_ama:183 g_vk_ama:188 g_vk_ama:190 g_vk_ama:216 g_vk_ama:256 g_vk_ama:305 g_vk_ama:307 g_vk_ass:55 g_vk_ass:113 g_vk_ass:123 g_vk_ass:135 g_vk_ass:188 g_vk_ass:193 g_vk_bar:92 g_vk_bar:100 g_vk_bar:154 g_vk_bar:177 g_vk_dru:207 g_vk_pal:196 g_vk_pal:264 g_vk_pal:268	wind
+wood	live	.34	g_fxx:48 g_hsd:82 g_jui:118 g_plf:9 g_plf:11 g_plf:12 g_plh:60 g_plh:73 g_plh:100 g_plh:119 g_snd:190 g_step:74 g_wm:94 g_wm:131 g_wm:135 g_wm:140 g_wm:142 g_wm:170 g_wm:174 g_wm:222	wood
+z_arw	live	.6	g_fxi:86 | skSfx: skill cast/impact through SKN or skSnd (g_snd)	bow
+z_arwm	live	.8	skSfx: skill cast/impact through SKN or skSnd (g_snd)	bowm
+z_blad	live	.9	skSfx: skill cast/impact through SKN or skSnd (g_snd)	blades
+z_blz	live	2.2	skSfx: skill cast/impact through SKN or skSnd (g_snd)	blizzard
+z_bone	live	.9	skSfx: skill cast/impact through SKN or skSnd (g_snd)	bonespell
+z_buff	live	1.5	skSfx: skill cast/impact through SKN or skSnd (g_snd)	buff
+z_chg	live	.8	skSfx: skill cast/impact through SKN or skSnd (g_snd)	charge
+z_chn	live	1.3	skSfx: skill cast/impact through SKN or skSnd (g_snd)	chain
+z_curse	live	1.5	skSfx: skill cast/impact through SKN or skSnd (g_snd)	curse
+z_cut	live	.7	skSfx: skill cast/impact through SKN or skSnd (g_snd)	cut
+z_cut2	live	.9	skSfx: skill cast/impact through SKN or skSnd (g_snd)	cut2
+z_fire	live	.8	skSfx: skill cast/impact through SKN or skSnd (g_snd)	fire
+z_fireb	live	1.5	skSfx: skill cast/impact through SKN or skSnd (g_snd)	fireball
+z_ham	live	1.4	skSfx: skill cast/impact through SKN or skSnd (g_snd)	hammer
+z_holy	live	2	skSfx: skill cast/impact through SKN or skSnd (g_snd)	holy
+z_howl	live	2.2	skSfx: skill cast/impact through SKN or skSnd (g_snd)	voice: keep
+z_ice	live	.8	skSfx: skill cast/impact through SKN or skSnd (g_snd)	icehit
+z_iceb	live	1.7	g_fxi:34 g_vk_sor:157 | skSfx: skill cast/impact through SKN or skSnd (g_snd)	ice
+z_kick	live	.55	skSfx: skill cast/impact through SKN or skSnd (g_snd)	kick
+z_leap	live	.6	skSfx: skill cast/impact through SKN or skSnd (g_snd)	leap
+z_met	live	2.9	skSfx: skill cast/impact through SKN or skSnd (g_snd)	meteor
+z_novi	live	1.8	skSfx: skill cast/impact through SKN or skSnd (g_snd)	icenova
+z_novl	live	1.5	skSfx: skill cast/impact through SKN or skSnd (g_snd)	ltnnova
+z_novp	live	1.7	skSfx: skill cast/impact through SKN or skSnd (g_snd)	poisnova
+z_orb	live	2.1	skSfx: skill cast/impact through SKN or skSnd (g_snd)	icenova
+z_pierce	live	.6	g_fxi:11 | skSfx: skill cast/impact through SKN or skSnd (g_snd)	pierce
+z_pois	live	.9	skSfx: skill cast/impact through SKN or skSnd (g_snd)	poison
+z_psy	live	1.3	skSfx: skill cast/impact through SKN or skSnd (g_snd)	psy
+z_rush	live	.8	skSfx: skill cast/impact through SKN or skSnd (g_snd)	rush
+z_slam	live	1.5	g_fxi:102 | skSfx: skill cast/impact through SKN or skSnd (g_snd)	slam
+z_spir	live	1.9	skSfx: skill cast/impact through SKN or skSnd (g_snd)	spirit
+z_stab	live	.6	skSfx: skill cast/impact through SKN or skSnd (g_snd)	stab
+z_sum	live	1.7	skSfx: skill cast/impact through SKN or skSnd (g_snd)	summon
+z_tele	live	.9	skSfx: skill cast/impact through SKN or skSnd (g_snd)	tele
+z_thun	live	2.5	skSfx: skill cast/impact through SKN or skSnd (g_snd)	thunder
+z_trap	live	.75	skSfx: skill cast/impact through SKN or skSnd (g_snd)	trap
+z_volc	live	2.4	skSfx: skill cast/impact through SKN or skSnd (g_snd)	volcano
+z_wall	live	1.7	skSfx: skill cast/impact through SKN or skSnd (g_snd)	wall
+z_whl	live	1.1	skSfx: skill cast/impact through SKN or skSnd (g_snd)	whirl
+z_wind	live	1.7	skSfx: skill cast/impact through SKN or skSnd (g_snd)	wind
+z_zap	live	.6	skSfx: skill cast/impact through SKN or skSnd (g_snd)	zaphit
+HSD:blade	hsd.mp3	0.3	g_hsd (x5)	replaced with the hit/crit/kill set
+HSD:axe	hsd.mp3	0.34	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:blunt	hsd.mp3	0.34	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:spear	hsd.mp3	0.27	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:arrow	hsd.mp3	0.32	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:claw	hsd.mp3	0.27	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:fist	hsd.mp3	0.26	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:flesh	hsd.mp3	0.42	g_hsd (x5)	replaced with the hit/crit/kill set
+HSD:bone	hsd.mp3	0.42	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:iron	hsd.mp3	0.66	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:stone	hsd.mp3	0.52	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:wood	hsd.mp3	0.44	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:ghost	hsd.mp3	0.72	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:shell	hsd.mp3	0.42	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:ps	hsd.mp3	0.28	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:pm	hsd.mp3	0.42	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:pb	hsd.mp3	0.75	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:efire	hsd.mp3	0.62	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:ecold	hsd.mp3	0.58	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:eltn	hsd.mp3	0.4	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:epois	hsd.mp3	0.58	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:emag	hsd.mp3	0.7	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:crit	hsd.mp3	0.95	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:kphys	hsd.mp3	0.92	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:kbig	hsd.mp3	1.7	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:kfire	hsd.mp3	1.5	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:kcold	hsd.mp3	1.25	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:kltn	hsd.mp3	1.05	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:kpois	hsd.mp3	1.35	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:kbone	hsd.mp3	1.1	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:kghost	hsd.mp3	1.45	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:kiron	hsd.mp3	1.05	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:krock	hsd.mp3	1.15	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:kwood	hsd.mp3	1.0	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:buk	hsd.mp3	0.75	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:kung	hsd.mp3	0.5	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:deok	hsd.mp3	0.34	g_hsd (x3)	replaced with the hit/crit/kill set
+HSD:jing	hsd.mp3	2.6	g_hsd (x1)	replaced with the hit/crit/kill set
+HSD:kk	hsd.mp3	0.55	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:hbody	hsd.mp3	0.46	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:hiron	hsd.mp3	0.5	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:hbig	hsd.mp3	0.95	g_hsd (x2)	replaced with the hit/crit/kill set
+HSD:heart	hsd.mp3	0.62	g_hsd (x1)	replaced with the hit/crit/kill set
+HSD:biron	hsd.mp3	0.82	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:bwood	hsd.mp3	0.56	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:miss	hsd.mp3	0.27	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:slt	hsd.mp3	0.24	g_hsd (x4)	replaced with the hit/crit/kill set
+HSD:shv	hsd.mp3	0.36	g_hsd (x4)	replaced with the hit/crit/kill set

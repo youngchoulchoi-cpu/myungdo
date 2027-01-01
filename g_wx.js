@@ -48,7 +48,7 @@ if(ty>6.5&&ty<7.5){w.xz+=position.xy*z.x*(.15+f)*(.7+.6*s.y);gl_Position=project
 else{vec4 q=viewMatrix*vec4(w,1.);float sz=z.x*(.6+.8*s.w);vec2 r=position.xy*sz;
  if(ty>.5&&ty<1.5||ty>7.5){vec3 D=(viewMatrix*vec4(ty>7.5?vec3(0.,-1.,0.):v,0.)).xyz;float L=length(D),l=length(D.xy);vec2 x=D.xy/max(l,.001);r=vec2(x.y,-x.x)*position.x*z.x+x*position.y*z.x*(1.+z.y*l/max(L,.001));}
  else if(ty>1.5&&ty<2.5){float g=t*(.7+1.8*s.w)*(s.y>.5?1.:-1.)+s.x*40.,n=cos(t*(1.6+2.2*s.z)+s.y*40.);f=n;r=vec2(position.x*sz,position.y*sz*z.y*(.25+.75*abs(n)));float c=cos(g),b=sin(g);r=vec2(r.x*c-r.y*b,r.x*b+r.y*c);}
- q.xy+=r;gl_Position=projectionMatrix*q;
+ /* 눈앞을 스치는 것은 굵은 기둥이 되지 않게 옅게 */a*=smoothstep(1.2,5.,-q.z);q.xy+=r;gl_Position=projectionMatrix*q;
  if(ty<5.5)a*=smoothstep(0.,.35,p.y)*smoothstep(B.y,B.y*.78,p.y);
  a*=ty<5.5&&z.w>0.?.35+.65*pow(.5+.5*sin(t*(1.+2.*s.w)+s.x*60.),3.):1.;}
 if(ty>5.5&&ty<6.5){f=s.x*9.;a*=smoothstep(.25,.6,.5+.5*sin(t*(.22+.2*s.w)+s.z*50.));}
@@ -65,15 +65,15 @@ if(ty<1.5||ty>5.5)k*=mix(1.,lt,op>.2?1.:.4);float A=min(1.,g*a*al);if(A<.003)dis
  for(let i=0;i<4;i++){const g=new T.InstancedBufferGeometry();g.setAttribute('position',pos);g.setAttribute('s',S);g.setAttribute('e',E);g.setIndex([0,1,2,0,2,3]);const M=new T.ShaderMaterial({...PREM,uniforms:{t:FT,k:{value:0},ty:{value:0},nr:{value:0},o:O,v:{value:new T.Vector3()},of:{value:new T.Vector3()},B:{value:new T.Vector3(28,11,28)},z:{value:new T.Vector4()},vis:VIS.u,al:{value:1},op:{value:1},c:{value:new T.Color()},c2:{value:new T.Color()},n:{value:noiseT}},vertexShader:VS,fragmentShader:FS}),q=new T.Mesh(g,M);q.frustumCulled=false;q.renderOrder=9;q.visible=false;sc.add(q);WX.L.push({q,g,U:M.uniforms,d:null})}}
 /* 얼마나 줄일지: 0 끔, .5 줄임, 1 다 */
 const wxLess=()=>OPT.mo===0||WX.rm.matches,wxOn=()=>OPT.wx!==0&&!!OPT.fx2;
-function wxSet(){if(!WX.L.length)wxInit();const k=thKey(G.m.thm),A=G.m.A,D=WX.D=WT[k];WX.k=k;WX.mist=ATM.m.uniforms.a.value;WX.town=A.kind==='town'?1:0;WX.in=G.m.thm.in?1:0;/* 비가 오는 자리에서 시작하되 세기는 저마다 다름 */WX.T=ran0(A.id)*60+14;WX.fl=0;WX.ln=rf(9,18);WX.th=0;WX.bt=1;
+function wxSet(){if(!WX.L.length)wxInit();const k=thKey(G.m.thm),A=G.m.A,D=WX.D=dyWT(k)||WT[k];WX.k=k;WX.mist=ATM.m.uniforms.a.value;WX.town=A.kind==='town'?1:0;WX.in=G.m.thm.in?1:0;/* 비가 오는 자리에서 시작하되 세기는 저마다 다름 */WX.T=ran0(A.id)*60+14;WX.fl=0;WX.ln=rf(9,18);WX.th=0;WX.bt=1;
  WX.L.forEach((L,i)=>{const d=L.d=WL[D.l[i]]||null;L.q.visible=false;if(!d)return;const U=L.U;U.ty.value=d.k;U.nr.value=d.nr||0;U.z.value.set(...d.z);U.al.value=d.al;U.op.value=d.op;U.c.value.set(d.c[0]);U.c2.value.set(d.c[1]);U.B.value.y=d.y;L.k=undefined;L.q.renderOrder=d.k===7?3:9});wxTick(G.H.x,G.H.z,0)}
 const ran0=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%9973;return h/9973};
 function wxTick(x,z,dt){const D=WX.D;if(!D||!ATM.m)return;const less=wxLess(),on=wxOn(),low=Q<.7;WX.T+=dt;const T_=WX.T;
- /* 90초에 한 번꼴로 거세졌다 잦아듦. 큰 숨 위에 작은 숨을 얹음 */const big=.5-.5*Math.cos(T_*TAU/92),I=WX.I=clamp01(ss(.18,.86,big)*(.86+.14*Math.sin(T_*.37)))*(WX.town?.45:1);
+ /* 90초에 한 번꼴로 거세졌다 잦아듦. 큰 숨 위에 작은 숨을 얹음 */const big=.5-.5*Math.cos(T_*TAU/92),I=WX.I=DAY.on?DAY.I:clamp01(ss(.18,.86,big)*(.86+.14*Math.sin(T_*.37)))*(WX.town?.45:1);
  /* 돌풍: 풀이 눕는 박자(그림 장치의 풀 흔들림 식)와 같음 */const gu=less?.4:Math.pow(.5+.5*Math.sin(FT.value*.55-x*.13-z*.09),2);WX.g=gu;const W=WX.w,/* 화면 왼쪽에서 오른쪽 아래로 */an=-.55+.32*Math.sin(T_*.045)+.12*Math.sin(T_*.21);W.s=D.w*(.55+1.5*I+(.35+.9*I)*gu)*(less?.5:1);W.x=Math.cos(an)*W.s;W.z=Math.sin(an)*W.s;
  WX.o.value.set(x,0,z);const bx=zWide()>1.35?42:28;
- for(const L of WX.L){const d=L.d;if(!d){L.q.visible=false;continue}const U=L.U,v=U.v.value,of=U.of.value,B=U.B.value,mul=(low?.5:1)*(less?.5:1)*(WX.town?.7:1);v.set(W.x*d.v[0],d.v[1]*(d.k===1&&d.v[1]<-9?.9+.2*I:1),W.z*d.v[0]);if(d.v[1]<-9){v.x*=2.6;v.z*=2.6}B.x=B.z=bx;/* 옮긴 만큼을 쌓아 둠: 바람이 바뀌어도 알갱이가 튀지 않음. 빠르기가 .25 단위라 4칸마다 되감아도 이어짐 */of.x=(of.x+v.x*dt/bx)%4;of.y=(of.y+v.y*dt/d.y)%4;of.z=(of.z+v.z*dt/bx)%4;
-  const k=(d.n[0]+(d.n[1]-d.n[0])*I)*mul;L.k=L.k===undefined?k:L.k+(k-L.k)*Math.min(1,dt*1.5);U.k.value=Math.max(1e-4,L.k*1.1);const n=Math.min(WX.N,Math.ceil(WX.N*U.k.value));L.g.instanceCount=n;L.q.visible=on&&n>0&&L.k>.002}
+ for(const L of WX.L){const d=L.d;if(!d){L.q.visible=false;continue}const U=L.U,v=U.v.value,of=U.of.value,B=U.B.value,mul=(low?.5:1)*(less?.5:1)*(WX.town&&!DAY.on?.7:1);v.set(W.x*d.v[0],d.v[1]*(d.k===1&&d.v[1]<-9?.9+.2*I:1),W.z*d.v[0]);if(d.v[1]<-9){v.x*=2.6;v.z*=2.6}B.x=B.z=bx;/* 옮긴 만큼을 쌓아 둠: 바람이 바뀌어도 알갱이가 튀지 않음. 빠르기가 .25 단위라 4칸마다 되감아도 이어짐 */of.x=(of.x+v.x*dt/bx)%4;of.y=(of.y+v.y*dt/d.y)%4;of.z=(of.z+v.z*dt/bx)%4;
+  const k=(DAY.on?dyLay(d):d.n[0]+(d.n[1]-d.n[0])*I)*mul;L.k=L.k===undefined?k:L.k+(k-L.k)*Math.min(1,dt*1.5);U.k.value=Math.max(1e-4,L.k*1.1);const n=Math.min(WX.N,Math.ceil(WX.N*U.k.value));L.g.instanceCount=n;L.q.visible=on&&n>0&&L.k>.002}
  /* 땅안개: 바람을 타고 흐르고 거셀 때 짙어짐(주인공 둘레는 본래대로 옅음) */const f=on?1+(D.fog-1)*I*(less?.4:.55+.45*gu):1;ATM.m.uniforms.a.value=Math.min(.46,WX.mist*f);const wd=WXU.wd.value,sp=on?D.dr*(less?.3:1):.4;wd.x=(wd.x+W.x*sp*dt*.045*.55)%1e3;wd.y=(wd.y+W.z*sp*dt*.045*.55)%1e3;
  WXU.hz.value=on&&!less&&!low&&D.hz&&!WX.town?D.hz*(.55+.45*I):0;
  if(!on||!dt)return;

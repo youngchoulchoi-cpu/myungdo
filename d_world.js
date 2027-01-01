@@ -5,15 +5,15 @@ const DIFF=['보통','악몽','지옥'],DRES=[0,-40,-100],DXP=[0,.05,.1];
 const hum=(n,mob,w,a,h,sc,x={})=>({t:'hum',o:{n,cls:0,low:1,mob,eq:{w,a,h}},sc,...x}),rig=(k,c,sc,x={})=>({t:'rig',k,c,sc,...x}),bst=(b,sc,c,x={})=>({t:'beast',b,sc,c,...x}),prc=(k,c,sc,x={})=>({t:'proc',k,c,sc,...x}),gl=(m,sc,x={})=>({t:'mm',m,sc,...x});
 const MON={
 zombie:{n:'역병 시체',m:gl('zombie2',1,{zom:1,dur:1.15}),h:1.4,a:.9,s:1.5,ai:'melee',f:'u',r:[0,0,0,0,50,0]},
-fallen:{n:'새끼 도깨비',m:gl('fallen2',.68,{w:0}),h:.55,a:.7,s:4.6,ai:'coward',f:'d',pk:[3,6]},
+fallen:{n:'새끼 도깨비',m:gl('fallen2',.72,{w:0,club:1}),h:.55,a:.7,s:4.6,ai:'coward',f:'d',pk:[3,6]},
 fshaman:{n:'도깨비 무당',m:gl('fshaman3',.88,{glow:0xff6a20}),h:.9,a:.8,s:2.6,ai:'raiser',e:'fire',shot:'fire',f:'d',res:'fallen'},
 crow:{n:'송장 까마귀',m:gl('crow2',1,{k:'bird',ds:1}),h:.4,a:.6,s:5.5,ai:'flyer',f:'b',pk:[3,6]},
-wolf:{n:'굶주린 승냥이',m:gl('wolf',1,{c:0x6e6c70}),h:.8,a:.9,s:6,ai:'melee',f:'b',pk:[3,5]},
+wolf:{n:'굶주린 승냥이',m:gl('wolf',1,{c:0x9aa0aa}),h:.8,a:.9,s:6,ai:'melee',f:'b',pk:[3,5]},
 skel:{n:'해골 병졸',m:gl('skel',1,{w:0,bc:0xd8d0b8}),h:.9,a:1,s:2.8,ai:'melee',f:'u',pk:[3,5],r:[0,0,0,0,100,0]},
 skarch:{n:'해골 궁수',m:gl('skel',1,{w:0,bow:1,c:0xd8c8b0,bc:0xd8d0b8}),h:.6,a:.8,s:2.4,ai:'archer',shot:'arrow',f:'u',r:[0,0,0,0,100,0]},
 skmage:{n:'해골 주술사',m:gl('skmage',1.02,{glow:0x80b0ff,bc:0xd8d0b8}),h:.6,a:.9,s:2.2,ai:'archer',shot:'rand',e:'ltn',f:'u',r:[0,20,20,20,100,0]},
 bandit:{n:'산적',m:gl('bandit',1.03,{w:1}),h:1,a:1,s:3.8,ai:'melee',f:'d',pk:[2,5]},
-archb:{n:'산적 활잡이',m:gl('bandit',1,{w:0,bow:1,c:0xc8d0b0}),h:.7,a:.9,s:3.2,ai:'archer',shot:'arrow',f:'d',pk:[2,4]},
+archb:{n:'산적 활잡이',m:gl('bandit',1,{w:0,bow:1,c:0xb0bca0}),h:.7,a:.9,s:3.2,ai:'archer',shot:'arrow',f:'d',pk:[2,4]},
 spear:{n:'타락한 창병',m:gl('spear3',1.06,{w:1}),h:1.2,a:1.1,s:3.4,ai:'melee',f:'d',pk:[2,4]},
 ghost:{n:'원귀',m:gl('ghost',1,{k:'ghost',c:0xdcecf8,op:.86,fl:1,hem:1,bc:0xa0d0f0,ds:1}),h:.8,a:1,s:2.6,ai:'phase',e:'cold',f:'u',r:[50,0,60,0,100,0]},
 boar:{n:'저주받은 멧돼지',m:gl('boar',1,{em:'warm',c:0x8a7668}),h:1.5,a:1.2,s:4,ai:'charger',f:'b'},
@@ -50,7 +50,7 @@ frosth:{n:'서리 마귀',m:gl('frosth',1.15,{k:'ghost',c:0xffffff,fl:1,hem:1,em
 imp5:{n:'불씨 도깨비',m:gl('imp5',.72,{em:'warm',glow:0xff9030}),h:.7,a:1,s:4.6,ai:'blinker',shot:'fire',e:'fire',f:'d',pk:[3,5]},
 siege:{n:'성벽 부수는 짐승',m:gl('siege',1,{dur:1.5}),h:4,a:2.2,s:2.4,ai:'charger',f:'b',big:1},
 deathm:{n:'붉은 원혼 장수',m:gl('deathm3',1.28,{w:3,glow:0xff2020}),h:1.8,a:1.9,s:4,ai:'melee',f:'d',big:1},
-minot:{n:'쇠뿔 나찰',m:gl('minot',1.45,{w:3,dur:1.2}),h:2.4,a:2,s:4.2,ai:'charger',f:'d',big:1},
+minot:{n:'쇠뿔 나찰',m:gl('minot',1.45,{w:3,club:2,dur:1.2}),h:2.4,a:2,s:4.2,ai:'charger',f:'d',big:1},
 succ:{n:'밤의 여우',m:gl('succ',1),h:.9,a:1.1,s:5,ai:'caster',shot:'blood',e:'mag',f:'d',curse:1},
 exped:{n:'자폭 도깨비',m:gl('exped',.8,{glow:0xffc040}),h:.6,a:2.4,s:5.6,ai:'suicide',e:'fire',f:'d',pk:[2,4]},
 scare:{n:'허수아비 귀신',m:gl('scare',1.08,{zom:1,dur:.95,bc:0xc8a860}),h:1.2,a:1.1,s:3.2,ai:'melee',f:'u',pk:[2,4],r:[20,-40,20,20,100,0]},
@@ -64,8 +64,7 @@ cent:{n:'왕지네',m:gl('cent2',1,{bc:0x6a8a20}),h:1.3,a:1.2,s:4.6,ai:'melee',e
 bulgae:{n:'불개',m:gl('bulgae',1,{em:'warm'}),h:1.1,a:1.4,s:6.4,ai:'melee',e:'fire',f:'d',pk:[3,5],r:[0,100,-30,0,0,0]},
 samdu:{n:'삼두구',m:gl('samdu2',1,{em:'green',dur:1.1}),h:2.6,a:1.9,s:5.2,ai:'leaper',e:'pois',f:'d',big:1},
 jangs:{n:'움직이는 장승',m:gl('jangs',1.4,{dur:1.35,bc:0x8a6a40}),h:2.2,a:1.4,s:2,ai:'melee',f:'u',big:1,r:[25,-40,20,40,100,0]},
-iceg:{n:'얼음 장사',m:gl('iceg',1.6,{em:'cool',ei:1.6,dur:1.4,bc:0xa0d8ff}),h:3,a:1.9,s:2.2,ai:'melee',e:'cold',f:'d',big:1,r:[30,-40,100,20,100,0]},
-cowk:{n:'장터 황소',m:gl('cowk',1.35,{w:3,dur:1.15}),h:2.2,a:1.7,s:4.4,ai:'melee',f:'b',pk:[6,12]}};
+iceg:{n:'얼음 장사',m:gl('iceg',1.6,{em:'cool',ei:1.6,dur:1.4,bc:0xa0d8ff}),h:3,a:1.9,s:2.2,ai:'melee',e:'cold',f:'d',big:1,r:[30,-40,100,20,100,0]}};
 /* ── 막 보스 ── */
 const BOSS_={
 mama:{n:'마마각시',sub:'역병을 품은 손님',m:gl('mama3',2.1,{glow:0x60e020,dur:1.2}),h:26,a:1.8,s:3.4,ai:'boss',e:'pois',sk:['poisnova','poisspray','summon:zombie','lash'],f:'d',r:[0,-50,0,0,80,0]},
@@ -74,7 +73,7 @@ eoduk:{n:'어둑시니',sub:'볼수록 커지는 어둠',m:gl('eoduk',2.7,{k:'gh
 heuk:{n:'흑염왕',sub:'저승 자리를 빼앗은 자',m:gl('heuk',2.5,{em:'warm',glow:0xff2a10,dur:1.25}),h:52,a:2.4,s:3.6,ai:'boss',e:'fire',sk:['firenova','lightstream','firewall','prison','charge'],f:'d',r:[0,50,30,50,30,0]},
 imugi:{n:'천지 이무기',sub:'용이 되지 못한 하늘 뱀',m:gl('drice4',2.6,{em:'cool',bc:0x60b0e0}),h:62,a:2.6,s:3.4,ai:'boss',e:'cold',sk:['coldnova','coldwave','tentacle','clone','manaburn'],f:'d',r:[0,25,75,25,40,0]},
 grim:{n:'저승 대장군',sub:'명부의 문지기',m:gl('grim',1.9,{w:3,em:'viol',glow:0x8060ff,dur:1.1}),h:14,a:2,s:4,ai:'boss',e:'mag',sk:['ball','charge','summon:oblv'],f:'u',r:[10,30,30,30,100,0]},
-smith:{n:'지옥 대장장이',sub:'넋을 두드리는 자',m:gl('smith',2.1,{w:3,glow:0xff7a20,dur:1.2}),h:16,a:2.6,s:4.4,ai:'boss',e:'fire',sk:['charge','lash'],f:'d',r:[0,80,0,0,0,0]}};
+smith:{n:'지옥 대장장이',sub:'넋을 두드리는 자',m:gl('smith',2.1,{w:3,club:2,glow:0xff7a20,dur:1.2}),h:16,a:2.6,s:4.4,ai:'boss',e:'fire',sk:['charge','lash'],f:'d',r:[0,80,0,0,0,0]}};
 /* ── 지역 ── 이름|보통 레벨|종류|풍경|요괴|표지 (w 길목 돌, b 막 보스, s: 곁가지의 부모, u: 이름난 적) */
 const ACT=[
 {n:'1막',t:'역병 골짜기',town:'샘골 피난촌',theme:'moor',art:'act1',a:`t1|샘골 피난촌|1|town|moor||w
@@ -148,7 +147,7 @@ e9|세계석 전각|42|tomb|ice|deathm,succ,minot,exped,samdu|w lv:2
 e10|무너진 제단|43|boss|ice|enslv|b:grim
 e11|천지|44|boss|ice|frosth|b:imugi q:5`}];
 const AREA={},ORDER=[];ACT.forEach((A,ai)=>{let prev=null;A.list=[];A.a.split('\n').forEach(l=>{const[id,n,lv,kind,th,ms,fl='']=l.split('|');const a={id,n,act:ai,kind,th,lv:+lv,ms:ms?ms.split(','):[],wp:/(^| )w( |$)/.test(fl),u:[...fl.matchAll(/u:([^:]+):(\w+)/g)].map(m=>[m[1],m[2]]),boss:(fl.match(/b:(\w+)/)||[])[1],q:((fl.match(/q:([\d,]+)/)||[])[1]||'').split(',').filter(Boolean).map(Number),par:(fl.match(/s:(\w+)/)||[])[1],fl:+((fl.match(/lv:(\d)/)||[])[1]||1),out:[]};const mk=(k)=>{const b=k?{...a,id:id+'_'+(k+1),n:n+' '+(k+1)+'층',lv:a.lv+k,wp:0,u:k===a.fl-1?a.u:[],q:k===a.fl-1?a.q:[],out:[]}:{...a,n:a.fl>1?n+' 1층':n,u:a.fl>1?[]:a.u,q:a.fl>1?[]:a.q,out:[]};AREA[b.id]=b;ORDER.push(b.id);A.list.push(b.id);return b};let first=mk(0),last=first;for(let k=1;k<a.fl;k++){const b=mk(k);last.out.push(b.id);b.back=last.id;last=b}if(a.par){AREA[a.par].out.push(id);first.back=a.par}else{if(prev){prev.out.unshift(id);first.back=prev.id}prev=last}})});
-AREA.cow={id:'cow',n:'도깨비 장터',act:0,kind:'field',th:'moor',lv:28,ms:['cowk'],u:[['장터 임금','cowk']],q:[],fl:1,out:[],back:'t1',secret:1};
+AREA.cow={id:'cow',n:'도깨비 장터',act:0,kind:'field',th:'moor',lv:28,ms:[],u:[],q:[],fl:1,out:[],back:'t1',secret:1};
 const aLv=(a,d)=>d===0?a.lv:Math.min(d===1?66:85,Math.round(d===1?36+a.lv*.68:66+a.lv*.55));
 /* ── 임무 ── k 종류: clear 모두 없애기, kill 이름난 적, item 물건 찾기, talk · rw 보상 */
 const QUEST=[

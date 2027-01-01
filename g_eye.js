@@ -43,17 +43,17 @@ float eH(float n){return fract(sin(n*12.9898)*43758.5453);}float eN(float a,floa
 /* ── 게임 속 눈 ── 사람마다 값(o.eyU)이 따로라 저마다 다른 때에 깜빡임 */
 function eyeFace(o,t,mt){if(!t.ey)return mt;const U=o.eyU=eyeU();U.eyS.value=t.eys;let m=mt;if(mt===t.hm){m=mt.clone();m.onBeforeCompile=mt.onBeforeCompile;m.customProgramCacheKey=mt.customProgramCacheKey;m.userData.mx=1}return eyeCut(m,t.ey,U)}
 function eyeOn(o,t){if(!t.eg||!o.eyU)return;const m=o.eyb=new T.Mesh(t.eg,eyeMat(t.ey,o.eyU)),b=o.bones.head;m.name='eyb';m.frustumCulled=false;m.matrixAutoUpdate=false;m.matrix.copy(b.matrixWorld).invert();b.add(m);o.eyT={b:1+Math.random()*3,g:1,f:2,t:0,q:[],G:[0,0],F:[0,0,0,0],W:null}}
-/* 시킬 수 있는 표정: wink 윙크, smile 미소, frown 노려봄, shut 눈 감음, wide 놀람. 길이는 초 */
-const EYX={wink:[1.1,[0,1],[0,0,.9,.8]],smile:[2.6,[.12,.12],[.25,0,1,.6]],frown:[1.2,[.18,.18],[-.15,1,0,.2]],shut:[1.4,[1,1],[0,.1,0,0]],wide:[.8,[-.06,-.06],[1,0,0,0]]};
+/* 시킬 수 있는 표정(두 눈꺼풀은 늘 같은 값. 한쪽만 감는 표정은 두지 않음): smile 미소, frown 노려봄, shut 눈 감음, wide 놀람. 길이는 초 */
+const EYX={smile:[3.4,.07,[.15,0,.65,.4]],frown:[2.8,.07,[-.1,.55,0,.1]],calm:[3,.06,[0,0,.15,.1]],shut:[1.6,1,[0,.1,0,0]],wide:[1.3,-.05,[.7,0,0,0]]};
 function eyeDo(o,k,s){const T_=o&&o.eyT,e=EYX[k];if(T_&&e)T_.W={e,t:0,d:s||e[0]}}
 /* 깜빡임: 감을 때 빠르게(.07초), 뜰 때 조금 천천히(.14초) */
-const eyBl=t=>t<.07?ss(0,.07,t):t<.10?1:1-ss(.10,.24,t);
+const eyBl=t=>t<.06?ss(0,.06,t):t<.085?1:1-ss(.085,.19,t);
 function eyeTick(o,dt){const E=o.eyT,U=o.eyU;if(!E)return;E.t+=dt;const r=Math.random,dead=!!o.dead||o.cur==='die',act=o.hit||o.cur;
- if(!E.bt&&E.t>E.b){E.bt=1e-4;E.b=E.t+(r()<.15?.34:2.2+r()*3.6)}let b=0;if(E.bt){b=eyBl(E.bt);E.bt+=dt;if(E.bt>.24)E.bt=0}
+ if(!E.bt&&E.t>E.b){E.bt=1e-4;E.b=E.t+(r()<.16?.30:2+r()*4)}let b=0;if(E.bt){b=eyBl(E.bt);E.bt+=dt;if(E.bt>.19)E.bt=0}
  if(E.t>E.g){E.g=E.t+.7+r()*2.2;E.gt=r()<.55?[0,0]:[(r()-.5)*5,(r()-.5)*2]}/* 시선은 툭 옮겨 감 */const g=E.gt||[0,0],kg=1-Math.exp(-dt*28);for(let i=0;i<2;i++)E.G[i]+=(g[i]-E.G[i])*kg;
  if(E.cu!==act){E.cu=act;if(act==='hit')eyeDo(o,'shut',.28);else if(/^(sword|spell|shoot|punch|aim)$/.test(act||''))eyeDo(o,'frown',.9)}
- let sh=[0,0],F=[0,0,0,0];const W=E.W;if(W){W.t+=dt;const k=ss(0,.11,W.t)*(1-ss(W.d-.22,W.d,W.t));sh=W.e[1].map(v=>v*k);F=W.e[2].map(v=>v*k);if(W.t>=W.d)E.W=null}if(dead){sh=[1,1];b=0}
- const kf=1-Math.exp(-dt*16);for(let i=0;i<4;i++)E.F[i]+=(F[i]-E.F[i])*(W?1:kf);/* 눈을 내리뜨면 눈꺼풀도 따라옴 */const lo=.07+clamp(-E.G[1]*.035,-.05,.08);U.eyB.value.set(clamp(Math.max(b,sh[0]+lo),-.08,1),clamp(Math.max(b,sh[1]+lo),-.08,1));U.eyG.value.set(E.G[0],E.G[1]);U.eyF.value.set(...E.F)}
+ let sh=0,F=[0,0,0,0];const W=E.W;if(W){W.t+=dt;const h=Math.min(.55,W.d*.4),k=ss(0,h,W.t)*(1-ss(W.d-h,W.d,W.t));sh=W.e[1]*k;F=W.e[2].map(v=>v*k);if(W.t>=W.d)E.W=null}if(dead){sh=1;b=0}
+ const kf=1-Math.exp(-dt*16);for(let i=0;i<4;i++)E.F[i]+=(F[i]-E.F[i])*(W?1:kf);/* 눈을 내리뜨면 눈꺼풀도 따라옴 */const lo=.07+clamp(-E.G[1]*.035,-.05,.08);const q_=clamp(Math.max(b,sh+lo),-.08,1);U.eyB.value.set(q_,q_);U.eyG.value.set(E.G[0],E.G[1]);U.eyF.value.set(...E.F)}
 /* 인물 고르는 화면에서 마주 섰을 때의 표정. 직업 성격대로, 몇 초마다 하나씩 */
-const EYS={ama:['smile','wink'],ass:['wink','frown'],bar:['frown','smile'],dru:['smile','shut'],nec:['frown','smile'],pal:['shut','smile'],sor:['smile','wink']};let eySt=0;
-function eyeSel(e){clearTimeout(eySt);let k=0;const f=()=>{if(!SEL.on||SEL.e!==e||!e.o)return;const L=EYS[e.id]||['smile'];if(e.o.g.visible)eyeDo(e.o,L[k++%L.length]);eySt=setTimeout(f,4200+Math.random()*2600)};eySt=setTimeout(f,2300)}
+const EYS={ama:['smile','calm'],ass:['frown','calm'],bar:['frown','smile'],dru:['smile','calm'],nec:['frown','calm'],pal:['calm','smile'],sor:['smile','calm']};let eySt=0;
+function eyeSel(e){clearTimeout(eySt);let k=0;const f=()=>{if(!SEL.on||SEL.e!==e||!e.o)return;const L=EYS[e.id]||['smile'];if(e.o.g.visible)eyeDo(e.o,L[k++%L.length]);eySt=setTimeout(f,6500+Math.random()*4500)};eySt=setTimeout(f,2300)}

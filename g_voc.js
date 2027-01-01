@@ -1,6 +1,6 @@
 'use strict';
 /* 요괴의 말: 목소리 갈래(VO), 말풍선 글(BARK). 소리는 g_snd.js 의 vox 가 냄 */
-const VO={};for(const[v,L]of Object.entries({man:'bandit archb spear sand zeal enslv priest',wom:'bride succ',gho:'ghost frosth wraithf egg',gob:'fallen fshaman imp impsh imp5 exped spawnl puppet',und:'zombie skel skarch skmage mummy gmum drown oblv deathm scare tombg jangs',brd:'crow bat vulture inmyeon',bug:'spider scarab cent crab mosq vine frog',bst:'wolf boar tiger lizard jangsan bulgae turtle',big:'hulk minot siege venom corpser snowy bulga samdu iceg cowk vault'}))for(const k of L.split(' '))VO[k]=v;
+const VO={};for(const[v,L]of Object.entries({man:'bandit archb spear sand zeal enslv priest',wom:'bride succ',gho:'ghost frosth wraithf egg',gob:'fallen fshaman imp impsh imp5 exped spawnl puppet',und:'zombie skel skarch skmage mummy gmum drown oblv deathm scare tombg jangs',brd:'crow bat vulture inmyeon',bug:'spider scarab cent crab mosq vine frog',bst:'wolf boar tiger lizard jangsan bulgae turtle',big:'hulk minot siege venom corpser snowy bulga samdu iceg vault'}))for(const k of L.split(' '))VO[k]=v;
 /* g 알아챘을 때, t 싸우는 동안, d 쓰러질 때, w 주인공이 위태로울 때 */
 const BARK={
 man:{g:['웬 놈이냐!','저놈 잡아라!','가진 것 다 내놓아라!','여기가 어디라고!'],t:['물러서지 마라!','에워싸라!','겨우 그 정도냐?','목을 내놓아라!'],d:['으아악!','분하다…','네 이놈…!','어머니…'],w:['다 죽어 가는구나!','마무리해라!']},
@@ -19,15 +19,15 @@ grim:{g:'산 자는 이 문을 지날 수 없다',m:'명부가 네 이름을 부
 smith:{g:'네 넋은 좋은 쇠가 되겠구나',m:'불을 더 지펴라!',d:'망치가… 식는구나…',t:['두들겨 펴 주마!','뜨거울 때 쳐야지!']}};
 const voOf=u=>u.boss||BOSS_[u.k]?'boss':VO[u.k]||(u.M&&u.M.f==='b'?'bst':u.M&&u.M.f==='u'?'und':'man');
 /* 몸집이 크면 낮게, 작으면 높게 */
-const vox=(u,w,v=1)=>{const k=voOf(u),r=Math.pow(1/Math.max(.45,Math.min(2.6,(u.sc||1)/(k==='big'?1.4:k==='gob'?.75:1))),.32)*rf(.93,1.08);if(k==='boss')return sfx(w==='d'?'d_boss':w==='t'&&u.k==='mama'?'laughf':w==='t'&&/heuk|smith|grim/.test(u.k)?'laughm':'boss',v*(w==='t'?.55:1),u,r);if(w==='d'&&/^sk/.test(u.k))sfx('bone',v,u);sfx((w==='d'?'d_':'g_')+k,v,u,r)};
+const vox=(u,w,v=1)=>{if(mvVox(u,w,v))return;/* ??紐⑹껌???덉쑝硫?g_mvo.js */const k=voOf(u),r=Math.pow(1/Math.max(.45,Math.min(2.6,(u.sc||1)/(k==='big'?1.4:k==='gob'?.75:1))),.32)*rf(.93,1.08);if(k==='boss')return sfx(w==='d'?'d_boss':w==='t'&&u.k==='mama'?'laughf':w==='t'&&/heuk|smith|grim/.test(u.k)?'laughm':'boss',v*(w==='t'?.55:1),u,r);if(w==='d'&&/^sk/.test(u.k))sfx('bone',v,u);sfx((w==='d'?'d_':'g_')+k,v,u,r)};
 /* ── 말풍선 ── */
 const BUB=[];
-function bark(u,t,o={}){if(!u||!t||!inSight(u)||G.paused)return;const max=TUI?3:4;const old=BUB.find(b=>b.u===u);if(old)rmBub(old);else if(BUB.length>=max){if(!o.big)return;rmBub(BUB[0])}const e=document.createElement('p');e.textContent=t;if(o.big)e.className='big';$('bub').append(e);BUB.push({e,u,t:0,d:o.d||Math.min(3.4,1.3+t.length*.09)})}
+function bark(u,t,o={}){if(!u||!t||!inSight(u)||G.paused)return;const max=TUI?3:4;const old=BUB.find(b=>b.u===u);if(old)rmBub(old);else if(BUB.length>=max){if(!o.big)return;rmBub(BUB[0])}const e=document.createElement('p');e.textContent=t;if(o.big)e.className='big';$('bub').append(e);const s=mvSay(u,t,o);BUB.push({e,u,t:0,d:Math.max(o.d||Math.min(3.4,1.3+t.length*.09),s?Math.min(7,s+.4):0)});return s}
 function rmBub(b){const i=BUB.indexOf(b);if(i>=0)BUB.splice(i,1);b.e.remove()}
-const barkOf=(u,w)=>{if(u.boss||BOSSB[u.k]){const B=BOSSB[u.k];return!B?null:w==='t'||w==='w'?pick(B.t):B[w]}const B=BARK[voOf(u)],L=B&&(B[w]||B.t);return L?pick(L):null};
-function talkTo(u,w,v=.8,o){if(G.t<(G.tkT||0)&&!(o&&o.big))return 0;const t=barkOf(u,w);if(!t)return 0;G.tkT=G.t+rf(1.1,1.9);bark(u,t,o);if(!(o&&o.mute))vox(u,w==='d'?'d':w==='g'?'g':'t',v);return 1}
+const barkOf=(u,w)=>{const l=mvLine(u,w);if(l)return l;if(u.boss||BOSSB[u.k]){const B=BOSSB[u.k];return!B?null:w==='t'||w==='w'?pick(B.t):B[w]}const B=BARK[voOf(u)],L=B&&(B[w]||B.t);return L?pick(L):null};
+function talkTo(u,w,v=.8,o){if(G.t<(G.tkT||0)&&!(o&&o.big))return 0;const t=barkOf(u,w);if(!t)return 0;G.tkT=G.t+rf(1.1,1.9);if(!bark(u,t,o)&&!(o&&o.mute))vox(u,w==='d'?'d':w==='g'?'g':'t',v);return 1}
 /* 싸우는 동안 가끔 한마디씩 */
-function talkTick(dt){const s={};for(const b of BUB.slice()){b.t+=dt;const u=b.u;if(b.t>b.d||!G.m||(!u.dead&&!G.mobs.includes(u))||!inSight(u)){rmBub(b);continue}toScr(u.x,(u.y||0)+Math.min(3.9,(u.H||1.7)*(u.sc||1))+(u.dead?-.5:.25),u.z,s);if(s.b){b.e.hidden=true;continue}b.e.hidden=false;const w=b.w||(b.w=b.e.offsetWidth/2+6);b.e.style.transform=`translate(${Math.max(w,Math.min(innerWidth-w,s.x)).toFixed(1)}px,${Math.max(64,s.y).toFixed(1)}px) translate(-50%,-100%)`;b.e.style.opacity=Math.min(1,b.t*9,(b.d-b.t)*4)}
+function talkTick(dt){mvTick(dt);const s={};for(const b of BUB.slice()){b.t+=dt;const u=b.u;if(b.t>b.d||!G.m||(!u.dead&&!G.mobs.includes(u))||!inSight(u)){rmBub(b);continue}toScr(u.x,(u.y||0)+Math.min(3.9,(u.H||1.7)*(u.sc||1))+(u.dead?-.5:.25),u.z,s);if(s.b){b.e.hidden=true;continue}b.e.hidden=false;const w=b.w||(b.w=b.e.offsetWidth/2+6);b.e.style.transform=`translate(${Math.max(w,Math.min(SCW-w,s.x)).toFixed(1)}px,${Math.max(64,s.y).toFixed(1)}px) translate(-50%,-100%)`;b.e.style.opacity=Math.min(1,b.t*9,(b.d-b.t)*4)}
  if(G.town||G.paused||!G.H||G.H.dead)return;if((G.tkN=(G.tkN===undefined?3:G.tkN)-dt)>0)return;G.tkN=rf(1.8,4);const L=(G.act_||[]).filter(u=>u.wake&&!u.und&&!u.dead&&!(u.under0)&&inSight(u)&&dst(u,G.H)<13);if(!L.length)return;const B=L.find(u=>u.boss)||pick(L);talkTo(B,G.H.hp<G.S.mhp*.3?'w':'t',.7,B.boss?{big:1}:undefined)}
 const clearBub=()=>{while(BUB.length)rmBub(BUB[0])};
 /* 쓰러지는 몸이 맞은 쪽으로 튕겨 나감: 힘없이 주저앉지 않게 */

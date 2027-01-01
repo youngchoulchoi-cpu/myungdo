@@ -1,0 +1,20 @@
+window.RXU='http://127.0.0.1:47655/?n=';
+window.ldI=async n=>{const b=await(await fetch(RXU+n+'&t='+Date.now())).blob();return createImageBitmap(b)};
+window.put=async(n,c,q)=>{const b=await new Promise(r=>c.toBlob(r,n.endsWith('webp')?'image/webp':n.endsWith('jpg')?'image/jpeg':'image/png',q));await fetch(RXU+n,{method:'POST',body:await b.arrayBuffer()});return b.size};
+window.cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* 자홍 바탕을 벗김: 바탕에서 rad 안쪽만 섞인 빛깔을 풀어 줌 */
+window.keyO=async(n,rad)=>{const im=await ldI(n+'.png'),w=im.width,h=im.height,c=cv(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0);const D=x.getImageData(0,0,w,h),d=D.data,N=w*h;
+ let br=0,bg=0,bb=0;for(const p of[0,w-1,(h-1)*w,N-1]){br+=d[p*4]/4;bg+=d[p*4+1]/4;bb+=d[p*4+2]/4}const K=Math.min(br,bb)-bg;
+ const k=new Float32Array(N),ds=new Float32Array(N).fill(1e6);for(let i=0;i<N;i++){const r=d[i*4],g=d[i*4+1],b=d[i*4+2];k[i]=(Math.min(r,b)-g)/K;if(k[i]>.9&&Math.abs(r-br)<34&&Math.abs(b-bb)<34)ds[i]=0}
+ for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=y*w+X;if(X)ds[i]=Math.min(ds[i],ds[i-1]+1);if(y)ds[i]=Math.min(ds[i],ds[i-w]+1)}for(let y=h-1;y>=0;y--)for(let X=w-1;X>=0;X--){const i=y*w+X;if(X<w-1)ds[i]=Math.min(ds[i],ds[i+1]+1);if(y<h-1)ds[i]=Math.min(ds[i],ds[i+w]+1)}
+ for(let i=0;i<N;i++){if(ds[i]===0){d[i*4+3]=0;d[i*4]=d[i*4+1]=d[i*4+2]=0;continue}if(ds[i]>rad)continue;let a=1-Math.max(0,Math.min(1,k[i]));if(a<.06){d[i*4+3]=0;continue}for(let j=0;j<3;j++){const B=[br,bg,bb][j];d[i*4+j]=Math.max(0,Math.min(255,(d[i*4+j]-(1-a)*B)/a))}/* 가장자리 한 겹은 더 깎음 */a=ds[i]<=2?Math.max(0,(a-.25)/.75):Math.max(0,(a-.06)/.94);/* 남은 자홍 기운 */const r=d[i*4],g=d[i*4+1],b=d[i*4+2],m=Math.min(r,b)-g;if(m>0&&ds[i]<12){d[i*4]=r-m*.8;d[i*4+2]=b-m*(b>r+30?.25:.8)}d[i*4+3]=Math.round(a*255)}
+ x.putImageData(D,0,0);
+ /* 덩이 찾기 */const q=4,W=w/q|0,H=h/q|0,m=new Uint8Array(W*H);for(let y=0;y<H;y++)for(let X=0;X<W;X++){let s=0;for(let a=0;a<q;a++)for(let b=0;b<q;b++)if(d[((y*q+a)*w+X*q+b)*4+3]>90)s++;m[y*W+X]=s>3?1:0}
+ const L=new Int32Array(W*H),C=[];let id=0;for(let s=0;s<W*H;s++)if(m[s]&&!L[s]){id++;const Q=[s];L[s]=id;let n=0,x0=W,x1=0,y0=H,y1=0;while(Q.length){const p=Q.pop(),X=p%W,y=p/W|0;n++;x0=Math.min(x0,X);x1=Math.max(x1,X);y0=Math.min(y0,y);y1=Math.max(y1,y);for(let a=-2;a<3;a++)for(let b=-2;b<3;b++){const X2=X+b,y2=y+a;if(X2<0||y2<0||X2>=W||y2>=H)continue;const t=y2*W+X2;if(m[t]&&!L[t]){L[t]=id;Q.push(t)}}}C.push({id,n,x0:x0*q,y0:y0*q,x1:(x1+1)*q,y1:(y1+1)*q,ids:[id]})}
+ const mx=Math.max(...C.map(a=>a.n)),big=C.filter(a=>a.n>mx*(window.KT||.12)),sm=C.filter(a=>a.n<=mx*(window.KT||.12)&&a.n>2);for(const s of sm){let b=null,bd=1e9;for(const a of big){const dx=Math.max(0,a.x0-s.x1,s.x0-a.x1),dy=Math.max(0,a.y0-s.y1,s.y0-a.y1),e=Math.hypot(dx,dy);if(e<bd){bd=e;b=a}}if(bd<70)b.ids.push(s.id),b.x0=Math.min(b.x0,s.x0),b.x1=Math.max(b.x1,s.x1),b.y0=Math.min(b.y0,s.y0),b.y1=Math.max(b.y1,s.y1)}
+ /* 줄로 나눠 차례 매김 */big.sort((a,b)=>a.y0+a.y1-b.y0-b.y1);const R=[];for(const a of big){const l=R[R.length-1],cy=(a.y0+a.y1)/2;if(l&&cy<l.y1&&cy>l.y0){l.L.push(a);l.y1=Math.max(l.y1,a.y1)}else R.push({y0:a.y0,y1:a.y1,L:[a]})}const O=[];for(const r of R){r.L.sort((a,b)=>a.x0-b.x0);O.push(...r.L)}
+ return O.map(a=>{const x0=Math.max(0,a.x0-4),y0=Math.max(0,a.y0-4),x1=Math.min(w,a.x1+4),y1=Math.min(h,a.y1+4),o=cv(x1-x0,y1-y0),z=o.getContext('2d',{willReadFrequently:true});z.drawImage(c,-x0,-y0);const I=z.getImageData(0,0,o.width,o.height),S=new Set(a.ids);for(let y=0;y<o.height;y++)for(let X=0;X<o.width;X++){/* 이웃 덩이의 조각 지움 */const u=Math.min(W-1,(X+x0)/q|0),v=Math.min(H-1,(y+y0)/q|0),l=L[v*W+u];let z0=l&&!S.has(l);if(!l){z0=1;for(let a=-3;a<4&&z0;a++)for(let b=-3;b<4;b++){const p=(v+a)*W+u+b;if(p>=0&&p<W*H&&S.has(L[p])){z0=0;break}}}if(z0)I.data[(y*o.width+X)*4+3]=0}z.putImageData(I,0,0);return o})};
+window.SR={R1:5,R2:5,R3:5,C1:5,J1:5,C2:30,C3:5,W2:30,W3:30,A1:4,S1:5,G1:40,H1:30};
+window.P={};window.keyAll=async L=>{const o=[];for(const k of L){P[k]=await keyO(k,SR[k]);o.push(k+':'+P[k].map(c=>c.width+'x'+c.height).join(' '))}return o.join('\n')};1
+
+

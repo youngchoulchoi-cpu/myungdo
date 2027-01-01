@@ -10,3 +10,14 @@
 - 악기 녹음: VSCO 2 Community Edition (https://github.com/sgossner/VSCO-2-CE, CC0). 원본 녹음은 저장소에 넣지 않음.
 - 순서: 깃허브의 파일 목록(git/trees?recursive=1)을 vsco.json 으로 저장 → `python get.py vsco.json vsco` → `python inst.py vsco inst.pkl` → `python sfx.py mus` →
   `ffmpeg -i mus/sfx.wav -ac 1 -codec:a libmp3lame -q:a 4 snd/sfx.mp3`, `mus/sfx.json` → `snd/` → `node tools/mk.js`
+
+## 타격·피격 소리 (snd/hsd.mp3, g_hsd.js 안의 표)
+- 녹음 없이 hsd.py 가 빚음(물체의 울림·부서지는 알갱이·바람). 필요한 것: numpy scipy numba soundfile. 환경 변수 HSQ=.56 이 지금 크기(700KB 아래)
+- `python tools/snd/hsd.py 임시폴더` → snd/hsd.mp3 와 g_hsd.js 의 HSX 표가 함께 바뀜 → 묶기. 조각의 크기(dB)는 REG 표에서
+
+## 새 효과음 (snd/x_*.mp3, g_sfn.js)
+- 지금 게임이 쓰는 것. 몸에 닿는 소리(쇠·뼈·가죽·돌·불·얼음·벼락)는 fx.py·fx2.py 가 빚고, 그 밑에 북·나무·징 녹음을 섞음. 가락과 화음은 넣지 않음.
+- 녹음: VSCO 2 Community Edition, Versilian Studios(Sam Gossner, Simon Dalzell), https://github.com/sgossner/VSCO-2-CE, **CC0 1.0**. Percussion, Timpani, VSCO 1 drums 를 내려받아 저장소 밖에 둠. 원본은 저장소에 넣지 않음.
+- `VSCO=녹음폴더 python -I fx2.py 조각폴더` → `python -I pack.py 조각폴더 저장소`(snd/x_*.mp3 와 g_sfn.js 의 SFT 표가 바뀜) → 묶기. 크기(dB)는 fx2.py 의 REG 표.
+- 늘 쓰는 것은 x_core 한 장, 나머지는 이름마다 한 파일이라 드는 것만 받음. x_v_* 는 옛 모음(sfx.mp3)의 목소리를 그대로 떼어 낸 것.
+- sfx.mp3, hsd.mp3, SXI 는 x_core 를 못 받을 때의 대신. 다음 판까지 지우지 않음.

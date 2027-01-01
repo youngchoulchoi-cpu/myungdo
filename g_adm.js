@@ -35,7 +35,15 @@ function adStat(i){const H=G.H,r=rOf(hsk(i),skl(i)),g=adRing(),f=Math.max(.45,[0
 /* 전하 깎기와 번개 고리를 단추에 둔 도술사: 무리 한가운데로 순간이동. 생명이 넉넉할 때만 */
 function adDive(t,d,L){const H=G.H,m=G.m,i=adTele();if(i<0||d<3.5||d>12||G.town||AD.teleT>G.t||(AD.dvT||0)>G.t||H.hp<G.S.mhp*.7||!L.some(q=>hsk(q).k==='static')||!L.some(q=>hsk(q).k==='nova')||!skOk(i,1)||H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.3)return 0;
  const g=G.act_.filter(u=>!u.dead&&!u.und&&dst(u,t)<5);if(g.length<4)return 0;let x=0,z=0;for(const u of g)x+=u.x/g.length,z+=u.z/g.length;const p=m.ok(x,z,.4)?{x,z}:m.free(x,z,2);if(!p||!m.ok(p.x,p.z,.4)||m.dist(p)<0||doSk(i,p.x,p.z,null)!==1)return 0;H.cmd=H.path=H.adP=null;AD.teleT=G.t+.5;AD.dvT=G.t+3;AD.tT=.05;AD.st='한가운데로';return 1}
-function adPick(t,d){const c=G.c,L=adSlots();if(c.cls===6&&adDive(t,d,L))return -8;const see=G.m.los(G.H.x,G.H.z,t.x,t.z,0),A=[];let need=0;
+/* 이 적에게 이 기술이 얼마나 통하는지: [실제로 들어갈 피해, 그 비율 0~1]. i<0 은 그냥 때리기. 무기로 치는 기술은 무기 피해까지 함께 봄 */
+function adNet(i,t){const s=i<0?null:hsk(i),l=i<0?1:skl(i);if(s&&s.k==='static')return[1,Math.max(0,1-resOf(t,3)/100)];let D;try{D=!s||s.wd||isAtk(s.k)||s.arrow||s.jav||s.k==='aim'?wpnD(s,l,t):s.d?sdmg(s,l):null}catch(e){}if(!D)return[1,1];let a=0,b=0;EK.forEach((e,k)=>{const v=D[e]||0;a+=v;b+=v*Math.max(0,1-Math.max(0,resOf(t,k))/100)});return a>0?[b,b/a]:[1,1]}
+const adFr=(i,t)=>t.res&&Math.max(...t.res)>=80?adNet(i,t)[1]:1;
+/* 단추에 놓은 공격이 모두 안 통하는 적인지(고를 때 뒤로 미룸) */
+function adNo(t){if(!t.res||Math.max(...t.res)<95)return 0;const L=adSlots().filter(i=>{const s=hsk(i);return !ADG[s.k]&&!/^(aura|buff|tele|cry)$/.test(s.k)});return L.length>0&&L.every(i=>adFr(i,t)<=.05)}
+/* 단추에 놓은 공격이 모두 안 통할 때: 배워 둔 다른 기술 가운데 가장 잘 통하는 것. 멀면 -9, 없으면 -1 */
+function adAlt(t,d,see){const L=adSlots();let b=-1,bv=0;HERO[G.c.cls].sk.forEach((s,i)=>{if(!s||L.includes(i)||s.ps||!(skl(i)>0)||ADG[s.k]||/^(aura|buff|tele|cry|static|rush)$/.test(s.k)||!skOk(i,1)||AD.save&&G.H.mp-mpOf(s,skl(i))<AD.save)return;if(!s.d&&!s.wd&&!isAtk(s.k))return;const[v,f]=adNet(i,t);if(f>.2&&v>bv){bv=v;b=i}});
+ if(b<0)return -1;const s=hsk(b),me=/^(melee|charge|finish)$/.test(s.k)||s.k==='strafe'&&s.melee;return !me&&(!see||d>(ADN[s.k]||9))?-9:b}
+function adPick(t,d){const c=G.c,L=adSlots();if(c.cls===6&&adDive(t,d,L))return -8;const see=G.m.los(G.H.x,G.H.z,t.x,t.z,0),A=[];let need=0,imm=0;
  for(const i of L){const s=hsk(i);if(!s||s.ps||s.k==='tele'||!skOk(i,1))continue;
   /* 버프와 기운은 adBuff 가 맡음. 곧 다시 걸 버프의 기력(AD.save)은 남겨 둠 */
   if(s.k==='aura'||s.k==='buff'||AD.save&&G.H.mp-mpOf(s,skl(i))<AD.save)continue;
@@ -44,7 +52,10 @@ function adPick(t,d){const c=G.c,L=adSlots();if(c.cls===6&&adDive(t,d,L))return 
   if(s.k==='cry'&&d>rOf(s,skl(i))){need=1;continue}
   const g=ADG[s.k]||(s.k==='aim'&&s.cr?8:0);
   if(g){if((AD.cd[i]||0)>G.t)continue;if(s.k==='shift'&&(G.form||L.some(q=>hsk(q).form&&hsk(q).k!=='shift')&&!L.some(q=>hsk(q).k!=='shift'&&[s.form,'any'].includes(hsk(q).form))))continue;if(s.k==='corpse'&&!corpseAt(t.x,t.z,s))continue;if(!see||d>9)continue;return i}
+  if(s.k!=='cry'&&adFr(i,t)<=.05){imm++;continue}
   const me=/^(melee|charge|finish|rush)$/.test(s.k)||s.k==='strafe'&&s.melee,r=me?99:ADN[s.k]||9;if(!me&&(!see||d>r)){need=1;continue}if(s.k==='rush'&&d<3)continue;A.push(i)}
+ /* 단추의 공격이 모두 안 통함: 배운 다른 기술, 그것도 없으면 그냥 때리기, 그마저 안 통하면 다른 적으로 */
+ if(imm&&!A.length&&!need){const q=adAlt(t,d,see);if(q!==-1)return q;if(!adSkip(t)||!([4,6].includes(c.cls)&&!G.S.bow)&&adFr(-1,t)>.1)return -1;t.aX=G.t+30;AD.tg=null;G.H.cmd=G.H.path=null;return -8}
  if(A.length){
   const ranged=A.filter(i=>!(/^(melee|charge|finish)$/.test(hsk(i).k)&&!hsk(i).tele));
   let pool=d>3&&ranged.length?ranged:A;
@@ -70,7 +81,7 @@ function adPick(t,d){const c=G.c,L=adSlots();if(c.cls===6&&adDive(t,d,L))return 
  }
  return -1}
 /* 무엇을 주울지는 줍기 설정(g_lot.js)이 정함 */const adWant=d=>AD.full>G.t&&!d.i.gold&&bs(d.i).ty!=='pot'?0:ltWant(d);
-function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(!H||!m)return;if(AD.H!==H||AD.m!==m){AD.H=H;AD.m=m;AD.tg=AD.dr=AD.ex=null;AD.teleT=AD.evNext=AD.evUntil=0;AD.rs=0;AD.tT=AD.pT=AD.mT=AD.yT=AD.full=0;AD.cd={};AD.gT=G.t}
+function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(!H||!m)return;if(AD.H!==H||AD.m!==m){/* 인물을 바꾸면 시계(G.t)가 처음부터이므로 앞 인물이 적어 둔 막힌 길은 버림(안 그러면 갈 곳이 없다며 멈춤) */if(AD.H!==H){AD.bad={};AD.wS=null}AD.H=H;AD.m=m;AD.tg=AD.dr=AD.ex=null;AD.teleT=AD.evNext=AD.evUntil=0;AD.rs=0;AD.tT=AD.pT=AD.mT=AD.yT=AD.full=0;AD.cd={};AD.gT=G.t}
  if(H.dead){AD.st='쓰러짐';if(c.hc)return adSet(0,'한목숨 인물이라 자동 사냥을 끕니다');if(G.dieT>3&&!G.busy)revive();return}
  /* 사람이 직접 하면 양보 */if(INP.l||INP.r||INP.hk>=0||INP.tb||INP.kj||INP.joy||H.joy||H.cmd&&!H.cmd.au||!$('pick').hidden){AD.yT=G.t+1.2;AD.st='직접 조작';AD.gT=G.t;return}if(AD.yT>G.t)return;
  if(!G.town&&AD.pT<G.t&&(H.hp<S.mhp*.55||H.mp<S.mmp*.2)){const k=potPick();AD.pT=G.t+(k>=0?1.6:.6);if(k>=0)useBelt(k)}
@@ -86,11 +97,12 @@ function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(
   const required=u.boss===1||u.su&&/^boss[35]$/.test(m.A.kind);
   if(!required&&(dst(u,H)>3.5||d>5))continue
  }else if(AD.fm&&!adPrize(u,d)&&(dst(u,H)>3.5||d>5))continue;
- if(u===t)d-=4;if(d<bd){bd=d;b=u}}if(b!==t){if(H.cmd?.au)H.cmd=null;t=AD.tg=b;AD.gT=G.t;AD.gd=1e9;AD.gh=b?b.hp:0}}
+ if(u===t)d-=4;if(d<bd&&adNo(u))d+=7;if(d<bd){bd=d;b=u}}if(b!==t){if(H.cmd?.au)H.cmd=null;t=AD.tg=b;AD.gT=G.t;AD.gd=1e9;AD.gh=b?b.hp:0}}
  /* 다쳤고 둘레가 조용하면 잠깐 쉬어 채움(쉬면 4초 뒤부터 빨리 참) */if(!G.town){const q=H.hp/S.mhp;if(q<.35)AD.rs=1;else if(q>.75)AD.rs=0;if(AD.rs&&!H.po&&!G.act_.some(u=>!u.dead&&dst(u,H)<9&&(u.wake||dst(u,H)<5))){AD.st='쉬는 중';H.cmd=null;H.path=null;AD.gT=G.t;return}}
  /* 2. 떨어진 것: 코앞에 적이 없을 때만 */if(!t||dst(t,H)>5){let b=null,bd=AD.story?5:12;for(const d of G.drops){if(!adWant(d))continue;const l=Math.hypot(d.x-H.x,d.z-H.z);if(!AD.story&&l>4&&(d.i.gold||bs(d.i).ty==='pot'))continue;/* 파밍: 엽전과 물약은 발밑 것만 */if(l<bd&&(l<2||m.los(H.x,H.z,d.x,d.z,.3))){bd=l;b=d}}
   if(b){AD.st='줍는 중';if(AD.dr!==b){AD.dr=b;AD.dT=G.t+5}if(AD.dT<G.t){b.aX=G.t+60;return}if(bd<1.15){H.path=null;if(!adTake(b)){AD.full=G.t+30;b.aX=G.t+30}}else if(!H.path||H.adP!==b){H.adP=b;H.cmd=null;if(!goTo(b.x,b.z))b.aX=G.t+60}return}}
  if(t){const d=dst(t,H);/* 6초 동안 가까워지지도 다치지도 않으면 잠시 제쳐 둠 */if(d<AD.gd-.5||t.hp<AD.gh){AD.gd=Math.min(AD.gd,d);AD.gh=t.hp;AD.gT=G.t}if(G.t-AD.gT>6){t.aX=G.t+20;AD.tg=null;H.cmd=null;H.path=null;return}
+  /* 맞기는 해도 도로 아무는 적: 열흘 쳐도 안 쓰러지므로, 열 초에 생명 7% 도 못 깎으면 지나감(다시 만날 때마다 더 오래) */if(d<10&&adSkip(t)){if(AD.wS!==t){AD.wS=t;AD.wB=G.t;AD.wH=t.hp}else if(G.t-AD.wB>10){const ok=AD.wH-t.hp>t.mhp*.07;AD.wB=G.t;AD.wH=t.hp;if(!ok){t.aXn=(t.aXn||0)+1;t.aX=G.t+30*t.aXn;AD.tg=null;H.cmd=null;H.path=null;return}}}
   const walk=()=>{if(H.cmd||!H.path||H.adP!==t||(H.adT||0)<G.t){H.adP=t;H.adT=G.t+.5;if(d>10&&adTravel(t.x,t.z))return;if(!AD.D)adMap();if(!adGo(t.x,t.z)){t.aX=G.t+20;AD.tg=null}}};
   if(t.und||d>10){AD.st=d>10?'찾아가는 중':'싸우는 중';return walk()}AD.st='싸우는 중';if(H.cmd)return;const i=adPick(t,d);if(i===-8)return;if(i===-9)return walk();
   if(i===-1){if(adBow())return adSet(0,'화살이 떨어져 자동 사냥을 끕니다');if(S.bow&&!m.los(H.x,H.z,t.x,t.z,0))return walk()}H.cmd={k:'sk',i,tg:t,x:t.x,z:t.z,au:1};return}
@@ -104,6 +116,8 @@ function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(
  if(!e||bs_>=100){AD.st='갈 곳이 없음';AD.tT=1;for(const u of G.mobs)u.aX=0;return}
  const d=Math.hypot(e.x-H.x,e.z-H.z);if(AD.ex!==e){AD.ex=e;AD.eT=G.t+60}if(d<1.6){H.path=null;H.cmd=null;AD.vis[e.to]=(AD.vis[e.to]||0)+1;useObj(e);/* 막힌 문이면 한동안 다른 길 */if(!G.busy)AD.bad[m.A.id+e.to]=G.t+90;return}
  if(AD.eT<G.t){AD.bad[m.A.id+e.to]=G.t+90;AD.ex=null;return}if(adTravel(e.x,e.z))return;if(!H.path||H.adP!==e){H.adP=e;if(!adGo(e.x,e.z)){AD.bad[m.A.id+e.to]=G.t+30}}}
+/* 지나쳐도 되는 적인지: 우두머리와 이야기에 꼭 필요한 적은 끝까지 */
+const adSkip=u=>!u.boss&&!(AD.story&&u.su);
 /* ── 물약: 허리띠와 가방을 한데 셈 ── */
 function adPotN(id){const c=G.c;return [...c.belt,...c.inv].reduce((a,i)=>a+(i&&i.b===id?qn(i):0),0)}
 /* 같은 물약을 n개 뺌. 가방 것부터 빼고 허리띠는 빈칸 없이 아래로 당김 */

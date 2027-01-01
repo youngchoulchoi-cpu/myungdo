@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="604a3ac0c787">
-<meta name="gsum" content="a77aae9521fa6ea6">
+<meta name="ver" content="387d4996de57">
+<meta name="gsum" content="a67357d21b808856">
 <title>귀문: 저승이 열린 밤</title>
 <meta name="claude:search" content="귀문: 저승이 열린 밤은 조선을 배경으로 한 혼자 하는 3D 액션 롤플레잉 게임이다. 위에서 비스듬히 내려다보며 일곱 직업 가운데 하나로 다섯 고장을 돌고, 요괴를 물리쳐 장비와 룬을 모은다. 기술 210가지, 소켓과 룬말, 조화의 함, 용병, 세 가지 난이도가 있다. 어두운 조선 판타지 풍경이며 PC와 태블릿, 휴대전화에서 할 수 있다. 핵앤슬래시, 던전, ARPG.">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -18,7 +18,7 @@ html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--bone);fo
 button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--jade);outline-offset:1px}
 h1,h2{font-family:"Song Myung","Gowun Batang",serif;font-weight:400;line-height:1.2}
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-:root{--ic1:url(ui/ic_r.webp?v=e4a8cb3a);--ic4:url(ui/ic_p.webp?v=ae2ab565);--ic3:url(ui/ic_s.webp?v=9d500710);--icg:url(ui/ic_g.webp?v=426a2be7);--ic2:url(ui/ic_u.webp?v=dc7b1dc4)}
+:root{--ic1:url(ui/ic_r.webp?v=e4a8cb3a);--ic4:url(ui/ic_p.webp?v=dabdc1ea);--ic3:url(ui/ic_s.webp?v=9d500710);--icg:url(ui/ic_g.webp?v=426a2be7);--ic2:url(ui/ic_u.webp?v=dc7b1dc4)}
 .ic{display:block;background-image:url(ui/itemsa.webp?v=26fe4309);background-repeat:no-repeat;pointer-events:none}
 .no{color:#ef7a62}.dim{color:var(--dim)}.mg{color:#93a6ff}.q5{color:#5ad46a}.q6{color:#d3ac68}.q7{color:#ff9a3a}.gd{color:var(--gold)}
 /* 불러오기, 옮겨 가기 */
@@ -52,7 +52,7 @@ input[type=checkbox]{width:22px;height:22px;accent-color:var(--red)}input[type=r
 #names span,#fly b,.dl{position:absolute;left:0;top:0;white-space:nowrap;will-change:transform}
 #names span{font-size:14px;text-shadow:0 0 4px #000,0 1px 3px #000;color:#e2d6bc}#names .n_exit,#names .n_portal{color:#ffc190}#names .n_wp{color:#9cc8ff}#names .n_corpse{color:#ff8a78}#names .n_qobj{color:#ffe08a}
 #fly b{font-size:14px;font-weight:400;text-shadow:0 1px 3px #000}
-.dl{background:#0b0908c4;padding:0 7px;font-size:14px;line-height:20px}.dl:hover{background:#3a2a20}
+.dl{background:#0b0908c4;padding:0 7px;font-size:14px;line-height:20px;transition:none!important;contain:layout style paint}.dl:hover{background:#3a2a20}
 /* 작은 안내는 늘 큰 제목(#big, 높이 20%) 바로 아래. --bl 은 제목 줄 수의 절반 */#says{--bl:.68;position:absolute;left:50%;top:calc(var(--by,20%) + clamp(24px,4vw,42px)*var(--bl) + 8px);transform:translateX(-50%);text-align:center;width:90vw}#says p{text-shadow:0 1px 4px #000,0 0 8px #000;animation:in .2s}
 #big{position:absolute;left:50%;top:var(--by,20%);transform:translate(-50%,-50%);width:92vw;text-align:center;font:clamp(24px,4vw,42px)/1.25 "Song Myung",serif;text-shadow:0 2px 16px #000,0 0 3px #000;opacity:0}#big.on{animation:big 2.6s both}
 @keyframes big{0%{opacity:0;letter-spacing:.12em}14%,72%{opacity:1;letter-spacing:.02em}100%{opacity:0}}@keyframes in{from{opacity:0}}
@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse;margin:6px 0 10px}th{text-align:left;f
 .touch #bufs{top:calc(76px + var(--t))}.touch #pets{bottom:calc(176px*var(--s) + var(--b))}
 .any.touch #hot,.any.touch #bL,.any.touch #bR,.any.touch #ctx,.any.touch #joy,.any.touch #auto,.any.touch #ws{visibility:hidden}.any.touch #belt{right:auto;left:calc(10px + var(--l))}.touch .pn{bottom:calc(66px + var(--b))}.touch .pn.c{bottom:auto}
 .port.touch #belt{right:auto;left:calc(10px + var(--l));bottom:calc(176px*var(--s) + 10px + var(--b))}.port.touch #ws{right:auto;left:calc(10px + var(--l));bottom:calc(176px*var(--s) + 64px + var(--b))}.port.touch #auto{right:auto;left:calc(68px + var(--l));bottom:calc(176px*var(--s) + 64px + var(--b))}.port.touch #pets{bottom:calc(176px*var(--s) + 112px + var(--b))}.port.touch #ctx{right:calc(14px + var(--r));bottom:calc(var(--e) + 16px + var(--b))}.any.port.touch #belt{bottom:calc(10px + var(--b))}
-/* 기술 고르는 동안 어둠은 맵에만: 기능바·단추(#hud, z 10) 뒤에 깔아 단추는 그대로 밝게 */#hud::before{content:"";position:fixed;inset:0;z-index:-1;background:#0009;opacity:0;transition:opacity .16s;pointer-events:none}body:has(#pick:not([hidden])) #hud::before{opacity:1}body:has(#pick:not([hidden])) #joy{z-index:11}body:has(#pick:not([hidden])) :is(#names,#labs,#bub){opacity:.35}#pick{position:fixed;inset:0;z-index:45;background:none;display:grid;place-items:center}#pick>div{width:min(560px,94vw);max-height:88vh;overflow:auto;background:#1a1411;border:1px solid var(--ln);padding:14px 16px}#pick h3{font-size:19px;margin-bottom:10px}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.pg button{display:grid;justify-items:center;gap:4px;padding:8px 2px;background:#0b0908;border:1px solid var(--ln);min-height:88px}.pg i{display:block;width:52px;height:52px;background-repeat:no-repeat}.pg b{font-weight:400;font-size:13px;line-height:1.25}.pf{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}.pf button{min-height:44px;padding:0 16px;border:1px solid var(--ln);background:#2b211a}#pick button:active{border-color:var(--bone)}
+/* 기술 고르는 동안 어둠은 맵에만: 기능바·단추(#hud, z 10) 뒤에 깔아 단추는 그대로 밝게 */#hud::before{content:"";position:fixed;inset:0;z-index:-1;background:#0009;opacity:0;transition:opacity .16s;pointer-events:none}body.h_pk:not(#_) #hud::before{opacity:1}body.h_pk:not(#_) #joy{z-index:11}body.h_pk:not(#_) :is(#names,#labs,#bub){opacity:.35}#pick{position:fixed;inset:0;z-index:45;background:none;display:grid;place-items:center}#pick>div{width:min(560px,94vw);max-height:88vh;overflow:auto;background:#1a1411;border:1px solid var(--ln);padding:14px 16px}#pick h3{font-size:19px;margin-bottom:10px}.pg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.pg button{display:grid;justify-items:center;gap:4px;padding:8px 2px;background:#0b0908;border:1px solid var(--ln);min-height:88px}.pg i{display:block;width:52px;height:52px;background-repeat:no-repeat}.pg b{font-weight:400;font-size:13px;line-height:1.25}.pf{display:flex;gap:8px;margin-top:12px;justify-content:flex-end}.pf button{min-height:44px;padding:0 16px;border:1px solid var(--ln);background:#2b211a}#pick button:active{border-color:var(--bone)}
 @media(max-height:480px){.touch .pn{bottom:calc(6px + var(--b));top:calc(6px + var(--t))}.touch #mini{width:112px;height:66px}#title h1{font-size:64px}.cs img{aspect-ratio:1/1;object-position:50% 10%}.touch #nav{position:absolute;right:calc(100% + 6px);top:0;width:max-content}.touch #nav:not(.open){grid-template-columns:1fr}.any.touch #belt{visibility:hidden}}
 @media(max-width:759px){#says{--bl:1.32}#mini{width:104px;height:78px}#nav{flex-wrap:wrap;max-width:210px;margin-left:auto}.pn,.pn.w{left:0!important;right:0!important;width:100%;margin:0 auto;top:calc(4px + var(--t));bottom:calc(66px + var(--b))}.pn.c{left:3vw!important;right:3vw!important;width:auto;transform:none;bottom:auto}.two .pn.l{bottom:auto;height:calc(46vh - var(--t))}.two .pn.r{top:46vh}.two .p_inv .doll{display:none}.sk2{flex-direction:column;align-items:center}.skd{width:100%}.cs{grid-template-columns:repeat(4,1fr)}#title{align-items:flex-start;padding-left:18px;padding-right:18px}.port #foe{top:calc(82px + var(--t));left:calc(10px + var(--l));transform:none;width:min(230px,56vw);text-align:left}.port #foe~#bufs,.port #bufs{top:calc(136px + var(--t))}}
 /* 낮은 화면: 주인공을 가리지 않게 새 안내 두 줄만. 아주 좁은 화면: 오른쪽 지도·단추를 피해 왼쪽에 */
@@ -388,7 +388,7 @@ body:not(.touch) #nav button::after{left:-3px;top:-4px}
 @media(orientation:portrait) and (max-width:400px){#sel .smv{gap:4px;flex-wrap:nowrap}#sel .smv button{padding:0 7px;min-width:44px;font-size:13.5px}#sel .sfm .ck{font-size:14px}}
 @media(orientation:portrait) and (min-width:600px){#sel .scs button{height:104px}#sel .scs b{font-size:15px}#sel .spn{display:grid;grid-template-columns:1fr 320px;gap:24px;align-items:center;padding-top:14px}#sel .sin h2{font-size:32px}#sel .sin p{font-size:17px}#sel .sfm{grid-template-columns:1fr}#sel .snm,#sel #nerr{grid-column:1}#sel .sfm .go{width:100%}}
 #sel.ins{grid-template:"st" minmax(0,1fr) "mv" auto/minmax(0,1fr)}#sel.ins::before{opacity:0}#sel.ins .spn,#sel.ins .scs,#sel.ins .sib{display:none}#sel.ins .svw{display:flex}@media(prefers-reduced-motion:reduce){.sld i{animation-duration:4s}}
-body:has(#title.selon) #joy{display:none!important}
+body.h_sl:not(#_) #joy{display:none!important}
 #sel.bad .smv{visibility:hidden}
 /* 새 인물 화면 끝 */
 /* ══ 놀이 단추의 자리와 크기. 그림은 아래 「단추 한 벌」이 입힘 ══
@@ -463,7 +463,7 @@ body:not(.touch) #dg kbd,body:not(.touch) #bL::after,body:not(.touch) #bR::after
 #tok[data-k=chest] b::before{background-position:75% 0}#tok:is([data-k=exit],[data-k=portal]) b::before{background-position:25% 25%}#tok[data-k=shrine] b::before{background-position:50% 25%}#tok[data-k=well] b::before{background-position:75% 25%}#tok[data-k=wp] b::before{background-position:100% 25%}#tok[data-k=stash] b::before{background-position:0 50%}#tok[data-k=qobj] b::before{background-position:25% 50%}
 #tok.in b{animation:tokI .18s ease-out}#tok:active b{filter:brightness(1.5)}body:not(.touch) #tok b::after{content:'F';font-size:12px;opacity:.75}
 @keyframes tokI{from{opacity:0;transform:translateY(7px) scale(.9)}}@keyframes tokA{to{margin-bottom:-4px}}
-body:has(#pick:not([hidden])) #tok{opacity:0;pointer-events:none}
+body.h_pk:not(#_) #tok{opacity:0;pointer-events:none}
 /* ── 이야기 장면: 틀 없이 화면 전체. 왼쪽에 사람, 아래 어둠 위에 말과 대답 ── */
 body #pns .pn.p_talk{position:fixed;inset:0!important;width:auto!important;height:auto!important;max-width:none;max-height:none!important;margin:0;padding:0;transform:none;background:none;border:0;border-image:none;box-shadow:none;filter:none;animation:none;overflow:hidden}
 #pns .pn.p_talk::before,#pns .pn.p_talk::after{content:"";position:absolute;inset:0;z-index:0;border:0;border-image:none;box-shadow:none;pointer-events:none;background:linear-gradient(0deg,#070504f5 0,#070504ee 26%,#07050488 46%,#07050400 68%)}#pns .pn.p_talk::after{display:none}
@@ -483,7 +483,7 @@ body #pns .pn.p_talk{position:fixed;inset:0!important;width:auto!important;heigh
 #pns .p_talk .op em{color:#eec57f;font-size:15px}#pns .p_talk .op .rw span{color:#ffd77f}#pns .p_talk .op .rw::before{background:#ffe08a;box-shadow:0 0 12px 3px #ffb03c}#pns .p_talk .op .j2{opacity:.55}#pns .p_talk .op .j1 em{color:#ffd77f}#pns .p_talk .op .bye span{color:#b9ab93}#pns .p_talk .op .bye::before{background:#877660;box-shadow:none}
 #pns .p_talk .xx{z-index:3;right:calc(14px + var(--r));top:calc(14px + var(--t))}
 #pns .p_talk .in .por{animation:tkP .42s cubic-bezier(.2,.8,.3,1) both}#pns .p_talk .in .tt{animation:tkT .36s .06s ease-out both}@keyframes tkP{from{opacity:0;transform:translateX(-36px) scale(.97)}}@keyframes tkT{from{opacity:0;transform:translateY(18px)}}
-body:has(.p_talk) #hud>:not(#says):not(#big),body:has(.p_talk) :is(#names,#labs,#fly,#tok,#joy){opacity:0!important;pointer-events:none!important}
+body.h_tk #hud>:not(#says):not(#big),body.h_tk :is(#names,#labs,#fly,#tok,#joy){opacity:0!important;pointer-events:none!important}
 @media(orientation:portrait){#pns .pn.p_talk::before{background:linear-gradient(0deg,#070504fa 0,#070504f2 40%,#07050490 56%,#07050400 76%)}#pns .p_talk .por{left:50%;bottom:auto;top:calc(5vh + var(--t));height:min(62vh,150vw);margin-left:calc(min(62vh,150vw)*-.47)}#pns .p_talk .tt{left:calc(20px + var(--l));right:calc(20px + var(--r));width:auto;max-width:620px;margin:0 auto;bottom:calc(20px + var(--b))}#pns .p_talk .op{max-height:31vh}}
 @media(orientation:portrait) and (max-width:520px){#pns .p_talk h2{font-size:28px}#pns .p_talk .line{font-size:18px}#pns .pn.p_talk .op button:not(.it):not(.sk):not(.xx):not(.go):not(.pl){font-size:17px}}
 @media(orientation:landscape){#pns .pn.p_talk::before{background:linear-gradient(0deg,#070504f5 0,#070504d8 30%,#07050466 60%,#07050400 88%),linear-gradient(90deg,#07050400 34%,#070504b8 50%,#070504b0 82%,#07050466)}}
@@ -731,6 +731,6 @@ body:not(.touch) #hot .sb kbd{left:-4px;top:-7px}
 <div id="veil" hidden><h2 id="vn"></h2><div class="bar"><i id="vb"></i></div></div>
 <div id="load"><h1>귀문</h1><p class="lsub">저승이 열린 밤</p><div class="bar"><i id="ldb"></i></div><p id="ldt">불러오는 중</p></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');window.ERRS=[];ERRS.push=function(e){if(this.length>49)this.shift();return Array.prototype.push.call(this,e)};addEventListener('error',e=>ERRS.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>ERRS.push('P '+(e.reason&&e.reason.stack||e.reason)));</script>
-<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=92b15e35"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=720998e6"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=fe2dc428"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=efeb9102"></script>
+<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=92b15e35"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=720998e6"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=fe2dc428"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=65f7e9d7"></script>
 </body>
 </html>

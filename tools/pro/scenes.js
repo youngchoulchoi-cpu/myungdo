@@ -20,13 +20,15 @@ let SPG;const spear=(x,z,a,b,fl)=>{const g=new T.Group(),W=new T.MeshStandardMat
 /* 가까이 지나가는 솔가지·풀: 초점 밖의 검은 그늘 */
 const card=(f,x,y,z,w,h,c=.05,ry=0)=>{const q=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map:new T.TextureLoader().load('ui/'+f),transparent:true,alphaTest:.35,color:new T.Color(c,c,c*1.1),side:T.DoubleSide,fog:false}));q.position.set(FM.o.x+x,y,FM.o.z+z);q.rotation.z=ry;sc.add(q);FM.X.push(q);return q};
 const scat=(n,x0,x1,z0,z1,gap)=>{const L=[];for(let k=0;k<n*40&&L.length<n;k++){const x=rr(x0,x1),z=rr(z0,z1);if(L.every(a=>Math.hypot(a[0]-x,a[1]-z)>gap))L.push([x,z])}return L};
-const mob=(K,n,x0,x1,z0,z1,gap,an,sp,ry=0)=>scat(n,x0,x1,z0,z1,gap).map(([x,z])=>{const u=FM.foe(K[Math.random()*K.length|0],x+FM.o.x-G.H.x,z+FM.o.z-G.H.z,ry+rr(-.18,.18),an,sp);u.sc=(u.sc||1)*rr(.88,1.14);u.sw=rr(.8,1.2);u.tint=[rr(.3,.6),rr(.3,.55),rr(.3,.5),rr(0,.22)];u.tn=u.tint;return u});
+const mob=(K,n,x0,x1,z0,z1,gap,an,sp,ry=0)=>scat(n,x0,x1,z0,z1,gap).map(([x,z])=>{const u=FM.foe(K[Math.random()*K.length|0],x+FM.o.x-G.H.x,z+FM.o.z-G.H.z,ry+rr(-.18,.18),an,sp);u.sc=(u.sc||1)*rr(.88,1.14);u.sw=rr(.8,1.2);u.tint=[.12,.11,.10,rr(0,.28)];u.tn=u.tint;return u});
 /* 마을 사람: 마을 밖 땅에서도 그리도록 제 목록으로 */
 const FK=()=>FM.folk||(FM.folk=[]);
 if(!window.FMb){window.FMb=1;const f=drawUnits;drawUnits=function(dt){const t=G.town,m=G.m.folk,ob=G.m.objs;const L=FM.folk;if(L&&L.length){G.m.folk=L;G.m.objs=[];const g0=G.town;try{G.town=1;f(dt)}finally{G.town=g0;G.m.folk=m;G.m.objs=ob}}else f(dt)}}
-const folk=async(n,x0,x1,z0,z1,gap,ry,an='run')=>{const V={npc_f:NPCM.f,npc_m:NPCM.m,npc_e:NPCM.e,npc_j:NPCM.j},K=['npc_f','npc_m','npc_f','npc_e','npc_m','npc_j'];for(const k in V)await crowdOf(k,V[k]);FM.folk=scat(n,x0,x1,z0,z1,gap).map(([x,z],i)=>({x:FM.o.x+x,z:FM.o.z+z,ry:ry+rr(-.22,.22),sc:rr(.86,1.05),an,at:rr(0,2),anS:rr(.9,1.25),k:K[i%6],v:rr(3.1,4.2),tint:[[1,.94,.84],[.78,.84,.95],[.84,.95,.82],[.98,.9,.82],[.74,.7,.68],[.95,.95,1]][(i*5+(i/6|0))%6].map(v=>v*.6).concat(.10)}));return FM.folk};
-const go=(L,dt,v=1)=>{for(const u of L){if(u.an==='die'||u.stop)continue;u.x+=Math.sin(u.ry)*dt*(u.v||v)*(u.sw||1);u.z+=Math.cos(u.ry)*dt*(u.v||v)*(u.sw||1)}};
-/* 불: 프레임마다 부름 */
+const FB='heal0 cart1 gamb1 smith2 heal1 gamb0 elder heal4 cart0 gamb2 heal2 smith0'.split(' ');
+const folk=async(n,x0,x1,z0,z1,gap,ry,an='run',K=FB)=>{for(const k of K)await crowdOf('npc_'+k,NPCM[k]);FM.folk=scat(n,x0,x1,z0,z1,gap).map(([x,z],i)=>({x:FM.o.x+x,z:FM.o.z+z,ry:ry+rr(-.16,.16),sc:rr(.96,1.03),an,at:rr(0,2),k:'npc_'+K[i%K.length],fk:'npc_'+K[i%K.length],v:rr(4.0,4.9),tint:0}));return FM.folk};
+/* 발이 미끄러지지 않게: 나아가는 빠르기에서 발놀림 빠르기를 셈 */
+const stp=(u,v)=>{const s=(u.sc||1);if(u.an==='run')u.anS=Math.max(.55,v/((u.M&&u.M.m.t==='beast'?6:4.6)*s));else if(u.an==='walk')u.anS=Math.max(.3,v/(1.5*s))};
+const go=(L,dt,v=1)=>{for(const u of L){if(u.an==='die'||u.stop)continue;const w=(u.v||v)*(u.sw||1);stp(u,w);u.x+=Math.sin(u.ry)*dt*w;u.z+=Math.cos(u.ry)*dt*w}};/* 불: 프레임마다 부름 */
 const AC={};const ev=(id,dt,gap)=>{AC[id]=(AC[id]||0)+dt;if(AC[id]>=gap){AC[id]%=gap;return 1}return 0};
 const burn=(x,y,z,k,dt,c,w=.5)=>{const o=hx(),id=x+'_'+z;if(ev(id,dt,.045))VFX.fire(o.x+x+rr(-w,w),y,o.z+z+rr(-w*.5,w*.5),{s:k*rr(.7,1.1),n:1,r:.12*k,up:1.5*k,life:rr(.6,1),c});if(!c&&ev(id+'s',dt,.16))VFX.smoke(o.x+x+rr(-w,w),y+k*1.3,o.z+z,{s:k*.9,n:1,r:.3,up:1.7,life:2.6,al:.5,c:0x2a2623});if(ev(id+'m',dt,.10))VFX.sparks(o.x+x+rr(-w,w),y+k*.5,o.z+z,{n:1,up:3,v:.7,g:-.8,life:1.8,w:.011,c})};
 const fl=(t,s=0)=>.82+.13*Math.sin(t*9.1+s)+.08*Math.sin(t*17.3+s*2.1)+.06*Math.sin(t*31+s*3.3);
@@ -161,14 +163,14 @@ A('s17_flee',{hide:1,d:3.1,pl:{...VILL},air:'ember',
  cam:t=>C2(t,3.1,{p:[-1.1,1.0,4.6],l:[.1,1.35,-4],v:36,f:[0,1.2,-1],a:.028,r:-2,h:2.4},{p:[-.8,1.05,5.5],l:[.1,1.3,-3]},0),
  L:t=>({...moon(.5),h:0,k:[0,4,-15,0xffa060,15*fl(t),75,0,.8,-2],r:[-3,1.8,4,0xc4ccdc,.6,60,0,1,-1],p:[[-4.8,2.6,-9,FI,4*fl(t),12],[5,2.6,-10,FI,4*fl(t,3),12]]})});
 A('s18_cry',{hide:1,d:3.1,pl:{...VILL,x:-3},air:'ember',
- async set(){const L=await folk(5,-3.8,3.8,-6,-3,1.5,0);Object.assign(L[0],{k:'npc_f',x:FM.o.x-.1,z:FM.o.z-1.6,v:3.2,ry:.05,sc:1,tint:[1,.96,.9,0]});FM.wo=L[0];mob(['zombie','hulk','zombie','fallen','skel'],12,-4.5,4.5,-10,-6,1.1,'run',.8).forEach(u=>u.v=2.7)},
+ async set(){const L=await folk(6,-3.8,3.8,-9,-5.4,1.5,0);Object.assign(L[0],{k:'npc_heal0',fk:'npc_heal0',x:FM.o.x-.1,z:FM.o.z-3.4,v:4.3,ry:.03,sc:1});FM.wo=L[0];mob(['zombie','hulk','zombie','fallen','skel'],12,-4.5,4.5,-14,-9.5,1.1,'run',.8).forEach(u=>u.v=rr(3.6,4.4))},
  tick(t,dt){go(FM.folk,dt,3.4);go(G.mobs,dt,2.7);ember(dt,3,-4,4)},
  cam:t=>{const z=FM.wo.z-FM.o.z,x=FM.wo.x-FM.o.x;return{p:[x+.85,1.2,z+3.1],l:[x-.1,1.25,z],v:30,f:[x,1.35,z+.1],a:.030,r:2.5,h:3.2}},
  L:t=>{const z=FM.wo.z-FM.o.z;return{...moon(.5),h:0,k:[-2.4,3.2,z-3.5,0xffa060,6*fl(t),50,0,1.2,z],r:[2,1.7,z+2.6,0xffcfa4,.42*fl(t,2),50,0,1.3,z],p:[[-4,2.4,z-5,FI,3*fl(t),11]]}}});
 
 /* ═══ 19·20. 거슬러 오르는 자 ═══ */
 A('s19_against',{cls:2,d:4,pl:{...VILL,b:1.1},ry:Math.PI,air:'ember',
- async set(){await FM.gear('w_axe','w_axe');G.H.z+=1.6;const L=await folk(17,-5,5,-15,.5,1.35,0);for(const u of L)if(Math.abs(u.x-G.H.x)<.95)u.x+=u.x<G.H.x?-1:1},
+ async set(){await FM.gear('w_axe','w_axe');G.H.z+=1.6;const L=await folk(17,-5,5,-15,.5,1.35,0);for(const u of L){const d=u.x-G.H.x;if(Math.abs(d)<1.5)u.x=G.H.x+(d<0?-1:1)*rr(1.5,2.4);u.ry=(u.x-G.H.x)*.05}},
  tick(t,dt){const H=G.H;H.z-=dt*1.4;FM.spd=1.6;go(FM.folk,dt,3.4);ember(dt,4,-8,2)},
  cam:t=>{const z=G.H.z-FM.o.z;return C2(t,4,{p:[.75,.85,z+4.3],l:[0,1.5,z-4],v:34,f:[0,1.4,z],a:.028,r:-1},{p:[.35,.95,z+3.5],l:[0,1.55,z-4]},0)},
  L:t=>{const z=G.H.z-FM.o.z;return{...moon(.6),h:0,k:[0,4.5,-16,0xffa060,18*fl(t),70,0,1,0],r:[-3,3,z+2,0xc4d0e6,.8,45,0,1.3,z],p:[[-5,2.6,-11,FI,4*fl(t),12],[5,2.6,-12,FI,4*fl(t,3),12]]}}});
@@ -181,8 +183,7 @@ A('s20_hero',{cls:2,d:4,pl:{...VILL,x:2},ry:0,air:'ember',
 /* ═══ 21~27. 일곱 사람의 기술 ═══ */
 const die_=u=>{if(u.dead)return;u.hp=0;die(u,G.H)};
 const near_=(x,z,r)=>G.mobs.filter(u=>!u.dead&&Math.hypot(u.x-x,u.z-z)<r),by=H=>(a,b)=>dst(a,H)-dst(b,H);
-const charge_=(dt,v=2.6)=>{const H=G.H;for(const u of G.mobs){if(u.hitT>0)u.hitT-=dt;u.tint=u.tn;if(u.dead){u.dt=(u.dt||0)+dt;continue}const d=Math.hypot(u.x-H.x,u.z-H.z);u.ry=Math.atan2(H.x-u.x,H.z-u.z);if(d>1.7){u.an='run';u.x+=(H.x-u.x)/d*dt*v*(u.sw||1);u.z+=(H.z-u.z)/d*dt*v*(u.sw||1)}else u.an='atk'}};
-const KEY=(t,x,y,z,c=0xffd6b0,i=.6)=>[x,y,z,c,i*fl(t),50,0,1.5,0],RIM=(x=-2.2,c=0xd8e4ff,i=4)=>[x,3.1,-2.4,c,i,44,0,1.4,0];
+const charge_=(dt,v=2.6)=>{const H=G.H;for(const u of G.mobs){if(u.hitT>0)u.hitT-=dt;u.tint=u.tn;if(u.dead){u.dt=(u.dt||0)+dt;/* 맞은 쪽으로 밀리며 쓰러짐 */const k=Math.max(0,1-u.dt/.55);if(k){const d=Math.hypot(u.x-H.x,u.z-H.z)||1;u.x+=(u.x-H.x)/d*dt*4.2*k*(u.sw||1);u.z+=Math.min(0,(u.z-H.z)/d)*dt*4*k}u.anS=1.5;continue}const d=Math.hypot(u.x-H.x,u.z-H.z);u.ry=Math.atan2(H.x-u.x,H.z-u.z);if(d>1.7){const w=v*(u.sw||1);u.an=w>2.4?'run':'walk';stp(u,w);u.x+=(H.x-u.x)/d*dt*w;u.z+=(H.z-u.z)/d*dt*w}else{u.an='atk';u.anS=1}}};const KEY=(t,x,y,z,c=0xffd6b0,i=.6)=>[x,y,z,c,i*fl(t),50,0,1.5,0],RIM=(x=-2.2,c=0xd8e4ff,i=4)=>[x,3.1,-2.4,c,i,44,0,1.4,0];
 A('s21_ama',{cls:0,d:3.4,pl:{...PINE,x:-1},ry:1.15,air:'rain',
  async set(){await FM.gear('bow');mob(['zombie','fallen','skel'],9,6,11,.4,3.4,1.1,'run',1)},
  tick(t,dt){charge_(dt,1.6);if(t>.15&&!FM.c1){FM.c1=1;FM.cast(8,6.5,2.0)}FM.gaze(0,0)},

@@ -52,7 +52,7 @@ function moLayer(o,sp,dt){const H=G.H,me=H&&o===H.o,B=o.bones;if(!B.hips||!B.spi
   const a=V(D*(.36-.06*f),y-.3+(v?.34:.16)*f,.2-.05*f).lerp(V(D*.17,y-.12+j,.68),th),bw_=me&&G.S.bow,c=V(-D*.24,y-.42+.16*f,.3-.05*f).lerp(V(-D*.14,y-.2+j,v?.6:.46),th);if(bw_)a.set(D*.34,y-.52,.26);reach2(o,'upper_arm'+up,'forearm'+up,'hand'+up,a,V(D,-.8,-.3),cw);wpAim(o,up,bw_?V(D*.1,1,.25):V(D*.25*(1-th),1,-.25+.85*th),cw*.9);reach2(o,'upper_arm'+oth,'forearm'+oth,'hand'+oth,c,V(-D,-.8,-.3),cw);wrist(o,'hand'+oth,cw*.6)}
  /* 시선 */const ly=o.ly-(lw>.02?0:0);bend(o,'neck',(o.le*-.35+br*.6-(wx*.4)+o.lp*.4+.09*sk_)*w-fx*.3,(ly*.3-wy*.35)*w-fy*.3,-(wz*.4)*w-fz*.3);bend(o,'head',(o.le*-.35+br*.5-(wx*.4)+o.lp*.6)*w-fx*.2,(ly*.42-wy*.4)*w-fy*.3+(lw>.02?(up==='L'?1:-1)*.55*lw:0),(hx*-1.5-wz*.3)*w-stS*.03*wk)}
 {const f=anim;anim=function(o,sp,t,dt){moUndo(o);if(o.ht!==undefined)o.ht+=dt;warp(o);o.pd=o.dead&&OPT.mo!==0&&!o.opt.low&&o.bones.spine003&&o.bones.handL?1:0;f(o,sp,t,dt);if(OPT.mo===0||o.opt.low)return;try{moSave(o);if(o.pd)dieHero(o,dt);else{o.dt_=undefined;moLayer(o,sp,dt)}}catch(e){fxErr(e)}skinUp(o)}}
-{const f=resetAnim;resetAnim=function(o){moUndo(o);o.dt_=undefined;o.pd=0;o.hk=o.ht=o.vy=undefined;o.sp={};f(o)}}
+{const f=resetAnim;resetAnim=function(o){moUndo(o);o.dt_=undefined;o.pd=0;o.hk=o.ht=o.vy=undefined;/* 시전·활쏘기 도중에 끊기면 때를 모르는 채 팔을 뻗어 팔이 사라졌음 */o.sw_=o.cw_=0;o.sp={};f(o)}}
 /* 맞으면 맞은 쪽 반대로 휘청 */
 {const f=heroFx;heroFx=function(D,src,tot,o){f(D,src,tot,o);const H=G.H,q=H.o;if(!q||!src||src.x===undefined)return;const a=angD(H.ry,Math.atan2(H.x-src.x,H.z-src.z)),k=Math.min(4.2,1.2+tot/G.S.mhp*14);kick(q,'fx',Math.cos(a)*k);kick(q,'fz',-Math.sin(a)*k);kick(q,'fy',rf(-1,1)*k*.7);kick(q,'dip',-k*.16)}}
 /* 여러 번 치는 기술은 칠 때마다 새로 휘두름 */

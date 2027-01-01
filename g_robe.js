@@ -1,7 +1,7 @@
 'use strict';
 /* 비단 자락과 장신구. 여자는 겹쳐 여미는 긴 치마, 남자는 앞이 트인 철릭 자락.
    천은 골반에 매단 알갱이 그물로 셈하고(관성·바람·다리 충돌), 화면에는 두 배로 촘촘히 이어 그림. 망토(cape.js)도 여기서 셈함 */
-const RBC={ama:[0x2c4a80,0x6f8fc0],ass:[0x5a2a5e,0xb070a0],bar:[0x7a2e1e,0xc07a4c],dru:[0x2f6048,0x8ab078],nec:[0x34384a,0x8088a0],pal:[0x8a5a22,0xd0a050],sor:[0x862430,0xe08070]},
+/* 옷자락 색은 직업 고르는 그림(ui/h_*.webp)의 옷과 같게 */const RBC={ama:[0x1f3f8c,0x6f8fc0],ass:[0x40205e,0x9a70c0],bar:[0x2a2220,0xa05a3c],dru:[0x1f4a38,0x8ab078],nec:[0x16171d,0x58c080],pal:[0x53565e,0xb08048],sor:[0x1c6468,0x9fe0d8]},
  rbV=V(),rbV2=V(),rbM=new T.Matrix4(),rbI=new T.Matrix4();
 /* 골반 높이에서 몸 둘레를 각도마다 재어 천이 살에 묻히지 않게 함(처음 자세에서 한 번) */
 function rbMeasure(o,M){const A=36,out=[];for(let j=0;j<5;j++)out.push(new Float32Array(A).fill(.05));const hy=o.bones.hips.matrixWorld.elements[13],tk=(q)=>{const g=q.geometry,p=g.attributes.position,n=p.count,st=n>9000?3:1;for(let i=0;i<n;i+=st){rbV.fromBufferAttribute(p,i);q.boneTransform(i,rbV);rbV.applyMatrix4(q.matrixWorld).applyMatrix4(M);const y=rbV.y;if(y>.16||y<-.34)continue;const j=clamp(Math.round((.12-y)/.11),0,4),r=Math.hypot(rbV.x,rbV.z);if(r>.31)continue;const a=((Math.round(Math.atan2(rbV.x,rbV.z)/TAU*A)%A)+A)%A;out[j][a]=Math.max(out[j][a],r)}};for(const q of o.mg||[])if(q.isSkinnedMesh)tk(q);

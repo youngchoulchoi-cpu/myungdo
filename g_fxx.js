@@ -57,3 +57,23 @@ function misFx(m,dt){m.ft_=(m.ft_||0)+dt;const g=Q<1?.055:.03;if(m.ft_<g)return;
 /* 무기를 휘두른 자국은 띠 셰이더를 바꿔 쓴 것이라 따로 준비해야 첫 칼질에서 멈칫하지 않음. fxWT 는 준비한 셰이더가 버려지지 않게 붙들어 둠 */
 let fxW=0,fxWT=null;function fxWarm(){if(fxW)return;fxW=1;const g=new T.Group(),ms=Object.keys(FXK).map(k=>fxS(k,0xffffff,k==='circ'?{map:circT}:k==='crack'?{map:crackT}:{}));ms.push(fxM(0xffffff));{const o={},t=trailFor(o,0xffffff);trails.splice(trails.indexOf(t),1);sc.remove(t.m);fxWT=t.m.material}for(const m of[...ms,fxWT]){const o=new T.Mesh(m.defines&&m.defines.RB?ribG(4,1):flat,m);o.frustumCulled=false;o.layers.enable(1);g.add(o)}splat(0,0,.01,0);g.position.y=-60;sc.add(g);R.compile(sc,cam);try{gRender()}finally{sc.remove(g)}for(const m of ms)freeM(m)}
 {const f=enter;enter=async function(...a){const r=await f(...a);try{fxWarm()}catch(e){fxErr(e)}return r}}
+/* ── 구를 때 바닥에서 이는 것 ── 바닥마다 다름: 흙 먼지, 젖은 땅 흙탕, 숲 낙엽, 눈가루, 얼음 조각, 돌바닥 잔먼지, 재와 불티, 물가 물보라 */
+const RGK={dry:'sand',tomb:'sand',moor:'damp',grave:'dirt',cave:'dirt',pine:'leaf',marsh:'mud',swamp:'mud',hell:'ash',lava:'emb',snow:'snow',ice:'ice',jail:'stone',temple:'stone',ruin:'wet',void:'stone'},
+ rgK=(x,z)=>{const m=G.m,th=m.thm;if(th.liq)for(const[a,b]of[[0,0],[1,0],[-1,0],[0,1],[0,-1]])if(m.at(x+a*.9,z+b*.9)===2)return th.lava?'emb':'wat';return RGK[thKey(th)]||'dirt'};
+/* s: 0 차고 나감, 1 어깨가 닿음, 2 일어서며 미끄러짐 */
+function rollFx(s,dx,dz){const H=G.H;if(!H||!G.m)return;const x=H.x,z=H.z,y=hgt(x,z),k=rgK(x,z),bk=s===2?-.7:1,th=G.m.thm,/* 장면 밝기에 맞춤: 밤과 굴속에서 먼지만 환하지 않게 */lm=th.day?.9:th.in?.42:.52,C_=new T.Color(),dim=(c,q=1)=>{C_.set(c);return C_.multiplyScalar(lm*q).getHex()},N=n=>s===3?(Math.random()<.75?1:0):Math.ceil(n*Q*(s===1?1:.7)),
+ cl=(n,c,l,sz,up=.35,sp=1)=>{for(let i=0,e=N(n);i<e;i++){const a=rf(-.45,.45);part(x+a*dz*1.3+rf(-.2,.2),y+sz*.22,z-a*dx*1.3+rf(-.2,.2),(-dx*rf(.2,1.1)*bk+a*dz*2)*sp,rf(.1,.5)*up,(-dz*rf(.2,1.1)*bk-a*dx*2)*sp,rf(.8,1.5)*l,rf(.8,1.5)*sz,dim(c,rf(.82,1.1)),-.05,2.9,3);ptD[pI*4+2]=0;ptA[pI*4+3]*=.5}},
+ bit=(n,C,sz,v,g=9,l=.5)=>{for(let i=0,e=N(n);i<e;i++){const a=rf(-1,1);part(x+a*.3*dz,y+.07,z-a*.3*dx,(-dx*rf(.3,1)*bk+a*dz)*v,rf(.5,1.1)*v*.8,(-dz*rf(.3,1)*bk-a*dx)*v,rf(.7,1.1)*l,rf(.6,1.2)*sz,dim(C[i%C.length],1.15),g,.9,0);ptD[pI*4+2]=0}};
+ if(k==='sand'){cl(9,0xb99c6c,1,.42,.55);bit(5,[0x8a6c40,0xa88a58],.05,1.6)}
+ else if(k==='dirt'){cl(7,0x85735c,.85,.36,.42);bit(4,[0x4a3c2c,0x6a5842],.05,1.6)}
+ else if(k==='damp'){cl(4,0x6e6456,.6,.28,.26);bit(6,[0x3a3024,0x544836],.055,1.7)}
+ else if(k==='mud'){bit(10,[0x2e2a1c,0x463e28,0x5c6a5a],.065,2);cl(2,0x56604e,.5,.24,.2)}
+ else if(k==='leaf'){cl(4,0x6c6450,.7,.3,.3);bit(9,[0x8a5a2a,0x6a7a34,0xa07030,0x54602c],.075,1.7,2.4,1.1)}
+ else if(k==='snow'){cl(10,0xe4eefa,.95,.38,.6);bit(8,[0xffffff,0xd8e8fa],.05,2,6,.65)}
+ else if(k==='ice'){cl(3,0xc8e0f6,.55,.26,.25);bit(9,[0xe8f6ff,0xa8d4f4],.045,2.3)}
+ else if(k==='wat'){bit(14,[0xa8c4cc,0xd8ecf0,0x88a8b0],.06,2.5);ringP(x,y+.05,z,.9,0x9ab8c0,.35)}
+ else if(k==='wet'){bit(8,[0x9ab0b4,0x6a7c78],.045,1.8);cl(2,0x78827e,.5,.24,.2)}
+ else if(k==='ash'){cl(8,0x5c6068,1,.38,.5);bit(3,[0x3a3c42],.05,1.5)}
+ else if(k==='emb'){cl(6,0x4a3a34,.9,.36,.5);for(let i=0;i<N(5);i++)part(x+rf(-.3,.3),y+.1,z+rf(-.3,.3),-dx*rf(.3,1.2)+rf(-.5,.5),rf(.8,2),-dz*rf(.3,1.2)+rf(-.5,.5),rf(.5,.9),.06,0xff7a28,-.4,1.4,0)}
+ else{cl(4,0x8c8880,.6,.26,.24);if(s===1)bit(3,[0x6a6660],.035,1.6)}
+ if(s===1)sfx('step',1.1,H)}

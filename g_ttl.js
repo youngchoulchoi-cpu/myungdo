@@ -50,7 +50,7 @@ vec3 sky(vec2 p){float h=clamp((p.y-min(V.y,0.))/(400.-min(V.y,0.)),0.,1.);vec3 
  return mix(c,cc,d*(.9-.25*gl*(1.-cv)));}
 vec3 hot(float T){T=max(T,0.);return vec3(3.3,.62,.045)*pow(T,1.3)+vec3(1.3,1.75,.42)*pow(max(0.,T-.34),1.4)*2.;}
 vec2 flm(vec2 p){vec4 c=vec4(0.);if(p.y<612.&&p.y>454.){if(abs(p.x-403.)<62.)c=texture(F,vec2(64.+(p.x-403.)*1.06,(609.-p.y)*1.06)/vec2(256.,160.));else if(abs(p.x-891.)<62.)c=texture(F,vec2(192.+(p.x-891.)*1.06,(609.-p.y)*1.06)/vec2(256.,160.));}return c.zw;}
-float str(vec2 p,float s,float v){p.x+=p.y*.085;vec2 g=vec2(p.x/s,p.y/(s*17.)+t*v);float c=floor(g.x),r=h1(vec2(c,s));g.y+=r*17.;float k=h1(vec2(c,floor(g.y)));vec2 f=fract(g);return step(.72,k)*smoothstep(.16,0.,abs(f.x-.5))*smoothstep(0.,.5,f.y)*smoothstep(1.,.62,f.y)*(.4+.6*r);}
+float str(vec2 p,float s,float v){p.x+=p.y*.085;vec2 g=vec2(p.x/s,p.y/(s*17.)-t*v);float c=floor(g.x),r=h1(vec2(c,s));g.y+=r*17.;float k=h1(vec2(c,floor(g.y)));vec2 f=fract(g);return step(.72,k)*smoothstep(.16,0.,abs(f.x-.5))*smoothstep(0.,.5,f.y)*smoothstep(1.,.62,f.y)*(.4+.6*r);}
 void main(){vec2 uv=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y),p0=V.xy+uv*V.zw,p=p0;for(int i=0;i<2;i++)p=p0+cam*(dep(p)-.35);float D=dep(p);
  /* 바람: 가지 끝일수록 크게 */float gu=fb2(vec2(t*.00042,p.y*.00002)),pine=p.y<402.?smoothstep(.6,.85,D):0.,k=p.x<672.?clamp((p.x-20.)/360.,0.,1.):clamp((1330.-p.x)/340.,0.,1.);
  vec2 sw=pine*k*((gu-.35)*vec2(17.,-7.)+(vec2(ns(p*.00007+vec2(t*.0011,0.)),ns(p*.00007+vec2(.5,t*.0013)))-.5)*vec2(11.,8.)+(vec2(ns(p*.0006+t*.004),ns(p*.0006+.3-t*.0045))-.5)*3.6);
@@ -81,7 +81,7 @@ void main(){vec2 uv=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y),p0=V.xy+uv*V.
  /* 땅에 깔린 안개 */{float m=smoothstep(520.,640.,p.y)*smoothstep(790.,660.,p.y)*(.30+.8*ef)*smoothstep(.36,.8,fb(vec2(p.x*.0000135-t*.000125,p.y*.00005+t*.00001))+.06)*mix(1.,.4,smoothstep(.56,.8,D));c=mix(c,fo*1.05+gf*vec3(.34,.14,.035)*fg,clamp(m,0.,.7));}
  /* 불꽃과 연기 */vec2 ff=flm(p0+cam*.31);if(ff.x+ff.y>.002){float s=clamp(ff.y*.5,0.,.35);c=mix(c,(fo*.8+vec3(.10,.05,.02)*fg),s);vec3 h=hot(ff.x)*fg;c=c*(1.-clamp(ff.x*1.3,0.,.85)*min(1.,fg))+h;}
  c+=fg*vec3(1.,.40,.09)*(f1*exp(-length(g1*vec2(1.,.85))/38.)+f2*exp(-length(g2*vec2(1.,.85))/38.))*.17;
- if(rn>.01){vec2 rp=p0-cam*.4;float s=str(rp,2.6,2.7)*.35+str(rp*.9+31.,4.4,2.1)*.5+str(rp*.8+77.,8.,1.6)*.55;c+=rn*s*(fo*.9+vec3(.03,.04,.05)+gf*vec3(.5,.22,.06)*fg);}
+ if(rn>.01){vec2 rp=p0-cam*.4;float s=str(rp,2.6,11.)*.35+str(rp*.9+31.,4.4,9.5)*.5+str(rp*.8+77.,8.,7.5)*.55;c+=rn*s*(fo*.9+vec3(.03,.04,.05)+gf*vec3(.5,.22,.06)*fg);}
  /* 눈으로 보듯 다듬기 */c=mix(c,c*c*(3.-2.*min(c,1.)),0.);c=1.-exp(-c*1.12);c=mix(c,pow(c,vec3(.92)),.5);c=pow(c,vec3(1./2.2));vec2 vg=uv-.5;c*=1.-dot(vg,vg)*.42;c+=(h1(gl_FragCoord.xy+fract(t)*71.)-.5)*.018;o=vec4(c,1.);}`;
 /* 불티: 점으로 */
 const TTLE=[`#version 300 es

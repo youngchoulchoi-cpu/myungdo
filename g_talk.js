@@ -27,15 +27,20 @@ gamb4:['방물 왔어요! 이 눈길에 여기까지 오는 장수는 저뿐이�
 merc4:['최 별장이오. 이 성이 무너지면 그 뒤는 한양이오. 사람이 필요하오?','잘 왔소. 성벽은 아직 서 있소.',['병사들에게 내일 이야기를 자주 하오. 오늘만 보면 못 버티거든.','대군이 산으로 올라가던 날, 우리는 길을 막지 못했소. 혼자였는데도 말이오.']]};
 const tkId=o=>{const a=G.m.A.act;return o.id==='elder'?'elder':o.id==='cart'?(a===0?'cart0':a<3?'cart1':'merc'+a):o.id+a};
 const TK={o:null,ln:'',n:0,done:1,q:0,ch:-1,tm:0,met:{},a:0};
-/* 말 걸기 표시가 뜰 때 그 사람 얼굴을 미리 받음 */const tkPre=o=>{new Image().src='ui/np_'+tkId(o)+'.webp'};
-function tkSay(t){TK.ln=t;TK.n=0;TK.done=0;clearInterval(TK.tm);const red=matchMedia('(prefers-reduced-motion:reduce)').matches;if(red){TK.n=t.length;TK.done=1;return}TK.tm=setInterval(()=>{if(!UI.open.has('talk')){clearInterval(TK.tm);TK.done=1;TK.n=t.length;return}TK.n+=1;if(TK.n>=t.length){tkEnd();return}tkPut()},34)}
+/* 말 걸기 표시가 뜰 때 그 사람 얼굴을 미리 받음 */const tkPre=o=>{tkvList();new Image().src='ui/np_'+tkId(o)+'.webp'};
+/* 목소리: snd/np/<이름>.mp3 가 목록(list.json)에 있을 때만 냄. 글자 빠르기를 목소리 길이에 맞춤. 한 번에 하나만, 창을 닫으면 그침 */
+const TKV={L:null,el:null};const tkvList=()=>{if(TKV.L)return;TKV.L={};fetch('snd/np/list.json').then(r=>r.ok?r.json():{}).then(j=>TKV.L=j).catch(()=>{})};
+const tkHush=()=>{const e=TKV.el;if(e&&!e.paused)e.pause()};
+function tkVoice(k){tkHush();const d=TKV.L&&TKV.L[k];if(!d||AU.vs<=0)return 0;const e=TKV.el||(TKV.el=new Audio());e.src='snd/np/'+k+'.mp3';e.volume=Math.min(1,AU.vs*1.15);const q=e.play();q&&q.catch(()=>{});return d}
+function tkSay(t,k){const vd=tkVoice(k),ms=vd?Math.max(18,Math.min(140,vd*920/t.length)):34;TK.ln=t;TK.n=0;TK.done=0;clearInterval(TK.tm);const red=matchMedia('(prefers-reduced-motion:reduce)').matches;if(red){TK.n=t.length;TK.done=1;return}TK.tm=setInterval(()=>{if(!UI.open.has('talk')){tkHush();clearInterval(TK.tm);TK.done=1;TK.n=t.length;return}TK.n+=1;if(TK.n>=t.length){tkEnd();return}tkPut()},ms)}
 function tkPut(){const e=document.querySelector('.p_talk .line');if(!e)return;const a=e.firstElementChild,b=e.lastElementChild;a.textContent=TK.ln.slice(0,TK.n);b.textContent=TK.ln.slice(TK.n)}
 function tkEnd(){clearInterval(TK.tm);TK.n=TK.ln.length;TK.done=1;tkPut();const s=document.querySelector('.p_talk');if(s)s.classList.add('dn')}
 /* 말 걸기: 처음 만난 사람과 다시 만난 사람의 인사가 다름. 보상이 있으면 그 말부터 */
-function talk(o){sfx('page');UI.npc=o;TK.o=o;TK.q=0;TK.ch=-1;TK.a=1;const id=tkId(o),L=TKL[id]||TKL.elder,r=o.id==='elder'?tkRw():[];tkSay(r.length?tkQ(r[0],1):L[TK.met[id]?1:0]);TK.met[id]=1;openPanel('talk')}
+function talk(o){sfx('page');UI.npc=o;TK.o=o;TK.q=0;TK.ch=-1;TK.a=1;const id=tkId(o),L=TKL[id]||TKL.elder,r=o.id==='elder'?tkRw():[];tkSay(r.length?tkQ(r[0],1):L[TK.met[id]?1:0],r.length?tkK(r[0],1):id+'_g'+(TK.met[id]?1:0));TK.met[id]=1;openPanel('talk')}
 /* 부탁한 사람의 말을 훈장이 전함. 훈장 자신의 일(1막 셋째)만 제 말로 */const tkQ=(i,e)=>{const a=G.m.A.act,x=QUEST[a][i],t=e?x.e:x.s;return a===0&&i===2&&e?t:(e?'전갈이 와 있네. ':'이런 부탁이 들어왔네. ')+'\u201c'+t+'\u201d'};
+const tkK=(i,e)=>'q'+G.m.A.act+'_'+i+(e?'_e':'_s');
 const tkRw=()=>{const a=G.m.A.act;return(QUEST[a]||[]).map((x,i)=>i).filter(i=>qS(a,i)===1)};
-function tkAct(k,v){const o=UI.npc;if(k==='chat'){const L=(TKL[tkId(o)]||TKL.elder)[2];TK.ch=(TK.ch+1)%L.length;tkSay(L[TK.ch])}else if(k==='jobs'){TK.q=1;tkSay('이 고장에 남은 일이 이렇다네. 무엇이 궁금한가?')}else if(k==='back'){TK.q=0;tkSay((TKL[tkId(o)]||TKL.elder)[1])}else if(k==='job'){tkSay(tkQ(v,qS(G.m.A.act,v)))}sfx('ui');renderP()}
+function tkAct(k,v){const o=UI.npc;if(k==='chat'){const L=(TKL[tkId(o)]||TKL.elder)[2];TK.ch=(TK.ch+1)%L.length;tkSay(L[TK.ch],tkId(o)+'_c'+TK.ch)}else if(k==='jobs'){TK.q=1;tkSay('이 고장에 남은 일이 이렇다네. 무엇이 궁금한가?','elder_j')}else if(k==='back'){TK.q=0;tkSay((TKL[tkId(o)]||TKL.elder)[1],tkId(o)+'_g1')}else if(k==='job'){tkSay(tkQ(v,qS(G.m.A.act,v)),tkK(v,qS(G.m.A.act,v)))}sfx('ui');renderP()}
 function talkHTML(){const o=UI.npc,a=G.m.A.act,id=tkId(o),Q=QUEST[a]||[],el=o.id==='elder',b=(k,n,p='',c='')=>`<button data-b="${k}" class="${c}"><span>${n}</span>${p?`<em>${p}</em>`:''}</button>`;let L='';
  if(TK.q)L=Q.map((x,i)=>{const s=qS(a,i);return b('tkjob:'+i,x.n,['맡은 일','보상 받을 일','마친 일'][s]||'','j'+s)}).join('')+b('tkback','다른 이야기','','bye');
  else{if(el)for(const i of tkRw())L+=Q[i].rw==='act'?b('go:'+(a+1),Q[i].n,'다음 고장으로','rw'):b('rw:'+i,Q[i].n,'보상 받기','rw');
@@ -45,4 +50,4 @@ function talkHTML(){const o=UI.npc,a=G.m.A.act,id=tkId(o),Q=QUEST[a]||[],el=o.id
 /* 창을 다시 그린 뒤: 얼굴 그림이 없으면 마주 선 장면만 보임. 바탕을 누르면 말이 끝까지 나옴 */
 function tkUp(e){const im=e.querySelector('.por img'),p=e.querySelector('.por');im.onerror=()=>{p.hidden=true};if(TK.done)e.classList.add('dn');e.addEventListener('pointerdown',v=>{if(!TK.done&&!v.target.closest('button'))tkEnd()});TK.a=0}
 /* 이야기하는 동안 카메라가 두 사람 쪽으로 천천히 다가감. 0..1 */
-let tkZ=0;const tkCam=dt=>{const w=UI.open.has('talk')&&UI.npc?1:0;tkZ+=(w-tkZ)*Math.min(1,dt*4);if(!w&&tkZ<.002)tkZ=0;return tkZ};
+let tkZ=0;const tkCam=dt=>{const w=UI.open.has('talk')&&UI.npc?1:0;if(!w&&TKV.el)tkHush();tkZ+=(w-tkZ)*Math.min(1,dt*4);if(!w&&tkZ<.002)tkZ=0;return tkZ};

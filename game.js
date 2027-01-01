@@ -3869,7 +3869,7 @@ vec3 sky(vec2 p){float h=clamp((p.y-min(V.y,0.))/(400.-min(V.y,0.)),0.,1.);vec3 
  return mix(c,cc,d*(.9-.25*gl*(1.-cv)));}
 vec3 hot(float T){T=max(T,0.);return vec3(3.3,.62,.045)*pow(T,1.3)+vec3(1.3,1.75,.42)*pow(max(0.,T-.34),1.4)*2.;}
 vec2 flm(vec2 p){vec4 c=vec4(0.);if(p.y<612.&&p.y>454.){if(abs(p.x-403.)<62.)c=texture(F,vec2(64.+(p.x-403.)*1.06,(609.-p.y)*1.06)/vec2(256.,160.));else if(abs(p.x-891.)<62.)c=texture(F,vec2(192.+(p.x-891.)*1.06,(609.-p.y)*1.06)/vec2(256.,160.));}return c.zw;}
-float str(vec2 p,float s,float v){p.x+=p.y*.085;vec2 g=vec2(p.x/s,p.y/(s*17.)+t*v);float c=floor(g.x),r=h1(vec2(c,s));g.y+=r*17.;float k=h1(vec2(c,floor(g.y)));vec2 f=fract(g);return step(.72,k)*smoothstep(.16,0.,abs(f.x-.5))*smoothstep(0.,.5,f.y)*smoothstep(1.,.62,f.y)*(.4+.6*r);}
+float str(vec2 p,float s,float v){p.x+=p.y*.085;vec2 g=vec2(p.x/s,p.y/(s*17.)-t*v);float c=floor(g.x),r=h1(vec2(c,s));g.y+=r*17.;float k=h1(vec2(c,floor(g.y)));vec2 f=fract(g);return step(.72,k)*smoothstep(.16,0.,abs(f.x-.5))*smoothstep(0.,.5,f.y)*smoothstep(1.,.62,f.y)*(.4+.6*r);}
 void main(){vec2 uv=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y),p0=V.xy+uv*V.zw,p=p0;for(int i=0;i<2;i++)p=p0+cam*(dep(p)-.35);float D=dep(p);
  /* 바람: 가지 끝일수록 크게 */float gu=fb2(vec2(t*.00042,p.y*.00002)),pine=p.y<402.?smoothstep(.6,.85,D):0.,k=p.x<672.?clamp((p.x-20.)/360.,0.,1.):clamp((1330.-p.x)/340.,0.,1.);
  vec2 sw=pine*k*((gu-.35)*vec2(17.,-7.)+(vec2(ns(p*.00007+vec2(t*.0011,0.)),ns(p*.00007+vec2(.5,t*.0013)))-.5)*vec2(11.,8.)+(vec2(ns(p*.0006+t*.004),ns(p*.0006+.3-t*.0045))-.5)*3.6);
@@ -3900,7 +3900,7 @@ void main(){vec2 uv=vec2(gl_FragCoord.x/R.x,1.-gl_FragCoord.y/R.y),p0=V.xy+uv*V.
  /* 땅에 깔린 안개 */{float m=smoothstep(520.,640.,p.y)*smoothstep(790.,660.,p.y)*(.30+.8*ef)*smoothstep(.36,.8,fb(vec2(p.x*.0000135-t*.000125,p.y*.00005+t*.00001))+.06)*mix(1.,.4,smoothstep(.56,.8,D));c=mix(c,fo*1.05+gf*vec3(.34,.14,.035)*fg,clamp(m,0.,.7));}
  /* 불꽃과 연기 */vec2 ff=flm(p0+cam*.31);if(ff.x+ff.y>.002){float s=clamp(ff.y*.5,0.,.35);c=mix(c,(fo*.8+vec3(.10,.05,.02)*fg),s);vec3 h=hot(ff.x)*fg;c=c*(1.-clamp(ff.x*1.3,0.,.85)*min(1.,fg))+h;}
  c+=fg*vec3(1.,.40,.09)*(f1*exp(-length(g1*vec2(1.,.85))/38.)+f2*exp(-length(g2*vec2(1.,.85))/38.))*.17;
- if(rn>.01){vec2 rp=p0-cam*.4;float s=str(rp,2.6,2.7)*.35+str(rp*.9+31.,4.4,2.1)*.5+str(rp*.8+77.,8.,1.6)*.55;c+=rn*s*(fo*.9+vec3(.03,.04,.05)+gf*vec3(.5,.22,.06)*fg);}
+ if(rn>.01){vec2 rp=p0-cam*.4;float s=str(rp,2.6,11.)*.35+str(rp*.9+31.,4.4,9.5)*.5+str(rp*.8+77.,8.,7.5)*.55;c+=rn*s*(fo*.9+vec3(.03,.04,.05)+gf*vec3(.5,.22,.06)*fg);}
  /* 눈으로 보듯 다듬기 */c=mix(c,c*c*(3.-2.*min(c,1.)),0.);c=1.-exp(-c*1.12);c=mix(c,pow(c,vec3(.92)),.5);c=pow(c,vec3(1./2.2));vec2 vg=uv-.5;c*=1.-dot(vg,vg)*.42;c+=(h1(gl_FragCoord.xy+fract(t)*71.)-.5)*.018;o=vec4(c,1.);}`;
 /* 불티: 점으로 */
 const TTLE=[`#version 300 es
@@ -4788,15 +4788,20 @@ gamb4:['방물 왔어요! 이 눈길에 여기까지 오는 장수는 저뿐이�
 merc4:['최 별장이오. 이 성이 무너지면 그 뒤는 한양이오. 사람이 필요하오?','잘 왔소. 성벽은 아직 서 있소.',['병사들에게 내일 이야기를 자주 하오. 오늘만 보면 못 버티거든.','대군이 산으로 올라가던 날, 우리는 길을 막지 못했소. 혼자였는데도 말이오.']]};
 const tkId=o=>{const a=G.m.A.act;return o.id==='elder'?'elder':o.id==='cart'?(a===0?'cart0':a<3?'cart1':'merc'+a):o.id+a};
 const TK={o:null,ln:'',n:0,done:1,q:0,ch:-1,tm:0,met:{},a:0};
-/* 말 걸기 표시가 뜰 때 그 사람 얼굴을 미리 받음 */const tkPre=o=>{new Image().src='ui/np_'+tkId(o)+'.webp'};
-function tkSay(t){TK.ln=t;TK.n=0;TK.done=0;clearInterval(TK.tm);const red=matchMedia('(prefers-reduced-motion:reduce)').matches;if(red){TK.n=t.length;TK.done=1;return}TK.tm=setInterval(()=>{if(!UI.open.has('talk')){clearInterval(TK.tm);TK.done=1;TK.n=t.length;return}TK.n+=1;if(TK.n>=t.length){tkEnd();return}tkPut()},34)}
+/* 말 걸기 표시가 뜰 때 그 사람 얼굴을 미리 받음 */const tkPre=o=>{tkvList();new Image().src='ui/np_'+tkId(o)+'.webp'};
+/* 목소리: snd/np/<이름>.mp3 가 목록(list.json)에 있을 때만 냄. 글자 빠르기를 목소리 길이에 맞춤. 한 번에 하나만, 창을 닫으면 그침 */
+const TKV={L:null,el:null};const tkvList=()=>{if(TKV.L)return;TKV.L={};fetch('snd/np/list.json').then(r=>r.ok?r.json():{}).then(j=>TKV.L=j).catch(()=>{})};
+const tkHush=()=>{const e=TKV.el;if(e&&!e.paused)e.pause()};
+function tkVoice(k){tkHush();const d=TKV.L&&TKV.L[k];if(!d||AU.vs<=0)return 0;const e=TKV.el||(TKV.el=new Audio());e.src='snd/np/'+k+'.mp3';e.volume=Math.min(1,AU.vs*1.15);const q=e.play();q&&q.catch(()=>{});return d}
+function tkSay(t,k){const vd=tkVoice(k),ms=vd?Math.max(18,Math.min(140,vd*920/t.length)):34;TK.ln=t;TK.n=0;TK.done=0;clearInterval(TK.tm);const red=matchMedia('(prefers-reduced-motion:reduce)').matches;if(red){TK.n=t.length;TK.done=1;return}TK.tm=setInterval(()=>{if(!UI.open.has('talk')){tkHush();clearInterval(TK.tm);TK.done=1;TK.n=t.length;return}TK.n+=1;if(TK.n>=t.length){tkEnd();return}tkPut()},ms)}
 function tkPut(){const e=document.querySelector('.p_talk .line');if(!e)return;const a=e.firstElementChild,b=e.lastElementChild;a.textContent=TK.ln.slice(0,TK.n);b.textContent=TK.ln.slice(TK.n)}
 function tkEnd(){clearInterval(TK.tm);TK.n=TK.ln.length;TK.done=1;tkPut();const s=document.querySelector('.p_talk');if(s)s.classList.add('dn')}
 /* 말 걸기: 처음 만난 사람과 다시 만난 사람의 인사가 다름. 보상이 있으면 그 말부터 */
-function talk(o){sfx('page');UI.npc=o;TK.o=o;TK.q=0;TK.ch=-1;TK.a=1;const id=tkId(o),L=TKL[id]||TKL.elder,r=o.id==='elder'?tkRw():[];tkSay(r.length?tkQ(r[0],1):L[TK.met[id]?1:0]);TK.met[id]=1;openPanel('talk')}
+function talk(o){sfx('page');UI.npc=o;TK.o=o;TK.q=0;TK.ch=-1;TK.a=1;const id=tkId(o),L=TKL[id]||TKL.elder,r=o.id==='elder'?tkRw():[];tkSay(r.length?tkQ(r[0],1):L[TK.met[id]?1:0],r.length?tkK(r[0],1):id+'_g'+(TK.met[id]?1:0));TK.met[id]=1;openPanel('talk')}
 /* 부탁한 사람의 말을 훈장이 전함. 훈장 자신의 일(1막 셋째)만 제 말로 */const tkQ=(i,e)=>{const a=G.m.A.act,x=QUEST[a][i],t=e?x.e:x.s;return a===0&&i===2&&e?t:(e?'전갈이 와 있네. ':'이런 부탁이 들어왔네. ')+'\u201c'+t+'\u201d'};
+const tkK=(i,e)=>'q'+G.m.A.act+'_'+i+(e?'_e':'_s');
 const tkRw=()=>{const a=G.m.A.act;return(QUEST[a]||[]).map((x,i)=>i).filter(i=>qS(a,i)===1)};
-function tkAct(k,v){const o=UI.npc;if(k==='chat'){const L=(TKL[tkId(o)]||TKL.elder)[2];TK.ch=(TK.ch+1)%L.length;tkSay(L[TK.ch])}else if(k==='jobs'){TK.q=1;tkSay('이 고장에 남은 일이 이렇다네. 무엇이 궁금한가?')}else if(k==='back'){TK.q=0;tkSay((TKL[tkId(o)]||TKL.elder)[1])}else if(k==='job'){tkSay(tkQ(v,qS(G.m.A.act,v)))}sfx('ui');renderP()}
+function tkAct(k,v){const o=UI.npc;if(k==='chat'){const L=(TKL[tkId(o)]||TKL.elder)[2];TK.ch=(TK.ch+1)%L.length;tkSay(L[TK.ch],tkId(o)+'_c'+TK.ch)}else if(k==='jobs'){TK.q=1;tkSay('이 고장에 남은 일이 이렇다네. 무엇이 궁금한가?','elder_j')}else if(k==='back'){TK.q=0;tkSay((TKL[tkId(o)]||TKL.elder)[1],tkId(o)+'_g1')}else if(k==='job'){tkSay(tkQ(v,qS(G.m.A.act,v)),tkK(v,qS(G.m.A.act,v)))}sfx('ui');renderP()}
 function talkHTML(){const o=UI.npc,a=G.m.A.act,id=tkId(o),Q=QUEST[a]||[],el=o.id==='elder',b=(k,n,p='',c='')=>`<button data-b="${k}" class="${c}"><span>${n}</span>${p?`<em>${p}</em>`:''}</button>`;let L='';
  if(TK.q)L=Q.map((x,i)=>{const s=qS(a,i);return b('tkjob:'+i,x.n,['맡은 일','보상 받을 일','마친 일'][s]||'','j'+s)}).join('')+b('tkback','다른 이야기','','bye');
  else{if(el)for(const i of tkRw())L+=Q[i].rw==='act'?b('go:'+(a+1),Q[i].n,'다음 고장으로','rw'):b('rw:'+i,Q[i].n,'보상 받기','rw');
@@ -4806,7 +4811,7 @@ function talkHTML(){const o=UI.npc,a=G.m.A.act,id=tkId(o),Q=QUEST[a]||[],el=o.id
 /* 창을 다시 그린 뒤: 얼굴 그림이 없으면 마주 선 장면만 보임. 바탕을 누르면 말이 끝까지 나옴 */
 function tkUp(e){const im=e.querySelector('.por img'),p=e.querySelector('.por');im.onerror=()=>{p.hidden=true};if(TK.done)e.classList.add('dn');e.addEventListener('pointerdown',v=>{if(!TK.done&&!v.target.closest('button'))tkEnd()});TK.a=0}
 /* 이야기하는 동안 카메라가 두 사람 쪽으로 천천히 다가감. 0..1 */
-let tkZ=0;const tkCam=dt=>{const w=UI.open.has('talk')&&UI.npc?1:0;tkZ+=(w-tkZ)*Math.min(1,dt*4);if(!w&&tkZ<.002)tkZ=0;return tkZ};
+let tkZ=0;const tkCam=dt=>{const w=UI.open.has('talk')&&UI.npc?1:0;if(!w&&TKV.el)tkHush();tkZ+=(w-tkZ)*Math.min(1,dt*4);if(!w&&tkZ<.002)tkZ=0;return tkZ};
 /* ── g_safe ── */
 /* ── 기록 지키기 ── 밖에서 고친 인물 기록을 알아채고 멀쩡했던 때로 되돌림.
    모든 코드가 브라우저에 있으니 완전한 막음은 아님: 손쉬운 고침을 막고, 계정에 올리는 기록은 서버(server/core.js)가 한 번 더 봄.

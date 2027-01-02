@@ -47,11 +47,12 @@ function roar(k,at=0,o={}){const C_=CRY[k];if(!C_||!S_.ok())return null;const n=
 const cry0_=crySnd;crySnd=s=>{const k=HERO[2].sk.findIndex(q=>q.nm===s.nm);return CRY[k]&&roar(k)?1:cry0_(s)};
 /* ── 주문 ── 말로 외지 않음(사용자 결정 2027-01-02, 모든 직업). 그 직업의 기합만: 크게 쏟는 기술은 센 기합(h), 나머지는 짧은 기합(l). 목소리가 가장 센 때가 나가는 때 */
 const SPH=/^(rain|meteor|orb|nova|hammer|corpse|shift|strafe)$/,SPN=/운석|눈보라|화룡|하늘의 주먹|번개 고리|연쇄 번개|화산|지진|태풍|불비|폭발|무쇠 장승|불 장승|반달곰|큰 늑대|그림자 스승|빙결|화염지대|화염구|불의 벽/,SPV=s=>s.k==='passive'||s.k==='aura'?0:SPH.test(s.k)||SPN.test(s.nm)?'h':'l';
+/* 주문 기합(o_직업_c)이 따로 있는 직업은 그것을 씀 */const CS=(c,k)=>SFT.f['o_'+c+'_c']?'c':k;
 {const f=doSk;doSk=function(i,x,z,tg){const r=f(i,x,z,tg);if(r!==1)return r;try{const H=G.H,c=id_(),s=i>=0?hsk(i):null,a=H.act;if(!a||G.form||!S_.ok())return r;const e=a.f&&a.f[0]?a.f[0][0]*a.T:a.T*.45;
  if(H.o&&H.o.hit==='shoot'){/* 시위를 놓으며 내쉬는 숨 */if(!s||s.k!=='rain')say('l',e,.8,{gap:2})}
  else if(s&&s.k==='leap'){say('h',.12,1,{now:now()-VT.any>1})}
  else if(s&&/^(melee|charge|finish|strafe|whirl|rush)$/.test(s.k)){if(s.k!=='melee')say(s.k==='finish'||s.k==='rush'?'h':'l',Math.max(.1,e),.9)}
- else if(s){const k=SPV(s),t=now();if(k&&(t-VT.s>5||Math.random()<.45))say('s',e,k==='h'?.9:.8,{k,gap:s.rapid?7:k==='h'?2.2:3})}}catch(e){fxErr(e)}return r}}
+ else if(s){const k=SPV(s),t=now();if(k&&(t-VT.s>5||Math.random()<.45))say('s',e,k==='h'?.9:.8,{k:CS(c,k),gap:s.rapid?7:k==='h'?2.2:3})}}catch(e){fxErr(e)}return r}}
 /* ── 이름으로 불리던 옛 목소리 ── */
 {const f=sfx;sfx=function(n,v=1,u,rate=1){if(u&&u!==G.H||!S_.ok())return f(n,v,u,rate);const c=id_(),t=now();
  if((n==='grunt'||n==='gruntm'||n==='gruntf')&&c){const q=one('o_'+c+'_u');if(q){if(t-(X.ut||-9)<.55&&t>=X.ut)return;X.ut=t;if(X.vo&&X.vo.e>t)fade(X.vo,.02);VT.any=t;return X.vo=go([[q,1,rf(.98,1.02)]],{v:.3+.3*Math.min(1,v),me:1,pr:20,fix:1})}}
@@ -61,12 +62,12 @@ const SPH=/^(rain|meteor|orb|nova|hammer|corpse|shift|strafe)$/,SPN=/운석|눈�
 /* ── 인물 고르기 ── dur: 몸짓이 걸리는 초. o.at 로 맞는(또는 나가는) 때를 바꿀 수 있음(초) */
 const VOC={bow:'l',slash:'l',kick:'h',arrow:'l',shadow:'l',fire:'h',ltn:'h',ice:'h',curse:'l',raise:'h',wind:'h',beast:'h',aura:'l',light:'l',heavy:'h'};
 X.men=(id,kind,dur=.9,o={})=>{try{if(!S_.ok())return 0;X.need(id);const m=/^cry(\d)/.exec(kind);if(m)return roar(+m[1],o.at===undefined?dur*.3:o.at,{sel:1})?1:0;const at=o.at===undefined?dur*.45:o.at;
- if(VOC[kind])return say(VOC[kind],at,1,{id,k:VOC[kind],now:1,wet:.35})?1:0;const K=KIND[kind];if(!K)return 0;const L=[hit(K[3],at,1),K[0]&&one(K[0])],w=one('m_lift'),hv=K[5]==='h';if(L[1])L[1]=[L[1],K[1],K[2]*rf(.97,1.03),at];if(w)L.push([w,K[4],1,0]);if(hv)L.push(orc(.6,at,{now:1}));say(hv?'h':'l',at,1,{id,now:1,wet:.35});return go(L,{me:1,pr:12,top:1,v:.72})?1:0}catch(e){fxErr(e);return 0}};
+ if(VOC[kind])return say(VOC[kind],at,1,{id,k:/^(slash|kick|heavy|bow)$/.test(kind)?VOC[kind]:CS(id,VOC[kind]),now:1,wet:.35})?1:0;const K=KIND[kind];if(!K)return 0;const L=[hit(K[3],at,1),K[0]&&one(K[0])],w=one('m_lift'),hv=K[5]==='h';if(L[1])L[1]=[L[1],K[1],K[2]*rf(.97,1.03),at];if(w)L.push([w,K[4],1,0]);if(hv)L.push(orc(.6,at,{now:1}));say(hv?'h':'l',at,1,{id,now:1,wet:.35});return go(L,{me:1,pr:12,top:1,v:.72})?1:0}catch(e){fxErr(e);return 0}};
 /* 미리 받기 */
 const BL={bar:['m_ham','m_ax2','m_airh','m_lift'],dru:['m_ham','m_one','m_airh','m_airm','m_lift'],pal:['m_one','m_airm','m_lift'],nec:['m_cut','m_airm','m_lift']};
-X.need=id=>{for(const k of['h','l'])S_.ask('o_'+id+'_'+k);for(const n of BL[id]||[])S_.ask(n);if(MEN[id])S_.ask('m_orc');if(id==='bar')for(const n of['o_bar_r3','o_bar_r3y','m_swb'])S_.ask(n)};
+X.need=id=>{for(const k of['h','l','c'])if(SFT.f['o_'+id+'_'+k])S_.ask('o_'+id+'_'+k);for(const n of BL[id]||[])S_.ask(n);if(MEN[id])S_.ask('m_orc');if(id==='bar')for(const n of['o_bar_r3','o_bar_r3y','m_swb'])S_.ask(n)};
 /* 싸움터에서 드는 것(g_sfn wants 가 물어봄) */
-S_.more=()=>{const c=id_(),o=[];if(!c)return o;for(const k of['h','l','u'])o.push('o_'+c+'_'+k);if(!G.town)o.push('o_'+c+'_d');if(MEN[c]){const k=wKind(),K=KIND[k];o.unshift(K[0],K[3],'m_lift');if(k==='dual')o.push('m_ax2','m_one');o.push('m_orc');if(c==='bar'||c==='dru')o.push('m_grd')}
+S_.more=()=>{const c=id_(),o=[];if(!c)return o;for(const k of['h','l','c','u'])if(SFT.f['o_'+c+'_'+k])o.push('o_'+c+'_'+k);if(!G.town)o.push('o_'+c+'_d');if(MEN[c]){const k=wKind(),K=KIND[k];o.unshift(K[0],K[3],'m_lift');if(k==='dual')o.push('m_ax2','m_one');o.push('m_orc');if(c==='bar'||c==='dru')o.push('m_grd')}
  if(c==='bar'&&G.c.sk)for(const k of Object.keys(CRY).filter(k=>G.c.sk[k]>0).sort((a,b)=>G.c.sk[b]-G.c.sk[a]).slice(0,TOUCH?3:9)){const C_=CRY[k],n='o_bar_'+C_[0];o.push(n,n+'v',C_[1]);if(C_[3])o.push('o_men_'+(k==='6'?'a':'b'))}return o};
 if(typeof selPick==='function'){const f=selPick;selPick=function(key){try{const p=key===null||key===undefined?null:selP(key);if(p&&p.id)S_.ready.then(()=>X.need(p.id))}catch{}return f(key)}}
 S_.men=X.men;X.roar=roar;X.say=say;X.pk=pk;X.KIND=KIND;X.VOC=VOC;X.CRY=CRY;return X})();

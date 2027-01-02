@@ -8,6 +8,7 @@
 - 배경음악(snd/m_*.mp3)과 이야기 영상 음악: A Dragon's Lullaby(town), Borealis(town_b, void), Path Through The Mountains(moor, pine), Balefire(grave), The Great Sea(temple), The Encounter(dry), Hour of the Witch(swamp), Eyes In The Void(cave), The Endurance(snow), Phoenix(ice), Juggernaut(hell), Goliath(boss, boss_b, 영상) by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au (일부를 잘라 되풀이되게 이어 붙이고 크기를 고침) https://creativecommons.org/licenses/by/4.0/
 - 이야기 영상(pro/pro.mp4) 목소리: 이 PC에서 Qwen3-TTS (Apache 2.0) 로 생성
 - 효과음의 악기 녹음(snd/sfx.mp3, snd/x_*.mp3): VSCO 2 Community Edition by Versilian Studios (Sam Gossner, Simon Dalzell), CC0 1.0. https://github.com/sgossner/VSCO-2-CE
+- 주인공의 기합·주문·함성 목소리(snd/x_o_*.mp3): VoxCPM2 (OpenBMB, Apache-2.0)로 만든 목소리. 실제 사람의 녹음이나 흉내가 아님
 - 전투 음악 악기 소리: VSCO 2 Community Edition by Versilian Studios (CC0), GeneralUser GS by S. Christian Collins
 - 나라 노래 「달려라 해동이여」 「붉은 깃발 높이」 「보랏빛 맹세」: 찰스 (Suno로 제작)
 - 합창: Sonatina Symphonic Orchestra (CC Sampling Plus 1.0) https://creativecommons.org/licenses/sampling+/1.0/

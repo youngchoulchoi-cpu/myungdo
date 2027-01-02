@@ -21,3 +21,9 @@
 - `VSCO=녹음폴더 python -I fx2.py 조각폴더` → `python -I pack.py 조각폴더 저장소`(snd/x_*.mp3 와 g_sfn.js 의 SFT 표가 바뀜) → 묶기. 크기(dB)는 fx2.py 의 REG 표.
 - 늘 쓰는 것은 x_core 한 장, 나머지는 이름마다 한 파일이라 드는 것만 받음. x_v_* 는 옛 모음(sfx.mp3)의 목소리를 그대로 떼어 낸 것.
 - sfx.mp3, hsd.mp3, SXI 는 x_core 를 못 받을 때의 대신. 다음 판까지 지우지 않음.
+
+## 몸으로 치는 소리와 사람 목소리 (snd/x_m_*.mp3, snd/x_o_*.mp3, g_blow.js)
+- 치는 소리 blow.py: 들어 올림(m_lift), 바람(m_airh·m_airm), 부딪힘(m_ham·m_ax2·m_one·m_cut·m_pole·m_fist), 땅(m_grd), 아주 낮은 악기(m_orc), 함성 밑받침(m_swl·m_swb). 악기는 같은 VSCO 2 CE(CC0)의 금관·저음 현 열다섯 음을 더 받음(Trombone, Tuba, Contrabass, Cello 쪽). 환경 변수 VLOW 가 그 폴더.
+- 목소리 vox.py: 이 PC 의 VoxCPM2(Apache-2.0)로 낸 것을 다듬음. 이름은 o_직업_h 세게 · l 가볍게 · s 주문(도술사는 sf 불, sl 벼락, si 얼음) · u 맞음 · d 쓰러짐, o_bar_r번호 함성(…v 골짜기 꼬리, …y 마당 꼬리), o_men_a·b 군사들의 대답. 고른 것은 vox_pick.json.
+- `python -I blow.py 조각폴더` → `python -I vox.py 목소리폴더 조각폴더 vox_pick.json` → `python -I pack.py 조각폴더 저장소` → 묶기.
+- 내보내기: g_blow.js 맨 위 `BLW_SHIP=1`. 0 이면 예전 소리 그대로이고, 주소에 `?blw=1` 을 붙인 때만 새 소리.

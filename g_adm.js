@@ -455,9 +455,9 @@ function kitChar(cls){const h=HERO[cls],K=KIT[cls],c=newChar(cls,h.n,0),one=kitO
 /* 세 난이도의 임무를 모두 마친 것으로: 길을 막는 문이 열리고 보상(생명, 저항, 기술·능력 점수)도 받음. 이미 한 임무는 건드리지 않음 */
 function kitQ(c){for(let d=0;d<3;d++)QUEST.forEach((Q,a)=>Q.forEach((q,i)=>{const k=a+'.'+i;if(c.q[d][k])return;c.q[d][k]=2;if(q.rw==='sk'||q.rw==='book')c.sp++;else if(q.rw==='sk2')c.sp+=2;else if(q.rw==='stat')c.pt+=5;else if(q.rw==='life')c.qb.hp+=20;else if(q.rw==='res')c.qb.res+=10}));return c}
 /* 예전 판으로 만든 최고 인물의 착용 장비를 지금 가장 좋은 것으로 바꿈. 차고 있던 것은 가방으로 가고, 레벨·기술·가방은 그대로. 자리가 없으면 그 칸은 그대로 둠 */
-/* 최고 인물이 지닌 삼재 부적에는 좋은 물건 찾을 확률도 붙음(사용자 결정). 놀이 안에서 얻는 삼재 부적은 그대로 */
-const kitChm=i=>{if(!i.a.some(a=>a[0]==='mf'))i.a.push(['mf',10]);return i};
-function kitChms(c){let n=0;for(const L of[c.inv,...(c.stash||[])])for(const i of L||[])if(i&&i.b==='ch1'&&i.q===6&&!i.a.some(a=>a[0]==='mf')){kitChm(i);n++}if(n){c.t=Date.now();delete c._z}return n}
+/* 최고 인물이 지닌 삼재 부적은 경험치 대신 좋은 물건 찾을 확률(사용자 결정. 레벨 99 에서는 경험치가 쓸모없음). 놀이 안에서 얻는 삼재 부적은 그대로 */
+const kitChO=i=>i.a.some(a=>a[0]==='xp')||!i.a.some(a=>a[0]==='mf'),kitChm=i=>{i.a=i.a.filter(a=>a[0]!=='xp'&&a[0]!=='mf');i.a.push(['mf',10]);return i};
+function kitChms(c){let n=0;for(const L of[c.inv,...(c.stash||[])])for(const i of L||[])if(i&&i.b==='ch1'&&i.q===6&&kitChO(i)){kitChm(i);n++}if(n){c.t=Date.now();delete c._z}return n}
 function kitUp(c){if(!c.kit)return 0;const q=kitChms(c);if(c.kit>=KV)return kitDup(c)||q?1:0;fixChar(c);/* 1번 차림으로 놓고 바꿈 */if(c.ws)wsFlip(c);const n=kitChar(c.cls),key=i=>i?i.b+'|'+(i.nm||'')+'|'+(i.rw===undefined?'':i.rw)+'|'+(i.un===undefined?'':i.un)+'|'+JSON.stringify(i.a):'';
  /* 두 손 무기로 바뀌면 왼손 것은 가방으로 */if(!n.eq.s1&&c.eq.s1){if(!put(c.inv,c.eq.s1,10,0))return 0;delete c.eq.s1}for(const s in n.eq){const o=c.eq[s];if(key(o)===key(n.eq[s]))continue;if(o&&o.b!=='arr'&&!put(c.inv,o,10,0))continue;c.eq[s]=n.eq[s]}
  c.eq2=c.eq2||{};for(const s in n.eq2){const o=c.eq2[s];if(key(o)===key(n.eq2[s])||o&&!put(c.inv,o,10,0))continue;c.eq2[s]=n.eq2[s]}

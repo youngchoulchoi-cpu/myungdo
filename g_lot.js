@@ -56,6 +56,14 @@ const mxIt={};
 function mxHTML(){const ic=(id,n)=>{const i=mxIt[id]=mxIt[id]||mkIt(id);if(n>1)i.qt=n;else delete i.qt;return`<span class="mxi">${itHTML(i,36,'tabindex="-1"')}</span>`},L=mxList().sort((a,b)=>!!b.n-!!a.n);
  const row=r=>{const one=r.S.length<3,id=one?r.k:mxP('hp').find(mxN);return`<div class="mxr${r.n?'':' dim_'}">${ic(id,one?mxN(id):1)}<span class="mxn"><b>${one?BASE[id].n:'생명 3 + 기력 3'}</b><small>${one?`${r.S[0][1]}개${r.S[1]?' + 보석 1':''}`:`+ ${r.k==='j1'?'보통 이상':'깨지거나 흠 있는'} 보석 1`}${one&&mxKeep(id)?` · 룬말용 ${mxKeep(id)}개 남김`:''}${r.n||one&&mxKeep(id)&&mxN(id)>=r.S[0][1]?'':' · 모자람'}</small></span><em>›</em>${ic(r.to,1)}<span class="mxn"><b>${BASE[r.to].n}</b></span><span class="mxb">${r.n?`<button data-b="mx1:${r.k}">합치기</button>${r.n>1?`<button class="go" data-b="mxA:${r.k}">${r.n}개 모두</button>`:''}`:''}</span></div>`};
  return`<section class="bx mxs"><h3>바로 합치기</h3><label class="lto mxk"><input type="checkbox" data-b="mxk" ${lotO().rk?'checked':''}><i></i><span>룬말에 쓰이는 룬은 남겨 두기</span></label>${['룬','보석','물약'].map(t=>L.filter(r=>r.t===t).map(row).join('')).join('')||'<p class="dim">가방과 보관함에 합칠 룬, 보석, 물약이 없습니다</p>'}</section>`}
+/* 함에 든 것으로 나올 것. cubeDo 는 넣은 것을 건드리지 않으므로 미리 셈해 보아도 됨. 그때그때 달라지는 능력은 적지 않고 갈래만 보임 */
+function cuOut(){const C=G.c,L=C.cube,r=L.length?cubeDo(L,C.lv):null;let ic='',n='',d='',ok=0;
+ if(r==='cow'){ok=1;n='도깨비 장터로 가는 문';d='1막 마을에서 열립니다'}
+ else if(r){ok=1;const o=r[0],b=bs(o),src=L.find(i=>i.b===o.b||/^[wa]$/.test(bs(i).cat)),gear=/^[waj]$/.test(b.cat),kept=gear&&src&&o.a===src.a,z=Math.min(36,76/Math.max(b.w,b.h));ic=itHTML({...o,id:1},z,'tabindex="-1"');n=b.n;
+  d=!gear?(o.qt>1?fmt(o.qt)+'개':''):o.q===7?'새 장인 물건':!src||o.b!==src.b?(src&&o.u&&b.cat!=='j'?'한 단계 좋은 밑감':'새 마법 물건'):kept?(o.so&&!src.so?'구멍이 뚫림 (수는 합칠 때 정해짐)':src.in&&src.in.length&&!(o.in||[]).length?'박힌 것이 사라지고 구멍이 빔':'내구도가 모두 돌아옴'):o.a.some(a=>a[0]==='ind')&&!src.a.some(a=>a[0]==='ind')?'부서지지 않게 됨':o.q===4?'새 희귀 물건':'새 마법 물건'}
+ else if(L.length){const b=bs(L[0]);let k=0;if(L.length<3&&L.every(i=>i.b===L[0].b))for(const m of[1,2])if(L.length+m<=3&&cubeDo([...L,...Array(m).fill(L[0])],C.lv)){k=m;break}n=k?`${b.n} ${k}개 더`:'이대로는 합쳐지지 않습니다';d=k?'넣으면 합칠 수 있습니다':'「합치는 법」에서 짝을 볼 수 있습니다'}
+ else{n='함이 비어 있습니다';d='물건을 담으면 나올 것이 보입니다'}
+ return`<div class="cuo${ok?' ok':''}"><small>나올 것</small><div class="cus">${ic||(r?'<i>문</i>':'<i>?</i>')}</div><b>${n}</b>${d?`<p>${d}</p>`:''}<button class="go" data-b="mix"${ok?'':' disabled'}>합치기</button></div>`}
 {const c0=PH.cube;PH.cube=function(c){const h=c0(c),k=h.indexOf('<details>');return`<div class="cuw">${h.slice(0,k)}${mxHTML()}</div>`+h.slice(k)}}
 /* 줍고, 감정하고, 모자라면 버림 */
 function ltTake(d){const i=d.i,c=G.c;if(d.gone)return 0;if(i.gold||ltKind(i)==='q')return pickUp(d);const k=ltKind(i),gear=/^(u|s|r|m|w|ch|jw)$/.test(k);if(gear||/^(rn|gm)$/.test(k))i.al=1;

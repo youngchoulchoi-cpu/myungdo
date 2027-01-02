@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="830ea9f4bae8">
-<meta name="gsum" content="456615a3a5d54387">
+<meta name="ver" content="2f4fceb111b7">
+<meta name="gsum" content="35577cc0437f9730">
 <title>귀문: 저승이 열린 밤</title>
 <meta name="claude:search" content="귀문: 저승이 열린 밤은 조선을 배경으로 한 혼자 하는 3D 액션 롤플레잉 게임이다. 위에서 비스듬히 내려다보며 일곱 직업 가운데 하나로 다섯 고장을 돌고, 요괴를 물리쳐 장비와 룬을 모은다. 기술 210가지, 소켓과 룬말, 조화의 함, 용병, 세 가지 난이도가 있다. 어두운 조선 판타지 풍경이며 PC와 태블릿, 휴대전화에서 할 수 있다. 핵앤슬래시, 던전, ARPG.">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -154,10 +154,10 @@ body:not(.touch) #mid{padding:12px 22px 10px;border-image:url(ui/b_panel.webp?v=
 #nav [data-b=ws]::before{content:"";flex:none;width:32px;height:32px;background:none 75% 50%/500% 300%;filter:drop-shadow(0 1px 1px #000)}
 #nav,#auto,#ws,#belt,.touch .sb{transition:opacity .25s}
 body:not(.touch) #bot{transform:translateX(-50%) scale(var(--ps,.8));transform-origin:50% 100%;bottom:calc(14px + var(--b));opacity:var(--bo,.85)}body:not(.touch) #bot:hover,body:not(.touch).any #bot{opacity:1}
-body:not(.touch) #nav{display:grid;grid-template-columns:repeat(3,44px);justify-content:end;gap:3px;opacity:var(--bo,.85)}body:not(.touch).fight #nav{opacity:calc(var(--bo,.85)*.55)}body:not(.touch) #nav:hover,body:not(.touch).any #nav{opacity:1}
+body:not(.touch) #nav{display:grid;grid-template-columns:repeat(3,44px);justify-content:end;gap:3px}body:not(.touch) #nav:hover,body:not(.touch).any #nav{opacity:1}
 body:not(.touch) #nav button{width:44px;min-height:44px;height:44px;padding:0;font-size:0;line-height:0}body:not(.touch) #nav button::before{width:30px;height:30px}
-.touch .sb,.touch #belt,.touch #auto,.touch #ws,.touch #nav{opacity:var(--bo,.85)}.touch .sb.dn{opacity:1}
-.touch.fight #nav:not(.open),.touch.fight #auto:not(.on),.touch.fight #ws{opacity:calc(var(--bo,.85)*.5)}.touch #nav.open{opacity:1}
+.touch .sb,.touch #belt,.touch #auto,.touch #ws{opacity:var(--bo,.85)}.touch .sb.dn{opacity:1}
+.touch.fight #auto:not(.on),.touch.fight #ws{opacity:calc(var(--bo,.85)*.5)}.touch #nav.open{opacity:1}
 .touch:not(.sedit) #hot .sb:not(.has):not(.add),.touch:not(.sedit) #bR.same,.touch #belt .emp,.touch #ws.none{display:none}
 .touch #hot .sb.add{opacity:calc(var(--bo,.85)*.7)}.sedit.touch .sb{opacity:1!important}
 .touch #auto,.touch #ws,.port.touch #auto,.port.touch #ws{right:auto;left:calc(10px + var(--l));bottom:calc(166px*var(--s) + 6px + var(--b));width:44px;height:44px;min-height:44px;padding:0;gap:0;font-size:0;border-image:none;background:none center/100% 100%}
@@ -538,7 +538,7 @@ body:not(.touch) #hud #bufs{--bfw:520px;left:50%;top:auto;transform:translateX(-
    ▼ 갈아 끼우는 곳은 여기 한 군데. 다른 재질로 바꾸려면 ui/b1_* 그림을 같은 크기로 만들어 이름만 바꾸고 빛깔을 고치면 모든 단추가 따라감(그림 만들기: _v/btn7/iron.js).
    b-nb 보통, b-go 으뜸, b-rd 되돌릴 수 없음, b-tn 쪽, b-tb 고른 쪽(모두 480x104, 둘레 30px 를 잘라 씀), b-t0·b-t1 네모 판 끔·켬, b-sk 기술 테, b-em 빈 칸, b-atk 공격, b-dg 회피, b-pot 병, b-joy·b-kn 조종간, b-kb 밀대·켬끔 손잡이, b-x 닫기, b-ico 그림글 5x5, b-wp 무기 4x4
    정한 것: 좌우 끝은 곧은 세로줄에 작은 모서리. 화살표·리본·톱니처럼 보이는 끝을 만들지 않음. 자개를 쓰지 않음 */
-:root{--b-nb:url(ui/b1_nb.webp?v=7c0f878f);--b-go:url(ui/b1_go.webp?v=167d5c8b);--b-rd:url(ui/b1_rd.webp?v=80cb315c);--b-tn:url(ui/b1_tn.webp?v=b16e99aa);--b-tb:url(ui/b1_tb.webp?v=9da8f006);--b-t0:url(ui/b1_t0.webp?v=499f204d);--b-t1:url(ui/b1_t1.webp?v=8769f81b);--b-sk:url(ui/b1_sk.webp?v=edd7ac00);--b-em:url(ui/b1_em.webp?v=3fae0c12);--b-atk:url(ui/b1_atk.webp?v=f48e7291);--b-dg:url(ui/b1_dg.webp?v=1ecf08ef);--b-pot:url(ui/b1_pot.webp?v=17e4d8a8);--b-joy:url(ui/b1_joy.webp?v=049c7b87);--b-kn:url(ui/b1_kn.webp?v=a68272c2);--b-kb:url(ui/p_knb.webp?v=ff0e613a);--b-x:url(ui/b1_x.webp?v=b03d58b7);--b-ico:url(ui/b1_ico.webp?v=9fa94fbd);--b-wp:url(ui/b1_wp.webp?v=6a8a99c3);
+:root{--b-nb:url(ui/b1_nb.webp?v=7c0f878f);--b-go:url(ui/b1_go.webp?v=167d5c8b);--b-rd:url(ui/b1_rd.webp?v=80cb315c);--b-tn:url(ui/b1_tn.webp?v=b16e99aa);--b-tb:url(ui/b1_tb.webp?v=9da8f006);--b-t0:url(ui/b1_t0.webp?v=499f204d);--b-t1:url(ui/b1_t1.webp?v=8769f81b);--b-sk:url(ui/b1_sk.webp?v=edd7ac00);--b-em:url(ui/b1_em.webp?v=3fae0c12);--b-atk:url(ui/b1_atk.webp?v=f48e7291);--b-dg:url(ui/b1_dg.webp?v=1ecf08ef);--b-pot:url(ui/b1_pot.webp?v=17e4d8a8);--b-joy:url(ui/b1_joy.webp?v=049c7b87);--b-kn:url(ui/b1_kn.webp?v=a68272c2);--b-kb:url(ui/p_knb.webp?v=ff0e613a);--b-x:url(ui/b1_x.webp?v=b03d58b7);--b-ico:url(ui/b1_ico.webp?v=332b5546);--b-wp:url(ui/b1_wp.webp?v=6a8a99c3);
  --ac:#e0bc7c;--ac0:#e0bc7c00;--ac3:#e0bc7c4d;--ac9:#fff0cc;--tx:#dcd5c7;--tx1:#fff6e0;--txr:#ffcdbd;
  --hx:polygon(26% 3%,74% 3%,97% 26%,97% 74%,74% 97%,26% 97%,3% 74%,3% 26%)}
 /* ── 놀이 화면 ── 자리·크기·누름 범위는 위 규칙 그대로. 틀은 g_btn.js 가 넣는 .fr 에 그림 */
@@ -754,6 +754,6 @@ body:not(.touch) #hot .sb kbd{left:-4px;top:-7px}
 <div id="veil" hidden><h2 id="vn"></h2><div class="bar"><i id="vb"></i></div></div>
 <div id="load"><h1>귀문</h1><p class="lsub">저승이 열린 밤</p><div class="bar"><i id="ldb"></i></div><p id="ldt">불러오는 중</p></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');window.ERRS=[];ERRS.push=function(e){if(this.length>49)this.shift();return Array.prototype.push.call(this,e)};addEventListener('error',e=>ERRS.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>ERRS.push('P '+(e.reason&&e.reason.stack||e.reason)));</script>
-<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=92b15e35"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=1cce9348"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=c6927fc5"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=5899f810"></script>
+<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=92b15e35"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=1cce9348"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=c6927fc5"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=692186eb"></script>
 </body>
 </html>

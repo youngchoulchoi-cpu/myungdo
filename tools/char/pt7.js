@@ -10,4 +10,6 @@ C7.spider.paint=(p,n,c,a)=>{const e=(vn(p,22)-.5),l=lum(c);let k=0;if(a>.1)for(c
 C7.crow.paint=(p,n,c)=>{const l=lum(c),w=ss(5,17,c[0]-c[2]),hd=p[2]>.05&&p[1]>.6?1:.75,k=w*hd,v=Math.min(70,l*.62+4);return k<.01?null:mx(c,[v*.93,v*.97,v*1.08],k)};
 /* 박쥐: 날개 아랫면(뒤쪽)을 윗면보다 밝지 않게 */
 C7.bat.paint=(p,n,c)=>{const k=ss(.1,.2,Math.abs(p[0]))*ss(.05,-.35,n[2]);return k<.01?null:c.map(v=>v*(1-.38*k))};
+/* 물귀신: 물 먹어 검푸르게 처진 옷, 흘러내린 물줄기, 물때, 핏기 없는 살 */
+C7.drown={...C7.drown,h:1.75,con:1.35,paint:(p,n,c)=>{const l=lum(c),w=ss(3,15,c[0]-c[2]),hr=1-ss(16,34,l);if(hr>.9)return[c[0]*.8,c[1]*.86,c[2]*.95];const st=vn([p[0]*1,p[1]*.10,p[2]*1],34),bl=vn(p,7),lo=1-ss(.55,1.12,p[1]+(bl-.5)*.3),k=Math.min(1,.25+.62*lo+.45*ss(.52,.72,st)),g=l*(1-.66*k);/* 옷 */const cl=[g*.80,g*.97,g*.95],al=ss(.62,.8,bl)*lo*.5,cloth=mx(cl,[l*.30,l*.42,l*.24],al);/* 살 */const s=Math.min(235,l*1.55+26),sk=mx([s*.90,s*.98,s*1.0],[s*.62,s*.72,s*.80],ss(.60,.78,vn(p,16))*.6);return mx(mx(sk,cloth,w),c,hr)}};
 return 'paint ok'})()

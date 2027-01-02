@@ -1,0 +1,8 @@
+/* 뼈를 심기 전에 몸을 바로 놓음(목에서 고개를 통째로 돌림, 날개를 눕힘, 굵기). p 자리, n 결: 제자리에서 고침 */
+(()=>{const sm=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)},ry=(p,n,c,a)=>{const C=Math.cos(a),S=Math.sin(a),x=p[0]-c[0],z=p[2]-c[2];p[0]=c[0]+x*C+z*S;p[2]=c[2]+z*C-x*S;const u=n[0],w=n[2];n[0]=u*C+w*S;n[2]=w*C-u*S},rx=(p,n,c,a)=>{const C=Math.cos(a),S=Math.sin(a),y=p[1]-c[1],z=p[2]-c[2];p[1]=c[1]+y*C-z*S;p[2]=c[2]+y*S+z*C;const u=n[1],w=n[2];n[1]=u*C-w*S;n[2]=u*S+w*C};
+window.PRE={jangsan:(p,n)=>{/* 몸을 곧게 */ry(p,n,[.10,0,.72],-.95*sm(.46,.74,p[2])*sm(.26,.46,p[1]));p[0]+=.09;rx(p,n,[0,.66,-.42],.42*sm(.42,.62,-p[2]))},samdu:(p,n)=>{ry(p,n,[-.16,0,.30],-.48*sm(.24,.50,p[2])*sm(.40,.58,p[1]));p[0]+=.17},
+bulgae:(p,n)=>{ry(p,n,[0,0,.45],-.52*sm(.36,.62,p[2])*sm(.30,.46,p[1]))},
+inmyeon:(p,n)=>{/* 낯을 들고 머리를 키움(위에서도 얼굴이 보이게) */const h=Math.max(sm(.16,.28,p[2])*sm(.78,.86,p[1]),sm(.95,1.0,p[1])*sm(.0,.16,p[2]))*(1-sm(.30,.5,Math.abs(p[0])));if(h){const s=1+.32*h;rx(p,n,[0,.88,.20],-.62*h);p[0]*=s;p[1]=.88+(p[1]-.88)*s;p[2]=.20+(p[2]-.20)*s}const a=sm(.12,.26,Math.abs(p[0]))*(p[1]>.5&&p[2]>-.16?1:0);if(a&&!(p[1]>.93&&p[2]<.0&&Math.abs(p[0])<.5))rx(p,n,[0,.93,.05],.85*a);else if(p[1]<.5&&p[2]<-.15)rx(p,n,[0,.52,-.2],.75*(1-sm(.34,.52,p[1]))) },
+vulture:(p,n)=>{const a=sm(.15,.32,Math.abs(p[0]))*(p[1]>.25?1:0);if(a)rx(p,n,[0,.66,.10],.62*a);if(p[2]<-.18&&p[1]<.32&&Math.abs(p[0])<.34)rx(p,n,[0,.26,-.22],.45)},
+cent:(p,n)=>{p[0]*=1.22;p[1]*=1.45}};
+window.DOPRE=(f,P,N,n)=>{const p=[0,0,0],q=[0,0,0];for(let i=0;i<n;i++){for(let k=0;k<3;k++){p[k]=P[i*3+k];q[k]=N[i*3+k]}f(p,q);for(let k=0;k<3;k++){P[i*3+k]=p[k];N[i*3+k]=q[k]}}let lo=9;for(let i=0;i<n;i++)lo=Math.min(lo,P[i*3+1]);for(let i=0;i<n;i++)P[i*3+1]-=lo};return'pre ok'})()

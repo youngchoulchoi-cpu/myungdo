@@ -36,9 +36,9 @@ function adStat(i){const H=G.H,r=rOf(hsk(i),skl(i)),g=adRing(),f=Math.max(.45,[0
 /* 전하 깎기와 번개 고리를 단추에 둔 도술사: 무리 한가운데로 순간이동. 생명이 넉넉할 때만 */
 function adDive(t,d,L){const H=G.H,m=G.m,i=adTele();if(i<0||d<3.5||d>12||G.town||AD.teleT>G.t||(AD.dvT||0)>G.t||H.hp<G.S.mhp*.7||!L.some(q=>hsk(q).k==='static')||!L.some(q=>hsk(q).k==='nova')||!skOk(i,1)||H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.3)return 0;
  const g=G.act_.filter(u=>!u.dead&&!u.und&&dst(u,t)<5);if(g.length<4)return 0;let x=0,z=0;for(const u of g)x+=u.x/g.length,z+=u.z/g.length;const p=m.ok(x,z,.4)?{x,z}:m.free(x,z,2);if(!p||!m.ok(p.x,p.z,.4)||m.dist(p)<0||doSk(i,p.x,p.z,null)!==1)return 0;H.cmd=H.path=H.adP=null;AD.teleT=G.t+.5;AD.dvT=G.t+3;AD.tT=.05;AD.st='한가운데로';return 1}
-/* 번개 도술사(전하 깎기와 번개 고리를 단추에 둠): 몰고 → 한가운데로 순간이동 → 남은 생명이 바닥에 닿을 때까지 전하 깎기 되풀이 → 번개 고리 되풀이로 마무리.
+/* 번개 도술사(전하 깎기와 번개 고리를 배움): 몰고 → 한가운데로 순간이동 → 남은 생명이 바닥에 닿을 때까지 전하 깎기 되풀이 → 번개 고리 되풀이로 마무리.
    돌려주는 값은 adPick 과 같고, null 이면 이 싸움에 맞지 않으니(번개가 안 통함, 기력 없음) 하던 대로 */
-function adStorm(t,d,L){const H=G.H,S=G.S,m=G.m,st=L.find(q=>hsk(q).k==='static'),nv=L.find(q=>hsk(q).k==='nova'&&hsk(q).e==='ltn'),tp=adTele();if(st===undefined||nv===undefined||resOf(t,3)>=85)return null;
+function adStorm(t,d,L){const H=G.H,S=G.S,m=G.m,/* 단추에서 빠져 있어도 배운 기술이면 씀(오른쪽 단추를 얼음 구슬로 바꾸면 얼음 구슬만 쓰던 것) */own=f=>{let i=L.find(f);if(i===undefined){i=HERO[6].sk.findIndex((s,k)=>f(k)&&skl(k)>0&&(G.c.kit||s.k==='static'||G.c.sk[k]>9));if(i<0)i=undefined}return i},st=own(q=>hsk(q).k==='static'),nv=own(q=>hsk(q).k==='nova'&&hsk(q).e==='ltn'),tp=adTele();if(st===undefined||nv===undefined||resOf(t,3)>=85)return null;
  const live=u=>!u.dead&&!u.und,hp=H.hp/S.mhp,can=tp>=0&&AD.teleT<=G.t&&skOk(tp,1)&&H.mp-mpOf(hsk(tp),skl(tp))>S.mmp*.08,land=(x,z)=>{const p=m.ok(x,z,.4)?{x,z}:m.free(x,z,2);if(!p||!m.ok(p.x,p.z,.4)||m.dist(p)<0||doSk(tp,p.x,p.z,null)!==1)return 0;H.cmd=H.path=H.adP=null;AD.teleT=G.t+.3;AD.tT=.05;return 1};
  /* 몰기: 아직 모르는 무리가 가까이 있으면 그 앞에 나타났다가 데려옴. 한 싸움에 세 번까지. 장터는 제 몰이(hdAuto)가 따로 있음 */
  if((AD.puT||0)<G.t-9)AD.puN=0;if(can&&!hdIn(m)&&!AD.story&&!AD.fm&&hp>.7&&(AD.puN||0)<3&&(AD.puG||0)<G.t){let b=null,bn=2;for(const u of G.act_){if(!live(u)||u.wake||u.boss||u.pu)continue;const e=dst(u,H);if(e<5||e>17||dst(u,t)<6)continue;let n=0;for(const v of G.act_)if(live(v)&&!v.wake&&dst(v,u)<5)n++;if(n>bn){bn=n;b=u}}

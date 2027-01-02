@@ -68,10 +68,10 @@ iceg:{n:'얼음 장사',m:gl('iceg',1.6,{em:'cool',ei:1.6,dur:1.4,bc:0xa0d8ff}),
 /* ── 막 보스 ── */
 const BOSS_={
 mama:{n:'마마각시',sub:'역병을 품은 손님',m:gl('mama3',2.1,{glow:0x60e020,dur:1.2}),h:26,a:1.8,s:3.4,ai:'boss',e:'pois',sk:['poisnova','poisspray','summon:zombie','lash'],f:'d',r:[0,-50,0,0,80,0]},
-gangc:{n:'강철이',sub:'가뭄을 몰고 다니는 이무기',m:gl('drfire4',2,{em:'warm',bc:0xff7020}),h:32,a:2,s:4.2,ai:'boss',e:'fire',sk:['charge','firebreath','firewall','summon:lizard'],f:'d',r:[0,75,-25,0,0,0]},
+gangc:{n:'강철이',sub:'가뭄을 몰고 다니는 이무기',m:gl('drfire4',2,{em:'warm',bc:0xff7020}),h:32,tuf:.066,a:2,s:4.2,ai:'boss',e:'fire',sk:['charge','firebreath','firewall','summon:lizard'],f:'d',r:[0,75,-25,0,0,0]},
 eoduk:{n:'어둑시니',sub:'볼수록 커지는 어둠',m:gl('eoduk',2.7,{k:'ghost',c:0x8060e0,fl:1,em:'viol',ei:5,glow:0x8060ff,bc:0x6040c0,dur:1.3,ds:1}),h:36,a:1.9,s:3,ai:'boss',e:'ltn',sk:['coldnova','lightning','ball','blast'],f:'u',r:[0,0,50,60,60,0]},
 heuk:{n:'흑염왕',sub:'저승 자리를 빼앗은 자',m:gl('heuk',2.5,{em:'warm',glow:0xff2a10,dur:1.25}),h:52,a:2.4,s:3.6,ai:'boss',e:'fire',sk:['firenova','lightstream','firewall','prison','charge'],f:'d',r:[0,50,30,50,30,0]},
-imugi:{n:'천지 이무기',sub:'용이 되지 못한 하늘 뱀',m:gl('drice4',2.6,{em:'cool',bc:0x60b0e0}),h:62,a:2.6,s:3.4,ai:'boss',e:'cold',sk:['coldnova','coldwave','tentacle','clone','manaburn'],f:'d',r:[0,25,75,25,40,0]},
+imugi:{n:'천지 이무기',sub:'용이 되지 못한 하늘 뱀',m:gl('drice4',2.6,{em:'cool',bc:0x60b0e0}),h:62,tuf:.08,a:2.6,s:3.4,ai:'boss',e:'cold',sk:['coldnova','coldwave','tentacle','clone','manaburn'],f:'d',r:[0,25,75,25,40,0]},
 grim:{n:'저승 대장군',sub:'명부의 문지기',m:gl('grim',1.9,{w:3,em:'viol',glow:0x8060ff,dur:1.1}),h:14,a:2,s:4,ai:'boss',e:'mag',sk:['ball','charge','summon:oblv'],f:'u',r:[10,30,30,30,100,0]},
 smith:{n:'지옥 대장장이',sub:'넋을 두드리는 자',m:gl('smith',2.1,{w:3,club:2,glow:0xff7a20,dur:1.2}),h:16,a:2.6,s:4.4,ai:'boss',e:'fire',sk:['charge','lash'],f:'d',r:[0,80,0,0,0,0]}};
 /* ── 지역 ── 이름|보통 레벨|종류|풍경|요괴|표지 (w 길목 돌, b 막 보스, s: 곁가지의 부모, u: 이름난 적) */

@@ -24,6 +24,8 @@ function heroSpeed(){const H=G.H,S=G.S;const run=(G.run||INP.ct)&&(H.st>0&&!H.ti
 /* 갈 쪽으로 몸 돌리기. 등진 쪽으로 가면 뒤로 뛰는 것처럼 보이므로 먼저 빠르게 돌고, 도는 동안은 발을 늦춤(제자리에서 치다가 뒤로 달아날 때도 같음) */
 /* 되돌림은 발 빠르기 배율: 방향값은 바로 돌아도 보이는 몸은 몇 장 늦으므로, 몸이 돌 때까지 발을 멈춰 뒤로 미끄러지지 않게 함 */function faceGo(H,a,dt){const d=angD(H.ry,a),b=Math.abs(d)>1.2;H.ry+=b?d:d*Math.min(1,dt*13);if(G.form||!H.o)return b?.3:1;const v=Math.abs(angD(H.o.g.rotation.y,a));return v>.7?.04:v>.45?.5:1}
 function doMove(dt){const H=G.H,P=H.path;if(!P||!P.length)return 0;const p=P[0],dx=p.x-H.x,dz=p.z-H.z,d=Math.hypot(dx,dz);const w=faceGo(H,Math.atan2(dx,dz),dt),sp=heroSpeed()*w;if(d<Math.max(.09,sp*dt)){P.shift();if(!P.length){H.path=null;return 0}return doMove(dt*.5)}const ok=stepH(dx/d,dz/d,sp,dt);if(!ok){H.stk=(H.stk||0)+dt;if(H.stk>.25){H.stk=0;const g=H.pg;H.path=null;if(g&&H.cmd&&!H.rep){H.rep=1;const f=G.m.free(H.x,H.z,2);H.x=f.x;H.z=f.z;goTo(g[0],g[1])}return 0}}else{H.stk=0}return sp}
+/* 움직이며 공격: 기술을 쓰는 동안 이동 막대를 밀면 늦춘 걸음으로 움직임. 몸(H.ry)은 적을 보고, 가는 쪽은 H.mvA. 몫(mvk)은 hAct 에서 정함 */
+function actMove(dt){const H=G.H,a=H.act,j=H.joy,l=j?Math.hypot(j.x,j.z):0;if(!a||!a.mvk||l<=.15){if(H.mvA!==undefined){H.mvA=undefined;if(H.o)H.o.rev=0}return 0}const v=heroSpeed()*Math.min(1,l*1.3)*a.mvk;H.runs=0;if(!stepH(j.x/l,j.z/l,v,dt))return 0;H.mvA=Math.atan2(j.x,j.z);H.mvT=G.t;if(H.o)H.o.rev=Math.abs(angD(H.ry,H.mvA))>1.75?1:0;return v}
 function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  if(H.dead){G.dieT+=dt;drawHero(dt,0);return}
  for(const k of['chT','slT','hrT','iv','hid','hurtT'])if(H[k]>0)H[k]-=dt;
@@ -33,7 +35,7 @@ function heroTick(dt){const H=G.H,S=G.S,c=G.c;H.mv=0;H.mvn=0;
  for(const p of H.pot||[]){const q=Math.min(p.t,dt);p.t-=dt;if(p.k==='hp')H.hp=Math.min(S.mhp,H.hp+p.r*q);else H.mp=Math.min(S.mmp,H.mp+p.r*q)}if(H.pot)H.pot=H.pot.filter(p=>p.t>0);
  /* 스스로 채워지는 던질 무기 */if(S.repl&&S.w&&S.w.qt!==undefined&&(H.rpT=(H.rpT||0)-dt)<=0){H.rpT=4;S.w.qt=Math.min(120,S.w.qt+1)}
  if(H.stT>0){H.stT-=dt;H.path=null;if(H.act&&!H.act.un)H.act=null;if(G.form&&H.stT>0&&H.fu.an!=='hit'){H.fu.an='hit';H.fu.anR=1;H.fu.anS=1}return drawHero(dt,0)}
- const oldX=H.x,oldZ=H.z;let sp=0;if(H.act)actTick(dt);else if(H.joy){const j=H.joy,l=Math.hypot(j.x,j.z);H.path=null;if(l>.15){const w=faceGo(H,Math.atan2(j.x,j.z),dt),s=heroSpeed()*Math.min(1,l*1.3)*w;if(stepH(j.x/l,j.z/l,s,dt))sp=s}}
+ const oldX=H.x,oldZ=H.z;let sp=0;/* 걸으며 이어 쏠 때 한 장씩 몸이 가는 쪽으로 돌지 않게, 다음 공격을 먼저 시킴 */if(!H.act&&H.joy&&H.cmd&&H.cmd.k==='sk'&&H.mvT>G.t-.1)cmdTick(dt);if(H.act){actTick(dt);sp=actMove(dt)}else if(H.joy){if(H.mvA!==undefined)actMove(dt);const j=H.joy,l=Math.hypot(j.x,j.z);H.path=null;if(l>.15){const w=faceGo(H,Math.atan2(j.x,j.z),dt),s=heroSpeed()*Math.min(1,l*1.3)*w;if(stepH(j.x/l,j.z/l,s,dt))sp=s}}
  if(!H.act&&H.cmd)cmdTick(dt);if(!H.act&&H.path){sp=doMove(dt)}
  /* 벽을 따라 미끄러진 경우에도 실제 이동 방향으로 몸을 맞춤 */
  if(sp>0&&!H.act&&(H.x!==oldX||H.z!==oldZ)){

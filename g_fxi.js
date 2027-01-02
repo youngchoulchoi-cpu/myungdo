@@ -1,7 +1,7 @@
 'use strict';
 /* 주인공 기술의 흐름: 모임 → 나감 → 날아감 → 맞음 → 남음. 보이는 것만 더하고 피해·판정·때는 건드리지 않음.
    재료는 g_vfx.js. 기술마다 따로 꾸미려면 여기를 고치지 말고 VFX.def 로 적음(_v/vfx_guide.md) */
-const ixHand=(f=.5,y=1.35)=>{const H=G.H;return[H.x+Math.sin(H.ry)*f,y,H.z+Math.cos(H.ry)*f]},shk=v=>{G.shake=Math.max(G.shake||0,v)};
+const ixHand=(f=.5,y=1.35)=>{const H=G.H,h=CST.hand(f,y);/* 술법 몸짓 중이면 참 손자리(g_cast.js) */if(h)return h;return[H.x+Math.sin(H.ry)*f,y,H.z+Math.cos(H.ry)*f]},shk=v=>{G.shake=Math.max(G.shake||0,v)};
 /* 기술이 어느 재료로 보일지: 빛깔이 누런 혼 기술과 죽은 것을 벌하는 기술은 빛(holy) */
 const elS=s=>{if(!s)return'phys';const h=s.col?VFX.elOf(s.col):'';if(EC[s.e]&&s.e!=='phys')return s.undead||s.e==='mag'&&(h==='holy'||G.c&&HERO[G.c.cls].id==='pal')?'holy':s.e;return h||'phys'};
 /* f 를 부르는 동안 지금 쓰는 기술을 알려 줌. 표에 solo 가 있으면 원래 모습을 감춤 */

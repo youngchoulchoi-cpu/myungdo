@@ -66,7 +66,7 @@ sk=smoothstep(.07,.2,mc.r-mc.b)*smoothstep(.22,.4,mc.r),onS=mix(1.,sk,step(.3,kB
 c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,1.-kC.y)*kF.z;
 /* 마리마다 다른 빛깔 */{float v=kF.y;c*=1.+(fract(vSd*7.31)-.5)*.42*v;c*=mix(vec3(1.),mix(vec3(1.12,.99,.86),vec3(.88,1.,1.1),fract(vSd*13.7)),v*.6);}
 if(kE.w>0.){/* 도깨비: 마리마다 살빛 셋(흙, 이끼, 재)과 머리빛 셋(검정, 녹슨 빛, 잿빛). 가까운 몸과 먼 몸이 같은 씨를 읽음 */float a=fract(vSd*5.17)*3.,b=fract(vSd*9.43)*3.,h=(1.-smoothstep(.20,.34,lm))*smoothstep(1.02,1.14,vRq.y);vec3 t=a<1.?vec3(1.08,.98,.90):a<2.?vec3(.70,.96,.62):vec3(.92,.97,1.05),g=b<1.?vec3(.62):b<2.?vec3(1.9,.95,.52):vec3(1.9,1.95,1.95);if(a>=2.)c=mix(vec3(dot(c,vec3(.3,.59,.11))),c,.45);c*=mix(vec3(1.),mix(t,g,h),kE.w);}
-xH+=(lm-.5)*.006*(1.-kA.w*.8);
+xH+=(lm-.5)*.006*(1.-kA.w*.8)*vXa.b;/* vXa.b: 늘 1, 용병만 0(g_mrc.js) */
 if(kA.x>0.){/* 썩은 살: 푸르죽죽한 얼룩, 비치는 핏줄, 짓무른 상처 */float k=kA.x*onS,ve=smoothstep(.55,.85,n2.g)*smoothstep(.35,.6,n1.r),wo=smoothstep(.5,.62,n2.r*.6+n1.g*.75-.12);c=mix(c,c*vec3(.46,.68,.38)+vec3(.006,.012,.004),blot*k*.95);c=mix(c,c*vec3(.75,.5,.62),smoothstep(.55,.35,n1.r)*k*.6);c=mix(c,vec3(.035,.014,.03),ve*k*.5);c=mix(c,vec3(.085,.008,.006),wo*k*.75);r=mix(r,mix(.62,.2,max(wo,blot*.4)),k*.8);xH+=(ve*.004-wo*.007)*k;}
 if(kA.y>0.){/* 살결: 붉은 기가 고르지 않고 힘줄·주름·모공이 있음 */float k=kA.y*onS,wr=n2.g;c*=1.+(n1.r-.5)*vec3(.55,.75,.8)*k;c*=1.-smoothstep(.62,.9,wr)*.34*k;c=mix(c,c*vec3(1.12,.82,.78),smoothstep(.35,.9,cv*.5+.5)*.4*k);r=mix(r,.6-.18*n2.r+cav*.2,k*.8);
 #ifndef MXL

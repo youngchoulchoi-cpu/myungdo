@@ -12,7 +12,7 @@ const sfPt=l=>5*(l-1)+20,sfSp=l=>l+16,sfTop=c=>{const k=+c.kills||0,p=+c.play||0
 const sfOdd=c=>c.lv>sfTop(c)||sfSum(c.st)-sfSum(HERO[c.cls].st)+(+c.pt||0)>sfPt(c.lv)||sfSum(c.sk)+(+c.sp||0)>sfSp(c.lv);
 /* 규칙에 맞게: 레벨은 경험치·잡은 수·한 시간이 허락하는 만큼, 넘치는 점수만 거둠 */
 function sfFix(o){const c=JSON.parse(JSON.stringify(o)),h=HERO[c.cls],l=sfTop(c);if(c.lv>l)c.lv=l;if(sfLv(c.xp)>c.lv)c.xp=NEEDXP[c.lv];
- const p=sfSum(c.st)-sfSum(h.st)+(+c.pt||0);if(p>sfPt(c.lv)){c.st=h.st.slice();c.pt=sfPt(c.lv)-20}const s=sfSum(c.sk)+(+c.sp||0);if(s>sfSp(c.lv)){c.sk=c.sk.map(()=>0);c.sp=c.lv-1;c.fs=0;c.L=c.R=-1;c.L2=c.R2=-1;c.hot={};c.aura=-1}return c}
+ const p=sfSum(c.st)-sfSum(h.st)+(+c.pt||0);if(p>sfPt(c.lv)){c.st=h.st.slice();c.pt=sfPt(c.lv)-20}const s=sfSum(c.sk)+(+c.sp||0);if(s>sfSp(c.lv)){c.sk=c.sk.map(()=>0);c.sp=c.lv-1;c.fs=0;c.L=c.R=-1;c.L2=c.R2=-1;c.hot={};c.aura=-1;delete c.hot2;delete c.aura2}return c}
 /* 마지막으로 멀쩡했던 사본에서 자연스럽게 자란 것인가 */
 const sfGrow=(c,g)=>{const d=c.lv-g.lv;return d<3||(c.kills-g.kills)>=d*3&&(c.play-g.play)>=d*6};
 function sfOne(c){if(!c||typeof c!=='object'||!HERO[c.cls]||!Array.isArray(c.sk)||!Array.isArray(c.st))return c;const ok=c._z&&c._z===sfSig(c),odd=sfOdd(c);let r=c;

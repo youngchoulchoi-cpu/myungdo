@@ -18,7 +18,7 @@ function pgFit(w){const k=w.dataset.pg,C=w.firstChild,b=w.nextSibling,pn=w.close
  b.hidden=N<2;b.children[1].textContent=`${p+1} / ${N}`;b.children[0].disabled=p<1;b.children[2].disabled=p>=N-1}
 function pgGo(k,d){const o=WFT.pg[k]||0,w=$q(`.pgw[data-pg="${k}"]`);if(!w)return;WFT.pg[k]=clamp(o+d,0,(+w.dataset.n||1)-1);if(WFT.pg[k]===o)return;sfx('ui');hideTip();pgFit(w);if(!matchMedia('(prefers-reduced-motion:reduce)').matches)w.animate([{opacity:.2,translate:d*22+'px'},{opacity:1,translate:'0'}],{duration:150,easing:'ease-out'})}
 /* ── 창마다의 배치 ── */
-for(const k of['char','quest','wp','menu','help','cred','merc']){const f=PH[k];PH[k]=function(...a){let h=f.apply(this,a),t='';if(k==='quest'||k==='wp'){const i=h.indexOf(k==='wp'?'<div class="ls">':'<div class="qx');if(i>0){t=h.slice(0,i);h=h.slice(i)}}return t+pgH(k,h)}}
+for(const k of['char','quest','wp','menu','help','cred']){const f=PH[k];PH[k]=function(...a){let h=f.apply(this,a),t='';if(k==='quest'||k==='wp'){const i=h.indexOf(k==='wp'?'<div class="ls">':'<div class="qx');if(i>0){t=h.slice(0,i);h=h.slice(i)}}return t+pgH(k,h)}}
 /* 기술 설명도 쪽으로. 아주 낮은 세로 화면에서는 나무 위에 카드로 펼치고 누르면 접힘 */
 {const f=PH.skill;PH.skill=function(...a){return f.apply(this,a).replace(/<div class="skt">([\s\S]*?)<\/div>(?=<div class="(ska|ldw)")/,(m,h)=>UI.sk.i===null?m:innerWidth<560||fitLo()?`<div class="skt skcd" data-b="skx" role="button" aria-label="설명 접기">${h}</div>`:`<div class="skt skp">${pgH('sk'+UI.sk.i,h)}</div>`)}}
 /* 보관함 한 칸은 스무 줄: 다 보일 자리가 없으면 위와 아래로 나눠 봄 */

@@ -86,11 +86,12 @@ const blood=(x,y,z,o)=>{if(X.mu)return;const a0=o.a,wd=o.wd===undefined?.5:o.wd,
 const shk=(v,x,z)=>{if(v<.15)return;const H=G.H;JUI.peak(x===undefined?H.x:x,z===undefined?H.z:z,Math.min(1,v*1.9),{ring:0})};
 /* ── 묶음 ── */
 /* 무거운 칼자국: 뒤에 끌리는 어두운 번짐, 두꺼운 쇳빛, 안쪽의 거친 결, 찢긴 흙바람 */
-const heavy=(x,y,z,o)=>{const r=o.r||2.2,rot=o.rot||0,ti=o.tilt||0,ro=o.roll||0,L=o.life||.3,k=o.k||1,d=o.d||0,c=o.c||STL;
- if(o.dk!==0)X.slash(x,y-.03,z,{r:r*1.02,rot:rot-.12,tilt:ti,roll:ro,c:o.dc||0x0c0a0a,al:3*k,w:1,life:L*1.35,d});
- X.slash(x,y,z,{r,rot,tilt:ti,roll:ro,c,al:2.3*k,w:.8,life:L,d});
+const heavy=(x,y,z,o)=>{const r=o.r||2.2,rot=o.rot||0,ti=o.tilt||0,ro=o.roll||0,L=o.life||.3,k=o.k||1,d=o.d||0,c=o.c||0xa8aeb4;
+ if(o.dk!==0)X.slash(x,y-.03,z,{r:r*1.02,rot:rot-.12,tilt:ti,roll:ro,c:o.dc||0x0c0a0a,al:1.5*k,w:.8,life:L*1.1,d});
+ X.slash(x,y,z,{r,rot,tilt:ti,roll:ro,c,al:1.25*k,w:.42,life:L*.62,d});
  if(o.wind!==0)X.slash(x,y-.08,z,{r:r*1.14,rot:rot-.05,tilt:ti,roll:ro,el:'wind',c:o.wc||LT_(),al:1.3*k,w:.8,life:L*1.5,d:d+.02});
- rag(x,y,z,o)};
+  /* 무거운 날이 지나며 땅의 흙과 잔돌을 호를 따라 쓸어 감 */if(Math.abs(ro)<1&&!X.mu){const n=few(7);for(let i=0;i<n;i++){const u=(i+.5)/n,b=rot+(u-.5)*2.5,q=r*rf(.72,1),X_=x+S_(b)*q,Z=z+C_(b)*q,e=d+u*L*.34;DU(X_,.16,Z,{s:rf(.7,1)*Math.min(1.2,r*.42),a:b+1.25,wd:.25,v:5.5,c:LT_(),al:.85,up:.6,life:.75,drag:3,d:e});GRV(X_,.08,Z,{n:2,a:b+1.1,wd:.4,v:4.5,up:.8,s:.07,c:ST_(),d:e})}}
+  rag(x,y,z,o)};
 /* 호를 따라 튀는 결: 반듯한 가장자리를 찢고, 날이 지난 쪽으로 티끌을 끌고 감 */
 const arcP=(x,y,z,r,a,rot,ro)=>{const X_=S_(a)*C_(ro)*r,Y=S_(a)*S_(ro)*r,Z=C_(a)*r;return[x+X_*C_(rot)+Z*S_(rot),Math.max(.08,y+Y),z-X_*S_(rot)+Z*C_(rot)]};
 const rag=(x,y,z,o)=>{const r=o.r||2.2,rot=(o.rot||0)+.1,ro=o.roll||0,L=o.life||.3,n=few(o.n||11),c=o.lc||0xe6e2da;for(let i=0;i<n;i++){const u=(i+R_())/n,a=(u-.5)*3.2,q=r*rf(.72,1.16),w=rf(.22,.5),A=arcP(x,y,z,q,a,rot,ro),E=arcP(x,y,z,q*rf(1,1.08),a+w,rot,ro),d=(o.d||0)+u*L*.34;X.line(A[0],A[1],A[2],E[0],E[1],E[2],{w:rf(.03,.11),c,al:rf(.5,1),life:rf(.12,.2),d});if(i%3===1){const v=a+rot+1.571;X.sparks(E[0],E[1],E[2],{n:2,a:v,wd:.25,v:9,up:.25,life:.3,d});DU(E[0],E[1],E[2],{s:.8,a:v,wd:.3,v:3.4,c:o.sc||soil(),al:.6,up:.2,life:.45,d})}}};
@@ -165,7 +166,7 @@ B(7,{gather(s,T){const H=G.H;X.motes(H.x,1,H.z,{n:5,r:.4,c:WISP});return 1},cast
  for(let i=0;i<5;i++){const a=a0+i*1.257;X.fire(c.x+S_(a)*1.15,hgt(c.x,c.z),c.z+C_(a)*1.15,{s:1,c:WISP,life:.95,d:.16+i*.04})}X.shock(c.x,.6,c.z,2.8,.9);LI(c.x,1.6,c.z,0x80d0b0,6,.5);shk(.3);return 1}});
 /* ═══ 전투 기술 ═══ */
 /* 20 강타: 비스듬히 내려치는 굵은 호, 맞은 놈 뒤로 흙이 쓸림 */
-B(20,{swing(s,tg,T){return beats(T,1,()=>{const H=G.H;heavy(H.x,1.2,H.z,{r:2.6,rot:H.ry,roll:-.34,tilt:.1,life:.3,k:1.2})},()=>{const p=aimAt(tg);clash(p.x-S_(p.a)*.3,1.1,p.z-C_(p.a)*.3,p.a,.9);punch(p.x,1.1,p.z,p.a,1.1);X.shock(p.x,1,p.z,1.7,.7);DU(p.x,.25,p.z,{n:9,a:p.a,wd:.42,v:8,s:1.25,c:LT_(),al:.9,up:.5,life:.7,drag:2.6});GRV(p.x,.15,p.z,{n:10,a:p.a,wd:.4,v:6,s:.045});split(H_(p).x,H_(p).z,p.a,1.7,{k:.75,p:.6});gust(p.x,.9,p.z,2.3,{a:p.a,wd:.35,n:6,c:0xe8e0d0});shk(.24,p.x,p.z)})},hit:(u,D,t,x,y,z,a)=>{gore(u,a,.8)}});
+B(20,{swing(s,tg,T){return beats(T,1,()=>{const H=G.H;heavy(H.x,1.2,H.z,{r:2.6,rot:H.ry,roll:-.34,tilt:.1,life:.3,k:1.2})},()=>{const p=aimAt(tg);clash(p.x-S_(p.a)*.3,1.1,p.z-C_(p.a)*.3,p.a,.9);punch(p.x,1.1,p.z,p.a,1.1);X.shock(p.x,1,p.z,2,.9);/* 밀려난 몸이 땅을 긁고 간 자리: 흙이 뒤로 갈수록 늦게 치솟음 */for(let i=0;i<4;i++){const q=.5+i*.62,X_=p.x+S_(p.a)*q,Z=p.z+C_(p.a)*q;for(const g of[1,-1])DU(X_+C_(p.a)*g*.28,.15,Z-S_(p.a)*g*.28,{s:1-.1*i,a:p.a+g*.75,wd:.15,v:4.2,c:LT_(),al:.9,up:1.6-.2*i,life:.85,drag:2.8,d:.03+i*.045});GRV(X_,.1,Z,{n:4,a:p.a,wd:.9,v:4.5,up:1.5,s:.075,c:ST_(),d:.03+i*.045})}slabs(p.x+S_(p.a)*.5,p.z+C_(p.a)*.5,.7,{n:7,h:.55,tl:.75,life:1.6});DU(p.x,.25,p.z,{n:9,a:p.a,wd:.42,v:8,s:1.25,c:LT_(),al:.9,up:.5,life:.7,drag:2.6});GRV(p.x,.15,p.z,{n:10,a:p.a,wd:.4,v:6,s:.045});split(H_(p).x,H_(p).z,p.a,2.5,{k:.95,p:.8});gust(p.x,.9,p.z,2.3,{a:p.a,wd:.35,n:6,c:0xe8e0d0});shk(.24,p.x,p.z)})},hit:(u,D,t,x,y,z,a)=>{gore(u,a,.8)}});
 const H_=p=>({x:p.x-S_(p.a)*.2,z:p.z-C_(p.a)*.2});
 /* 22 두 번 휘두르기: 엇갈린 X 두 줄 */
 B(22,{swing(s,tg,T){return beats(T,2,q=>{const H=G.H;heavy(H.x,1.2,H.z,{r:2.05,rot:H.ry+(q?.12:-.12),roll:q?-.72:.72,life:.26,k:1.25})},q=>{const p=aimAt(tg),g=q?-1:1,b=p.a+g*.8;X.cut(p.x-S_(p.a)*.25,1.15,p.z-C_(p.a)*.25,2.3,g*.8,{w:.13,c:0xfff0d8,life:.2});clash(p.x-S_(p.a)*.25,1.15,p.z-C_(p.a)*.25,b,.7);punch(p.x,1.1,p.z,b,.7+.3*q);if(q)X.shock(p.x,1,p.z,1.6,.6);DS(p.x,p.z,{r:.55,n:4});shk(q?.2:0,p.x,p.z)})},hit:(u,D,t,x,y,z,a)=>{gore(u,a+((FB.gq=!FB.gq)?.7:-.7),.6)}});

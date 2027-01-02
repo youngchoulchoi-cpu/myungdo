@@ -1,6 +1,8 @@
 'use strict';
 /* 기술 210가지를 실제로 부리는 곳 */
-const hsk=i=>HERO[G.c.cls].sk[i],mpOf=(s,l)=>Math.max(s.mp&&s.mp[0]===0&&!s.mp[1]?0:.5,s.mp?s.mp[0]+(s.mp[1]||0)*(l-1):0),cntOf=(n,l)=>{const v=Math.floor(n[0]+(n[1]||0)*(l-1));return n[2]?Math.min(n[2],v):v},rOf=(s,l)=>Array.isArray(s.r)?s.r[0]+s.r[1]*(l-1):s.r||3;
+/* 수수께끼나 목걸이의 「순간이동을 쓸 수 있음」: 도술사의 순간이동 1레벨을 30번 기술로 씀(0~29 는 직업 기술). 벗으면 레벨이 0 이 되어 못 씀 */
+const ITL=30;let ITS=null;const itS=()=>{if(!ITS){const s=HERO[6].sk.find(s=>s.k==="tele");ITS={...s,i:ITL,tab:-1,p:[],sy:[]};delete ITS.vx}return ITS};
+const hsk=i=>i===ITL?itS():HERO[G.c.cls].sk[i],mpOf=(s,l)=>Math.max(s.mp&&s.mp[0]===0&&!s.mp[1]?0:.5,s.mp?s.mp[0]+(s.mp[1]||0)*(l-1):0),cntOf=(n,l)=>{const v=Math.floor(n[0]+(n[1]||0)*(l-1));return n[2]?Math.min(n[2],v):v},rOf=(s,l)=>Array.isArray(s.r)?s.r[0]+s.r[1]*(l-1):s.r||3;
 /* 기술 피해: 레벨 구간마다 더 크게 자라고, 연계 기술에 찍은 점수만큼 곱해짐 */
 const ownS=s=>(HERO[G.c.cls].sk[s.i]||{}).nm===s.nm,syn=s=>{let k=0;if(s.sy&&ownS(s))for(const[i,p]of s.sy)k+=G.c.sk[i]*p;return 1+k/100},
  /* 피해가 아닌 연계: 지속 시간, 어는 시간, 수, 명중 따위 */lkV=(s,w)=>{let v=0;if(s.lk&&ownS(s))for(const[i,k,p]of s.lk)if(k===w)v+=G.c.sk[i]*p;return v};

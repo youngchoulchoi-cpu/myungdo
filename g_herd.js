@@ -10,11 +10,11 @@ SKT.herd={...SKT.moor,c:[.62,.34,.8,1.15],o:[13,25,.072,0]};WT.herd={l:['fly','l
 /* ── 도깨비 다섯 갈래: 방망이(떼), 씨름꾼(큰 몸, 붙잡아 메침), 외다리(앞서 뛰어옴), 불 던지는 놈(뒤에서), 장터 임금 ──
    안쪽 이름 fallenw·hulkw 는 저장이 이어지게 그대로 둠. mm/dkg_*.json 이 생기면 그 몸을 씀 */
 const DKM=(k,sc,x,o)=>MMR.has(k)?gl(k,sc,{hd:x.hd||90,...x.own}):o;
-MON.fallenw={n:'방망이 도깨비',m:DKM('dkg_club',1.05,{hd:280},gl('fallen2',1.2,{w:0,club:1,c:0xe2c8a4,hd:280})),h:1.15,a:.95,s:5.1,ai:'melee',f:'d',pk:[10,16]};
-MON.hulkw={n:'씨름꾼 도깨비',m:DKM('dkg_wres',1.55,{},gl('hulk',1.45,{dur:1.35,bc:0x3a4a5a,hd:90})),h:2.6,a:1.6,s:4.3,ai:'melee',f:'d',big:1};
-MON.dkgone={n:'외다리 도깨비',m:DKM('dkg_one',.95,{},gl('fallen2',1.0,{w:0,c:0xa8c0c8,hd:90})),h:.8,a:.8,s:6.9,ai:'melee',f:'d'};
-MON.dkgfire={n:'불 던지는 도깨비',m:DKM('dkg_fire',1.05,{},gl('fallen2',1.12,{w:0,c:0x88a8d8,hd:90})),h:.9,a:.75,s:4.5,ai:'archer',shot:'dkf',f:'d'};
-MON.dkgking={n:HU,m:DKM('dkg_king',2.1,{hd:90},gl('hulk',1.85,{dur:1.35,bc:0x3a4a5a,hd:90})),h:2.9,a:1.7,s:4.4,ai:'melee',f:'d',big:1};
+MON.fallenw={n:'방망이 도깨비',m:DKM('dkg_club',1.24,{hd:280},gl('fallen2',1.2,{w:0,club:1,c:0xe2c8a4,hd:280})),h:1.15,a:.95,s:7.2,ai:'melee',f:'d',pk:[10,16]};
+MON.hulkw={n:'씨름꾼 도깨비',m:DKM('dkg_wres',1.82,{},gl('hulk',1.45,{dur:1.35,bc:0x3a4a5a,hd:90})),h:2.6,a:1.6,s:6.2,ai:'melee',f:'d',big:1};
+MON.dkgone={n:'외다리 도깨비',m:DKM('dkg_one',1.12,{},gl('fallen2',1.0,{w:0,c:0xa8c0c8,hd:90})),h:.8,a:.8,s:8.8,ai:'melee',f:'d'};
+MON.dkgfire={n:'불 던지는 도깨비',m:DKM('dkg_fire',1.24,{},gl('fallen2',1.12,{w:0,c:0x88a8d8,hd:90})),h:.9,a:.75,s:6.3,ai:'archer',shot:'dkf',f:'d'};
+MON.dkgking={n:HU,m:DKM('dkg_king',2.5,{hd:90},gl('hulk',1.85,{dur:1.35,bc:0x3a4a5a,hd:90})),h:2.9,a:1.7,s:6.5,ai:'melee',f:'d',big:1};
 const DKK=['fallenw','hulkw','dkgone','dkgfire','dkgking'];/* 옛 저장에 남은 이름 */MON.cowk=MON.fallenw;
 Object.assign(VO,{fallenw:'gob',dkgone:'gob',dkgfire:'gob',hulkw:'big',dkgking:'big'});Object.assign(MVA,{fallenw:'fallen',dkgone:'fallen',dkgfire:'fallen',hulkw:'hulk',dkgking:'hulk'});
 Object.assign(AREA.cow,{th:'herd',lv:44,ms:DKK.slice(0,4),u:[[HU,'dkgking']]});
@@ -73,7 +73,7 @@ function hdSnd(n){if(HG.dT<G.t){HG.dT=G.t+rf(8,13);if(!G.H.dead)sfx('herd_drum',
 function hdWake(u){let n=0;for(const q of G.mobs)if(!q.dead&&!q.wake&&(u.pk?q.pk===u.pk:dst(q,u)<7)){q.wake=1;q.wn=null;n++}if(n&&!(HG.vT>G.t)){HG.vT=G.t+.5;vox(u,'g',.8);if(n>6&&!(HG.shT>G.t)){HG.shT=G.t+6;sfx('herd_shout',.6)}if(n>6&&!(HG.bT>G.t)){HG.bT=G.t+3;talkTo(u,'g',.7)}}}
 function hdFar(u,H,d,dt){const m=G.m;dots(u,dt);if(u.dead)return;if(u.chT>0)u.chT-=dt;if(u.slT>0)u.slT-=dt;if(u.blT>0)u.blT-=dt;if(u.hrT>0)u.hrT-=dt;if(u.cd>0)u.cd-=dt;if(u.lockT>0)u.lockT-=dt;if(u.hitT>0)u.hitT-=dt;if(u.stT<=0)u.stun=0;u.tint=u.hitT>0?[1,.75,.6,.55]:u.chT>0?[.45,.65,1,.5]:u.po?[.45,.8,.25,.42]:u.tn;
  let t=u.hdT=(u.hdT||Math.random()*.3)-dt;if(t<=0){u.hdT=.28+Math.random()*.14;const a=d<22&&m.los(u.x,u.z,H.x,H.z,.3)?null:flowDir(m,u.x,u.z);u.hx=a?a.x:0;u.hz=a?a.z:0;u.hl=!a}
- let x=u.hx,z=u.hz;if(u.hl||x===undefined){x=(H.x-u.x)/d;z=(H.z-u.z)/d}/* 줄지어 겹치지 않게 저마다 조금 비껴 달림 */const w=((u.u*7%13)/13-.5)*.34;x+=-z*w;z+=x*w;let sp=spdOf(u);/* 앞이 막히면 밀고 들지 않고 옆으로 돌며 틈을 찾음 */if(u.hq>0){u.hq--;const s=u.u%2?1:-1,a=x;x=x*.45-z*s;z=z*.45+a*s;sp*=.34}u.ry+=angD(u.ry,Math.atan2(x,z))*Math.min(1,dt*8);if(!mMove(u,x,z,sp,dt))u.hdT=0;u.an=sp>3.2?'run':'walk';u.anS=sp>3.2?sp/4.6:sp/(1.5*u.sc)}
+ let x=u.hx,z=u.hz;if(u.hl||x===undefined){x=(H.x-u.x)/d;z=(H.z-u.z)/d}/* 줄지어 겹치지 않게 저마다 조금 비껴 달림 */const w=((u.u*7%13)/13-.5)*.34;x+=-z*w;z+=x*w;let sp=spdOf(u);/* 앞이 막히면 밀고 들지 않고 옆으로 돌며 틈을 찾음 */if(u.hq>0){u.hq--;const s=u.u%2?1:-1,a=x;x=x*.45-z*s;z=z*.45+a*s;sp*=.34}u.ry+=angD(u.ry,Math.atan2(x,z))*Math.min(1,dt*8);if(!mMove(u,x,z,sp,dt))u.hdT=0;u.an=sp>3.2?'run':'walk';u.anS=sp>3.2?sp/5.4:sp/(1.7*u.sc)/* 몸이 커진 만큼 걸음도 길어 발이 헛돌지 않음 */}
 function hdTick(dt){hdDie();const H=G.H,m=G.m,act=G.act_=[],fr=G.fr_=[],ps=G.pets;if(!H.dead&&!(H.hid>0))fr.push(H);for(const p of ps)if(!p.dead)fr.push(p);
  for(const u of G.mobs)if(!u.dead&&!u.dyq&&!u.under0){const a=Math.abs(u.x-H.x),b=Math.abs(u.z-H.z);if(a<40&&b<40&&a*a+b*b<1600)act.push(u)}
  G.atr=act.filter(u=>u.cur&&u.cur.cr.attract);G.flT-=dt;if(G.flT<=0||!FLOW.d||FLOW.d.length!==m.w*m.h){G.flT=.25;flowTo(m,H.x,H.z,64)}
@@ -136,16 +136,16 @@ function hdFast(){const A=HL.q;if(!A||!A.length)return;const dt=HL.dt,ks=1-Math.
 {const f=sgDraw;sgDraw=function(dt){f(dt);HG.F=(HG.F||0)+1;if(hdIn(G.m))hdFast()}}
 /* ── 여는 법 ── */
 const hdUse=L=>{const s=L.find(i=>i.b==='qLeg'),t=L.find(i=>i.b==='tp'||i.b==='tpt'&&(i.qt===undefined||i.qt>0));return L.length===2&&s&&t?[s,t]:null};
-const hdCan=()=>!G.town?'마을에서만 열 수 있습니다':G.c.done<G.c.diff?'이 난이도의 마지막 적을 쓰러뜨린 뒤에 열립니다':'';
+const hdCan=()=>!G.town?'마을에서만 열 수 있습니다':G.c.done<G.c.diff?'이 난이도의 마지막 적을 쓰러뜨린 뒤에 열립니다':G.c.cowS===G.ses?'도깨비 장터는 한 방에 한 번만 열립니다. 나갔다가 다시 들어오면 또 열 수 있습니다':'';
 /* 가위와 귀환 한 장을 쓰고 문을 엶. 새로 열면 지난 장터는 닫히고 새 판이 섬 */
-function hdOpen(t){const H=G.H;if(t&&t.b==='tpt'){if(t.qt!==undefined)t.qt--}
+function hdOpen(t){const H=G.H;G.c.cowS=G.ses;if(t&&t.b==='tpt'){if(t.qt!==undefined)t.qt--}
  if(G.tp&&G.tp.area==='cow')closeTP();for(const id in G.maps)for(const o of G.maps[id].objs.filter(o=>o.k==='portal'&&o.to==='cow')){if(o.m&&o.m.parent)o.m.parent.remove(o.m);G.maps[id].objs=G.maps[id].objs.filter(q=>q!==o)}
  if(G.maps.cow){freeMap(G.maps.cow);delete G.maps.cow}if(G.sv)delete G.sv.cow;if(G.td)delete G.td.cow;
  const p=G.m.free(H.x+2,H.z+2,5);addPortal(G.m,p.x,p.z,'cow',0xff3030);circle(p.x,p.z,2.6,0xff5038,1.6);sfx('portal');later(()=>sfx('curse',.5),.25);say('도깨비 장터로 가는 붉은 문이 열렸습니다',3.5,1);save()}
 {const f=btn;btn=function(k,el){if(k!=='mix'||!G.c||UI.held||cubeBusy())return f(k,el);const C=G.c,u=hdUse(C.cube);if(!u)return f(k,el);const w=hdCan();if(w){say(w,3.4);return sfx('no')}
  const[s,t]=u;C.cube=[];HD_.auto=0;if(t.b==='tpt'){delete t.x;delete t.y}hdOpen(t);if(t.b==='tpt'&&!put(C.inv,t,10,0))put(C.cube,t,3,4);closePanels();ui('all');save()}}
 /* 함의 도움말과 마을 사람의 귀띔 */
-{const e=CUBE_HELP.find(q=>/엿장수/.test(q[0]));if(e){e[0]='엿장수의 가위 + 귀환 책(한 장) 또는 귀환 두루마리';e[1]='난이도를 끝낸 뒤 마을에서: 도깨비 수백이 모인 장터로 가는 붉은 문'}}
+{const e=CUBE_HELP.find(q=>/엿장수/.test(q[0]));if(e){e[0]='엿장수의 가위 + 귀환 책(한 장) 또는 귀환 두루마리';e[1]='난이도를 끝낸 뒤 마을에서: 도깨비 수백이 모인 장터로 가는 붉은 문. 한 방에 한 번'}}
 TKL.gamb0[2].push('돌장승 벌에 엿가위를 두고 왔습니다. 그 가위랑 귀환 두루마리를 함에 넣고 흔들면 도깨비 장터 문이 열린다던데, 저승 문지기가 눈 시퍼렇게 뜬 동안에는 어림없대요.');
 TKL.smith0[2].push('달 밝은 밤이면 도깨비 수백이 모여 씨름을 한다오. 거기 임금이 엿장수 가위를 늘 차고 다닌다더구먼.');
 TKL.smith3[2].push('산 놈들 세상에 있을 때는 밤마다 장터에서 씨름판을 벌였지! 큰일을 다 끝내거든 엿장수 가위를 들고 가 봐라. 떼로 덤빌 거다, 크하하!');
@@ -168,20 +168,21 @@ function hdAuto(dt,f){const H=G.H,S=G.S,c=G.c,m=G.m;let a=HD_;if(a.m!==m||a.H!==
  if(H.dead)return f(dt);if(INP.l||INP.r||INP.hk>=0||INP.tb||INP.kj||INP.joy||H.joy||H.cmd&&!H.cmd.au||!$('pick').hidden||AD.yT>G.t)return fight();
  const hp=H.hp/S.mhp;let near=0,hug=0,aw=0,cx=0,cz=0;for(const u of G.act_)if(!u.dead&&u.wake&&!u.hdX){const d=dst(u,H);if(d<30)aw++,cx+=u.x,cz+=u.z;if(d<11)near++;if(d<2.6)hug++}if(aw){cx/=aw;cz/=aw}
  if(c.kills!==a.k0){a.k0=c.kills;a.kT=G.t;a.wk=0}/* 한참 쳐도 안 쓰러지는 몇 놈(속성이 안 통하는 센 놈)은 포기하고 지나감: 이것 때문에 끝없이 서 있던 적이 있음 */else if(a.md===1&&aw&&aw<6&&(a.wk=(a.wk||0)+dt)>25){a.wk=0;for(const u of G.act_)if(!u.dead&&u.wake&&dst(u,H)<30)u.hdX=1;a.md=0;AD.tg=null;H.cmd=null;return}
- if(a.md===1){a.lo=Math.min(a.lo,hp);if(!aw||aw<4&&G.t-a.kT>7&&G.t-a.fT>7){const w=G.drops.some(d=>!(d.aX>G.t)&&!d.i.gold&&bs(d.i).ty!=='pot'&&dst(d,H)<11&&adWant(d));if(!w||G.t-a.fT>90){/* 지난 싸움이 쉬웠으면 더 많이, 위태로웠으면 덜 몲 */a.N=clamp(Math.round(a.N*(a.lo<.35?.6:a.lo>.6?1.25:1)),14,80);a.md=0;AD.tg=null}}return fight()}
+ if(a.md===1){a.lo=Math.min(a.lo,hp);if(!aw||aw<4&&G.t-a.kT>7&&G.t-a.fT>7){const w=G.drops.some(d=>!(d.aX>G.t)&&!d.i.gold&&bs(d.i).ty!=='pot'&&dst(d,H)<11&&adWant(d));if(!w||G.t-Math.max(a.kT,a.fT)>6){/* 지난 싸움이 쉬웠으면 더 많이, 위태로웠으면 덜 몲 */a.N=clamp(Math.round(a.N*(a.lo<.35?.6:a.lo>.6?1.25:1)),14,80);a.md=0;AD.tg=null}}return fight()}
  /* 몰기 */
  if(AD.pT<G.t&&(H.hp<S.mhp*.55||H.mp<S.mmp*.2)){const k=potPick();AD.pT=G.t+(k>=0?1.6:.6);if(k>=0)useBelt(k)}if((AD.mT||0)<G.t){AD.mT=G.t+1;adPots()}
  const go=()=>{a.md=1;a.lo=hp;a.fT=G.t;H.path=null;AD.tg=null};
  /* 몇 안 남았으면 남은 만큼만 모아도 싸움 */let al=0;for(const u of G.mobs)if(!u.dead&&!u.hdX)al++;const N=Math.min(a.N,Math.max(3,al*.6));if(near>=N||aw>=N*1.35||hug>=5||hp<.6&&aw>3||aw&&G.t-a.kT>45){go();return fight()}
- if((AD.tT-=dt)>0||H.act||H.stT>0)return;AD.tT=.15;if(!aw&&(H.hp<S.mhp*.7||H.mp<S.mmp*.35)){AD.st='쉬는 중';H.path=null;H.cmd=null;return}if(adBuff(H))return;
+ if((AD.tT-=dt)>0||H.act||H.stT>0)return;AD.tT=.15;if(!aw&&(H.hp<S.mhp*.7||H.mp<S.mmp*.35)){AD.st='쉬는 중';H.path=null;H.cmd=null;return}if(adBuff(H))return;if(!AD.story&&adOpen(0))return;
  adMap();let b=null,bv=1e9;for(const u of G.mobs){if(u.dead||u.hdX||(u.aX||0)>G.t)continue;const d=adD(u.x,u.z);if(d<0||u.wake&&dst(u,H)<30)continue;let v=d;if(aw){const l=Math.hypot(cx-H.x,cz-H.z)||1,e=dst(u,H)||1;v+=14*((u.x-H.x)*(cx-H.x)+(u.z-H.z)*(cz-H.z))/l/e}if(v<bv){bv=v;b=u}}
- if(b&&!(aw>8&&bv>70)){AD.st=aw?`모는 중 ${aw}마리`:'떼를 찾아가는 중';if(a.b!==b){a.b=b;a.bT=G.t+25}if(a.bT<G.t){b.aX=G.t+40;return}if(!H.path||a.pT<G.t){a.pT=G.t+.6;if(!adGo(b.x,b.z))b.aX=G.t+20}return}
+ if(b&&!(aw>8&&bv>70)){AD.st=aw?`모는 중 ${aw}마리`:'떼를 찾아가는 중';if(a.b!==b){a.b=b;a.bT=G.t+25}if(a.bT<G.t){b.aX=G.t+40;return}if(!H.path||a.pT<G.t){a.pT=G.t+.6;if(adTele()>=0){if(aw&&(a.hT||0)>G.t)return;a.hT=G.t+(aw?1.1:.15);a.pT=G.t+.1}if(!adGo(b.x,b.z))b.aX=G.t+20}return}
  if(aw){go();return fight()}
  /* 다 잡음: 상자를 열고, 파밍이면 새로 열고, 이야기면 마을로 */
  if(UI.open.size){AD.st='창을 닫으면 이어감';return}
- const key=c.cls===1||c.inv.some(i=>i.b==='key'),ch=m.objs.find(o=>o.k==='chest'&&!o.used&&(!o.lk||key)&&!((o.aX||0)>G.t)&&adD(o.x,o.z)>=0);if(ch){AD.st='상자로 가는 중';if(a.o!==ch){a.o=ch;a.oT=G.t+40}if(a.oT<G.t){ch.aX=1e9;return}a.ck=G.t;return adWalk(ch,()=>useObj(ch))}
+ if(!AD.story&&adOpen(1))return;
+ const key=c.cls===1||c.inv.some(i=>i.b==='key'),ch=m.objs.filter(o=>o.k==='chest'||o.k==='jar').sort((a,b)=>dst(a,H)-dst(b,H)).find(o=>!o.used&&(!o.lk||key)&&!((o.aX||0)>G.t)&&adD(o.x,o.z)>=0);if(ch){AD.st='상자로 가는 중';if(a.o!==ch){a.o=ch;a.oT=G.t+40}if(a.oT<G.t){ch.aX=1e9;return}a.ck=G.t;return adWalk(ch,()=>useObj(ch))}
  const w=G.drops.find(d=>!(d.aX>G.t)&&!d.i.gold&&bs(d.i).ty!=='pot'&&adWant(d)&&adD(d.x,d.z)>=0);if(w){AD.st='줍는 중';if(a.w!==w){a.w=w;a.wT=G.t+30}if(a.wT<G.t){w.aX=1e9;return}if(Math.hypot(w.x-H.x,w.z-H.z)<1.15){H.path=null;if(!adTake(w)){AD.full=G.t+30;w.aX=G.t+30}}else if(!H.path||a.pT<G.t){a.pT=G.t+.6;if(!adGo(w.x,w.z))w.aX=1e9}return}
- if(G.t-a.ck<1.5)return;if(!AD.story){/* 파밍 차례로 온 판이면 한 번만, 손수 연 판이면 이어서 다시 엶 */HD_.rep=HD_.auto?0:1;if(HD_.auto)hdSkip(0);AD.st=HD_.rep?'새 장터를 여는 중':'다음 사냥으로';adRoom()}else{const e=m.objs.find(o=>o.k==='exit');AD.st='마을로 가는 중';if(e)adWalk(e,()=>useObj(e))}}
+ if(G.t-a.ck<1.5)return;if(!AD.story){/* 한 판을 비우면 새 방으로 나가 우두머리부터 다시 돎. 장터만 끝없이 되풀이하지 않음 */HD_.rep=0;hdSkip(0);AD.st='다음 사냥으로';adRoom()}else{const e=m.objs.find(o=>o.k==='exit');AD.st='마을로 가는 중';if(e)adWalk(e,()=>useObj(e))}}
 /* 마을: 파밍이고 장터를 돌던 중이면 다시 염 */
 function hdAgain(){const c=G.c,H=G.H,m=G.m,g=m.objs.find(o=>o.k==='portal'&&o.to==='cow');if(UI.open.size||H.dead||H.cmd&&!H.cmd.au||INP.joy||INP.l)return 0;
  if(g){AD.st='장터로 가는 중';if((HD_.gT||0)<G.t){HD_.gT=G.t+.4;if(dst(g,H)<1.7){H.path=null;usePortal(g)}else goTo(g.x,g.z)}return 1}

@@ -11109,7 +11109,7 @@ async function accOld(){for(let n=0;n<3;n++){const r=await accGo('load',{t:ACC.t
 /* 처음 켰을 때와 들어왔을 때, 다시 이어졌을 때 */
 async function accSync(){if(!ACC.t||ACC.busy)return 0;let fin;ACC.busy=new Promise(r=>fin=r);ACC.stop=0;let ok=0;try{return ok=await accOld()}finally{ACC.busy=0;fin();accUI();if(ok)accKit()}}
 /* 관리자 계정에는 직업별 최고 인물을 저절로 갖춰 둠. 한 기기에서 한 번만 하므로 일부러 지운 인물이 되살아나지 않음 */
-function accKit(){if(!ACC.t||!ACC.adm||ACC.busy||ACC.stop||G.c||LS.get('mdo.kit','')===ACC.id+':'+KV+'b'/* b: 가방에 쌓인 같은 장비를 한 번 더 정리 */)return;const n=kitAll(LS.get('mdo.kit','').split(':')[0]!==ACC.id);if(n<0)return;LS.set('mdo.kit',ACC.id+':'+KV+'b'/* b: 가방에 쌓인 같은 장비를 한 번 더 정리 */);if(n>0){if(!$('title').hidden&&$q('#tbox .cl'))titleUI();else accPush(1);say('직업별 최고 인물 '+n+'명에게 가장 좋은 장비를 갖춰 두었습니다',4)}}
+function accKit(){if(!ACC.t||!ACC.adm||ACC.busy||ACC.stop||G.c||LS.get('mdo.kit','')===ACC.id+':'+KV+'c'/* c: 지닌 삼재 부적에 좋은 물건 찾을 확률을 붙임 */)return;const n=kitAll(LS.get('mdo.kit','').split(':')[0]!==ACC.id);if(n<0)return;LS.set('mdo.kit',ACC.id+':'+KV+'c'/* c: 지닌 삼재 부적에 좋은 물건 찾을 확률을 붙임 */);if(n>0){if(!$('title').hidden&&$q('#tbox .cl'))titleUI();else accPush(1);say('직업별 최고 인물 '+n+'명에게 가장 좋은 장비를 갖춰 두었습니다',4)}}
 function accSet(r){ACC.t=r.t;ACC.id=r.u;ACC.ver=r.ver||0;ACC.on=1;ACC.stop=0;ACC.err='';ACC.at=0;LS.set('mdo.acc',{t:r.t,u:r.u})}
 /* 풀기: 로그인이 풀린 것(ex)이면 기록을 그대로 두고 표만 지움 */
 function accOut(ex){ACC.t='';ACC.on=ACC.adm=ACC.stop=ACC.ver=0;ACC.err='';ACC.bad=[];try{localStorage.removeItem('mdo.acc')}catch{}if(ex)say('계정 로그인이 풀렸습니다. 기록은 이 기기에 그대로 있습니다',4);else{ACC.id='';ACC.b={};ACC.s={};try{localStorage.removeItem('mdo.accb')}catch{}}accUI()}
@@ -11661,14 +11661,17 @@ function kitChar(cls){const h=HERO[cls],K=KIT[cls],c=newChar(cls,h.n,0),one=kitO
  const t=[Math.max(135,c.st[0]),Math.max(cls?100:145,c.st[1])];let p=490-(t[0]-c.st[0])-(t[1]-c.st[1]);c.st=[t[0],t[1],c.st[2]+p,c.st[3]];c.pt=0;
  c.sk=c.sk.map(()=>1);c.sp=69;kitSk(c);kitMerc(c);
  c.diff=2;c.done=2;c.mx=[4,4,4];for(let d=0;d<3;d++)for(const id in AREA)if(AREA[id].wp)c.wp[d][id]=1;
- c.inv=[];for(let y=0;y<BAGH;y++)for(let x=0;x<10;x++){const i=kitUni('삼재 부적');i.x=x;i.y=y;c.inv.push(i)}
+ c.inv=[];for(let y=0;y<BAGH;y++)for(let x=0;x<10;x++){const i=kitChm(kitUni('삼재 부적'));i.x=x;i.y=y;c.inv.push(i)}
  for(const i of[mkIt('cube'),mkIt('tpt',1,1,{qt:100}),mkIt('idt',1,1,{qt:100})])put(c.inv,i,10,0);
  kitBag(c);
  c.belt=[];for(let k=4*BELTROW(bs(c.eq.belt));k--;)c.belt[k]=mkIt('rj1');c.t=Date.now();kitQ(fixChar(c));kitPts(c);c.st[2]+=c.pt;c.pt=0;return c}
 /* 세 난이도의 임무를 모두 마친 것으로: 길을 막는 문이 열리고 보상(생명, 저항, 기술·능력 점수)도 받음. 이미 한 임무는 건드리지 않음 */
 function kitQ(c){for(let d=0;d<3;d++)QUEST.forEach((Q,a)=>Q.forEach((q,i)=>{const k=a+'.'+i;if(c.q[d][k])return;c.q[d][k]=2;if(q.rw==='sk'||q.rw==='book')c.sp++;else if(q.rw==='sk2')c.sp+=2;else if(q.rw==='stat')c.pt+=5;else if(q.rw==='life')c.qb.hp+=20;else if(q.rw==='res')c.qb.res+=10}));return c}
 /* 예전 판으로 만든 최고 인물의 착용 장비를 지금 가장 좋은 것으로 바꿈. 차고 있던 것은 가방으로 가고, 레벨·기술·가방은 그대로. 자리가 없으면 그 칸은 그대로 둠 */
-function kitUp(c){if(!c.kit)return 0;if(c.kit>=KV)return kitDup(c)?1:0;fixChar(c);/* 1번 차림으로 놓고 바꿈 */if(c.ws)wsFlip(c);const n=kitChar(c.cls),key=i=>i?i.b+'|'+(i.nm||'')+'|'+(i.rw===undefined?'':i.rw)+'|'+(i.un===undefined?'':i.un)+'|'+JSON.stringify(i.a):'';
+/* 최고 인물이 지닌 삼재 부적에는 좋은 물건 찾을 확률도 붙음(사용자 결정). 놀이 안에서 얻는 삼재 부적은 그대로 */
+const kitChm=i=>{if(!i.a.some(a=>a[0]==='mf'))i.a.push(['mf',10]);return i};
+function kitChms(c){let n=0;for(const L of[c.inv,...(c.stash||[])])for(const i of L||[])if(i&&i.b==='ch1'&&i.q===6&&!i.a.some(a=>a[0]==='mf')){kitChm(i);n++}if(n){c.t=Date.now();delete c._z}return n}
+function kitUp(c){if(!c.kit)return 0;const q=kitChms(c);if(c.kit>=KV)return kitDup(c)||q?1:0;fixChar(c);/* 1번 차림으로 놓고 바꿈 */if(c.ws)wsFlip(c);const n=kitChar(c.cls),key=i=>i?i.b+'|'+(i.nm||'')+'|'+(i.rw===undefined?'':i.rw)+'|'+(i.un===undefined?'':i.un)+'|'+JSON.stringify(i.a):'';
  /* 두 손 무기로 바뀌면 왼손 것은 가방으로 */if(!n.eq.s1&&c.eq.s1){if(!put(c.inv,c.eq.s1,10,0))return 0;delete c.eq.s1}for(const s in n.eq){const o=c.eq[s];if(key(o)===key(n.eq[s]))continue;if(o&&o.b!=='arr'&&!put(c.inv,o,10,0))continue;c.eq[s]=n.eq[s]}
  c.eq2=c.eq2||{};for(const s in n.eq2){const o=c.eq2[s];if(key(o)===key(n.eq2[s])||o&&!put(c.inv,o,10,0))continue;c.eq2[s]=n.eq2[s]}
  /* 용병: 데리고 있던 용병의 장비를 모두 가방이나 보관함에 넣을 수 있을 때만 새로 맞음 */{const m=c.merc,G_=m?[...Object.values(m.eq),...Object.values(m.eq2||{})].filter(Boolean):[],S=JSON.stringify([c.inv,c.stash]);if(G_.every(i=>put(c.inv,i,10,0)||c.stash.some(L=>put(L,i,10,STH))))kitMerc(c);else[c.inv,c.stash]=JSON.parse(S)}

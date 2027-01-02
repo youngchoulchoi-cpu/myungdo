@@ -32,7 +32,7 @@ async function accOld(){for(let n=0;n<3;n++){const r=await accGo('load',{t:ACC.t
 /* 처음 켰을 때와 들어왔을 때, 다시 이어졌을 때 */
 async function accSync(){if(!ACC.t||ACC.busy)return 0;let fin;ACC.busy=new Promise(r=>fin=r);ACC.stop=0;let ok=0;try{return ok=await accOld()}finally{ACC.busy=0;fin();accUI();if(ok)accKit()}}
 /* 관리자 계정에는 직업별 최고 인물을 저절로 갖춰 둠. 한 기기에서 한 번만 하므로 일부러 지운 인물이 되살아나지 않음 */
-function accKit(){if(!ACC.t||!ACC.adm||ACC.busy||ACC.stop||G.c||LS.get('mdo.kit','')===ACC.id+':'+KV+'b'/* b: 가방에 쌓인 같은 장비를 한 번 더 정리 */)return;const n=kitAll(LS.get('mdo.kit','').split(':')[0]!==ACC.id);if(n<0)return;LS.set('mdo.kit',ACC.id+':'+KV+'b'/* b: 가방에 쌓인 같은 장비를 한 번 더 정리 */);if(n>0){if(!$('title').hidden&&$q('#tbox .cl'))titleUI();else accPush(1);say('직업별 최고 인물 '+n+'명에게 가장 좋은 장비를 갖춰 두었습니다',4)}}
+function accKit(){if(!ACC.t||!ACC.adm||ACC.busy||ACC.stop||G.c||LS.get('mdo.kit','')===ACC.id+':'+KV+'c'/* c: 지닌 삼재 부적에 좋은 물건 찾을 확률을 붙임 */)return;const n=kitAll(LS.get('mdo.kit','').split(':')[0]!==ACC.id);if(n<0)return;LS.set('mdo.kit',ACC.id+':'+KV+'c'/* c: 지닌 삼재 부적에 좋은 물건 찾을 확률을 붙임 */);if(n>0){if(!$('title').hidden&&$q('#tbox .cl'))titleUI();else accPush(1);say('직업별 최고 인물 '+n+'명에게 가장 좋은 장비를 갖춰 두었습니다',4)}}
 function accSet(r){ACC.t=r.t;ACC.id=r.u;ACC.ver=r.ver||0;ACC.on=1;ACC.stop=0;ACC.err='';ACC.at=0;LS.set('mdo.acc',{t:r.t,u:r.u})}
 /* 풀기: 로그인이 풀린 것(ex)이면 기록을 그대로 두고 표만 지움 */
 function accOut(ex){ACC.t='';ACC.on=ACC.adm=ACC.stop=ACC.ver=0;ACC.err='';ACC.bad=[];try{localStorage.removeItem('mdo.acc')}catch{}if(ex)say('계정 로그인이 풀렸습니다. 기록은 이 기기에 그대로 있습니다',4);else{ACC.id='';ACC.b={};ACC.s={};try{localStorage.removeItem('mdo.accb')}catch{}}accUI()}

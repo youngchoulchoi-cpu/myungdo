@@ -1,0 +1,19 @@
+/* ── 장사 만들기: 몸(bar3b)과 얼굴(h1)을 한 사람으로 이어 게임 파일까지 ──
+   페이지에서 이 파일을 불러온 뒤 await BARMAKE({raw:8953,out:8954}). 받는 쪽은 line.ps1 두 개(raw → _v/bak/hr_src, out → mm).
+   차례: join.js(몸 읽기) → join3.js(목 잇기) → bar_fix.js(구슬·털) → 거칠기 그림 → conv2.js(묶기) → cloth.js(옷 나누기) */
+window.BARCFG={
+ /* 얼굴 크기와 자리, 이음선. ib·tb: 뒷목은 몸 속으로 더 깊이(고개를 들 때 벌어지지 않게) */
+ J:{s:.182,x:.001,y:.8776,z:.009,f:.822,b:.853,c:[.001,-.010],fr:.058,fy:.858,in:.006,ib:.022,tuck:.0012,tb:.006,c0:.15,c1:.9,k0:.72,cf:.014,ch:.04,hf:.008,hb:.02,mx:.4,mf:.8,dn:.035,tn:.97,cb:.035},
+ BD:Array.from({length:10},(_,i)=>{const t=i/9;return[-.0005+.0085*t*t*t,.7575-t*.0655,.0036+.0006*(i%3)/2]}),
+ /* 눈꺼풀 선: 얼굴 그림에서 눈으로 짚은 것 */
+ EY:{"c":[0.001011284,0.899713],"ip":0.0306033,"m":[34,-129],"e":[{"u":[[-69.58,0,170.37],[-66.95,2.74,178.52],[-63.79,4.74,184.56],[-60.63,5.47,185.95],[-55.37,5.58,187.4],[-51.16,5.89,190.75],[-46.42,6.42,191.24],[-42.74,5.89,189.77],[-39.58,4.21,182.41],[-35.37,1.26,180.55],[-31.68,-1.89,178.86],[-28,-4.84,179.11]],"l":[[-69.58,-0.42,169.38],[-66.95,-2.74,173.92],[-62.74,-4.42,177.07],[-58.53,-5.47,179.2],[-53.26,-6.11,180.67],[-46.95,-6.21,181.18],[-41.68,-5.79,180.62],[-35.37,-5.37,179.01],[-31.16,-5.26,174.68],[-28,-5.26,174.39]],"i":[-50,0.21]},{"u":[[29.89,-3.79,178.5],[32,-1.47,179.3],[35.16,0.63,180.91],[38.84,3.37,182.18],[42,5.26,185.26],[45.68,5.58,185.84],[50.95,5.47,190.88],[56.21,5.47,190.99],[60.42,5.05,190.17],[64.63,3.37,182],[68.32,0.84,170.45]],"l":[[29.89,-4.21,171.93],[34.11,-4.74,174.64],[39.37,-5.16,178.27],[43.58,-5.79,180.16],[49.89,-6,180.79],[56.21,-5.68,180.15],[60.42,-4.63,178],[64.63,-2.95,174.95],[68.32,0.42,169.05]],"i":[50,0.21]}]}};
+window.BARMAKE=async({raw=8953,out=8954}={})=>{const tx=async u=>await(await fetch('tools/char/'+u+'?'+Math.random())).text(),C=BARCFG;
+ EV('window.__T=T;window.__R=R;1');EV(await tx('join.js'));EV(await tx('join3.js'));EV(await tx('bar_fix.js'));
+ const ld=async u=>{const b=await(await fetch('_v/'+u+'.glb')).arrayBuffer(),g=await new Promise((ok,no)=>new __T.GLTFLoader().parse(b,'',ok,no));g.scene.updateMatrixWorld(true);let m;g.scene.traverse(q=>{if(q.isMesh)m=q});const G=m.geometry.clone();G.applyMatrix4(m.matrixWorld);if(!G.attributes.normal)G.computeVertexNormals();return{G,M:m.material,col:__J.px(m.material.map)}};
+ if(!window.__B)window.__B=await __J.body('bar3b');if(!__B.col)__B.col=__J.px(__B.M.map);if(!window.__H)window.__H={h1:await ld('h1')};
+ const r=window.__r=__J3(__B,__H.h1,C.J);__BF(r,{px0:.053,beads:C.BD});
+ /* 거칠기 그림: 생성기가 주지 않으므로 빛깔로 재질을 나눔 (G=거칠기, B=쇠) */const mr=(im,W,head)=>{const c=document.createElement('canvas');c.width=c.height=W;const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(im,0,0,W,W);const D=x.getImageData(0,0,W,W),p=D.data,s=(a,b,v)=>{v=(v-a)/(b-a);v=v<0?0:v>1?1:v;return v*v*(3-2*v)};for(let i=0;i<p.length;i+=4){const R=p[i],g=p[i+1],b=p[i+2],l=(R*.3+g*.59+b*.11)/255,q=(R-b)/Math.max(1,R),skin=s(.30,.42,l)*s(.14,.24,q)*(1-s(.62,.72,q)),red=s(.30,.45,q)*s(.34,.22,l),st=head?0:s(.40,.52,l)*(1-skin)*s(.5,.38,q);p[i]=255;p[i+1]=Math.round((head?.72-.18*skin:.88-.34*skin-.26*red-.5*st)*255);p[i+2]=Math.round(st*.8*255)}x.putImageData(D,0,0);return{image:c}};
+ const mt=(m,W,h)=>({map:m.map,normalMap:m.normalMap,metalnessMap:mr(m.map.image,W,h)});
+ const src=(await tx('conv2.js')).replace('const s=JSON.stringify(d);','d.ds=1;d.h.ey=opt.ey;const s=JSON.stringify(d);').replace('127.0.0.1:8833','127.0.0.1:'+raw).replace('B.M,m=H.M','opt.BM,m=H.M');EV('window.__run=('+src+');1');
+ __J.B={...__B,G:r.b};__J.H={M:mt(r.M,512,1)};__J.C={b:r.b,h:r.h};const a=await __run('bar',{hand:.41,ey:C.EY,BM:mt(r.BM,1024)});
+ const sc=document.createElement('script');sc.textContent=(await tx('cloth.js')).replace('127.0.0.1:8834','127.0.0.1:'+out);document.head.append(sc);CL.R={};const f=await FX.file('bar');await fetch('http://127.0.0.1:'+out+'/?n=hr_bar.json',{method:'POST',body:f.s});return{a,st:f.st,n:f.n,f:f.f,cn:f.cn}};

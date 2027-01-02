@@ -45,7 +45,7 @@ function selVoice(id,w){const C=AU.c;if(!C||C.state!=='running'||AU.vs<=0)return
 const selHush=()=>{try{SEL.vc&&SEL.vc.stop()}catch{}SEL.vc=null};
 function selSay(t){const q=$q('#sel .sbt');if(!q)return;clearTimeout(SEL.st);if(!t){q.classList.remove('on');return}q.innerHTML=`<b>${HERO[SEL.k].n}</b>${esc(t)}`;q.classList.add('on');SEL.st=setTimeout(()=>q.classList.remove('on'),3000+t.length*70)}
 function selAct(i,sel){const e=SEL.e;if(!e||!e.o.g.visible)return;SEL.idle=0;clearTimeout(SEL.at);if(i>1){const s=i===2?1.7:5.6;SEL.sp=SEL.sp===s?0:s;SEL.spT=6;return selBtn()}SEL.sp=0;selBtn();const m=SELM[e.id][i];SEL.mi=i;/* 게임과 같은 길로 동작을 냄 */selW(e,()=>{hAct(m[2],.5,m[1],()=>{});SEL.H.act=null;/* 함성과 발차기는 몸짓을 따로 정함(g_act.js) */e.o.mvk=m[3]==='cry0'?'cry':m[3]==='kick'?'kick-tail':''});
- SEL.at=setTimeout(()=>{if(!SEL.on||SEL.e!==e)return;if(m[3]==='cry0')crySnd(HERO[2].sk[0]);else sfx(m[3],.8,0,m[4])},m[2]*(m[3]==='kick'?400:m[3]==='cry0'?330:300));if(!sel||!SDV['v_'+e.id+'_sel.mp3'])selVoice(e.id,m[5])}
+ SEL.at=setTimeout(()=>{if(!SEL.on||SEL.e!==e)return;if(m[3]==='cry0'){crySnd(HERO[2].sk[0]);/* 버티는 발밑의 먼지와 울림 */SEL.shk=1;const g=e.o.g.position;selDust(g.x,g.y,g.z,16)}else sfx(m[3],.8,0,m[4])},m[2]*(m[3]==='kick'?400:m[3]==='cry0'?330:300));if(!sel||!SDV['v_'+e.id+'_sel.mp3'])selVoice(e.id,m[5])}
 const selBtn=()=>{const s=$q('#sel');if(s)s.querySelectorAll('.smv [data-t^=mv]').forEach((b,i)=>b.classList.toggle('on',i===2&&SEL.sp===1.7||i===3&&SEL.sp===5.6))};
 /* 자객 복면 무늬(MSKL, mskSet 은 얼굴 쪽 파일에 있음. 없으면 고르개도 나오지 않음) */
 const selMk=()=>typeof MSKL!=='undefined'&&typeof mskSet==='function'&&MSKL.length>1;

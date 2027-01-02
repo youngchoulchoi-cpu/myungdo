@@ -11654,7 +11654,7 @@ function adRoll(H){
 /* ── 직업별 최고 인물 ── 관리자 계정의 계정 창 단추(data-ac=kit)로만 만듦. 이름은 직업 이름, 레벨 99, 장비와 부적은 모두 가장 높은 값.
    차림 둘: eq 는 1번(대결), e2 는 2번(사냥). e2 에 없는 자리는 둘이 같은 것을 입음. h·h2 는 차림마다의 기술 단추(R, hot, 호국승은 aura)
    물건: 유일한 것 이름, [룬말 이름, 밑감], {희귀한 것}. sk 앞의 셋은 20, 넷째는 남은 만큼, 나머지 기술은 모두 1 (모든 기술 레벨 덕에 다 쓸 수 있음) */
-const KSW='sword4_2',KSH='shield3_2',KAR='armor6_2',KV=5;
+const KSW='sword4_2',KSH='shield3_2',KAR='armor6_2',KV=6;
 /* 희귀한 것: 접두 셋, 접미 셋까지. 값은 저마다 나올 수 있는 가장 큰 값 */
 const KMF={glove:{b:'glove2_2',n:'까마귀 손길',a:[['mf',35],['ls',8],['defPct',200],['mf',25],['ias',40],['str',30]]},
  amu:{b:'amu',n:'까마귀 눈동자',a:[['mf',35],['resAll',25],['mp',90],['mf',25],['fcr',20],['vit',20]]},
@@ -11668,7 +11668,7 @@ const KIT=[
  {eq:{helm:'웅녀',armor:['수수께끼',KAR],w1:['별똥별',KSW],s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'첫날밤'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:0,sk:[1,6,7,9],h:{R:1,hot:[7,6,4,22,9,30]},h2:{R:1,hot:[6,9,4,22,30]}},
  {eq:{helm:'단군의 관',armor:['수수께끼',KAR],w1:'염라의 붓',s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'첫날밤'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:1,sk:[16,19,10,13],h:{R:19,hot:[16,9,11,21,17,30]},h2:{R:16,hot:[19,13,9,11,30]}},
  {eq:{helm:'단군의 관',armor:['수수께끼',KAR],w1:'관음보살의 손',s1:'일월오봉',w2:['군령기',KSW],s2:'일월오봉',belt:'삼신 허리띠',r1:'옥새',r2:'첫날밤'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:2,sk:[16,5,29,23],h:{R:23,hot:[21,29,24,28,18,30],aura:18},h2:{R:29,hot:[16,28,30],aura:16}},
- {eq:{helm:'해모수의 관',armor:['사슬 끊기',KAR],w1:'하늘못',s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'옥새'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:0,sk:[8,13,19,9],h:{R:8,hot:[14,16,5,7,18,2,12]},/* 앞의 네 칸이 휴대전화에서 보이는 칸: 전하 깎기, 순간이동, 염력, 얼음 구슬 */h2:{R:13,hot:[11,16,12,8,7,18]}}],
+ {eq:{helm:'해모수의 관',armor:['사슬 끊기',KAR],w1:'하늘못',s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'옥새'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:0,sk:[8,13,19,9],/* 마우스 왼쪽 얼음 구슬, 오른쪽 순간이동(사용자 결정) */h:{L:8,R:16,hot:[14,5,12,7,18,2]},/* 앞의 네 칸이 휴대전화에서 보이는 칸: 전하 깎기, 번개 고리, 염력, 서릿발 갑옷 */h2:{L:8,R:16,hot:[11,13,12,7,18]}}],
 /* 직업마다의 용병: [갈래, 맞을 때의 기술, 이름, 1번에 쓸 기술, 2번에 쓸 기술], 1번 벌, 2번 벌 */
  KMR=[
  {m:[1,0,'억쇠',[2],[0]],eq:{helm:'단군의 관',w:['무한','pole2_2'],armor:'바위산'},e2:{w:['끝없는 길','pole2_2'],armor:['반역',KAR]}},
@@ -11699,7 +11699,7 @@ function kitRw([n,b]){const k=RW.findIndex(r=>r[0]===n),r=RW[k],i=mkIt(b,2,99,{s
 function kitGlove(h,tab){const i=mkIt('glove2_2',4,99);i.a=[['tabSk',3,tab,h.id],['ls',8],['defPct',200],['ias',40],['str',30],['cb',12]];i.nm='천둥 손길';i.rq=56;return kitMax(i)}
 const kitRare=o=>{const i=mkIt(o.b,4,99);i.a=o.a.map(a=>a.slice());i.nm=o.n;i.rq=56;return kitMax(i)},kitOne=v=>v==='arr'?mkIt('arr',1,1,{qt:350}):Array.isArray(v)?kitRw(v):v.b?kitRare(v):kitUni(v),kitHot=(c,h)=>({...Object.fromEntries(h.hot.map((s,i)=>[i,s]))});
 /* 차림마다의 기술 단추를 처음 모습으로(지금 켜진 쪽이 c.hot, 다른 쪽이 c.hot2) */
-function kitSk(c){const K=KIT[c.cls],[a,b]=c.ws?[K.h2,K.h]:[K.h,K.h2];c.L=c.L2=-1;c.R=a.R;c.R2=b.R;c.hot=kitHot(c,a);c.hot2=kitHot(c,b);if(K.h.aura!==undefined){c.aura=a.aura;c.aura2=b.aura}else c.aura2=c.aura}
+function kitSk(c){const K=KIT[c.cls],[a,b]=c.ws?[K.h2,K.h]:[K.h,K.h2];const l=h=>h.L===undefined?-1:h.L;c.L=l(a);c.L2=l(b);c.R=a.R;c.R2=b.R;c.hot=kitHot(c,a);c.hot2=kitHot(c,b);if(K.h.aura!==undefined){c.aura=a.aura;c.aura2=b.aura}else c.aura2=c.aura}
 /* 점수: 모두 1, 그다음 sk 차례로 20 까지, 남으면 단추에 둔 기술에 */
 function kitPts(c){const K=KIT[c.cls];let n=sfSum(c.sk)+(+c.sp||0)-30;if(n<0)return 0;c.sk=c.sk.map(()=>1);for(const i of[...K.sk,...K.h2.hot,...K.h.hot]){if(i===ITL)continue;const v=Math.min(20-c.sk[i],n);c.sk[i]+=v;n-=v}c.sp=n;return 1}
 function kitMerc(c){const q=KMR[c.cls],[k,v,n,a,b]=q.m,m={k,v,n,lv:99,xp:0,eq:{},eq2:{},ws:0,on:[a,b],dead:0};for(const s in q.eq)m.eq[s]=kitOne(q.eq[s]);for(const s in q.e2)m.eq2[s]=kitOne(q.e2[s]);return c.merc=m}
@@ -11719,11 +11719,11 @@ function kitQ(c){for(let d=0;d<3;d++)QUEST.forEach((Q,a)=>Q.forEach((q,i)=>{cons
 /* 최고 인물이 지닌 삼재 부적은 경험치 대신 좋은 물건 찾을 확률(사용자 결정. 레벨 99 에서는 경험치가 쓸모없음). 놀이 안에서 얻는 삼재 부적은 그대로 */
 const kitChO=i=>i.a.some(a=>a[0]==='xp')||!i.a.some(a=>a[0]==='mf'),kitChm=i=>{i.a=i.a.filter(a=>a[0]!=='xp'&&a[0]!=='mf');i.a.push(['mf',10]);return i};
 function kitChms(c){let n=0;for(const L of[c.inv,...(c.stash||[])])for(const i of L||[])if(i&&i.b==='ch1'&&i.q===6&&kitChO(i)){kitChm(i);n++}if(n){c.t=Date.now();delete c._z}return n}
-/* 4 → 5: 도술사의 기술 단추를 두 차림 모두 처음 배치로 한 번(사용자 요청. 염력도 넣음). 다른 직업은 그대로. 갖춰 만든 인물이 아니면 전하 깎기와 번개 고리를 배운 도술사만, 배운 기술만 놓음 */
-function kitS5(c){if(c.cls!==6||c.kit>=5||c.ks5||c.kit&&c.kit<4||!c.kit&&!(c.sk[11]>0&&c.sk[13]>0))return 0;
- if(c.kit)kitSk(c);else{const K=KIT[6],f=h=>({R:c.sk[h.R]>0?h.R:13,hot:kitHot(c,{hot:h.hot.filter(i=>c.sk[i]>0)})}),[a,b]=(c.ws?[K.h2,K.h]:[K.h,K.h2]).map(f);c.L=c.L2=-1;c.R=a.R;c.R2=b.R;c.hot=a.hot;c.hot2=b.hot;c.ks5=1}
- if(c.kit)c.kit=5;c.t=Date.now();delete c._z;return 1}
-function kitUp(c){if(!c.kit)return kitS5(c);const q=kitChms(c);if(c.kit===4){const r=kitS5(c);c.kit=KV;return kitDup(c)||q||r?1:0}if(c.kit>=KV)return kitDup(c)||q?1:0;
+/* 4·5 → 6: 도술사의 기술 단추를 두 차림 모두 처음 배치로 한 번(사용자 요청. 염력도 넣음). 다른 직업은 그대로. 갖춰 만든 인물이 아니면 전하 깎기와 번개 고리를 배운 도술사만, 배운 기술만 놓음 */
+function kitS5(c){if(c.cls!==6||c.kit>=6||c.ks6||c.kit&&c.kit<4||!c.kit&&!(c.sk[11]>0&&c.sk[13]>0))return 0;
+ if(c.kit)kitSk(c);else{const K=KIT[6],f=h=>({L:c.sk[h.L]>0?h.L:-1,R:c.sk[h.R]>0?h.R:13,hot:kitHot(c,{hot:h.hot.filter(i=>c.sk[i]>0)})}),[a,b]=(c.ws?[K.h2,K.h]:[K.h,K.h2]).map(f);c.L=a.L;c.L2=b.L;c.R=a.R;c.R2=b.R;c.hot=a.hot;c.hot2=b.hot;c.ks6=1}
+ if(c.kit)c.kit=6;c.t=Date.now();delete c._z;return 1}
+function kitUp(c){if(!c.kit)return kitS5(c);const q=kitChms(c);if(c.kit===4||c.kit===5){const r=kitS5(c);c.kit=KV;return kitDup(c)||q||r?1:0}if(c.kit>=KV)return kitDup(c)||q?1:0;
  /* 3 → 4: 사냥 차림의 갑옷만 수수께끼로(벗은 것은 가방이나 보관함으로), 빈 기술 칸에 순간이동. 사람이 바꿔 둔 나머지는 건드리지 않음 */
  if(c.kit===3){fixChar(c);const f=c.ws;if(f)wsFlip(c);c.eq2=c.eq2||{};const o=c.eq2.armor,w=kitOne(KIT[c.cls].e2.armor),has=i=>i&&i.rw!==undefined&&RW[i.rw][0]==='수수께끼';if(!has(o)&&(!o||put(c.inv,o,10,0)||(c.stash||[]).some(L=>put(L,o,10,STH))))c.eq2.armor=w;
   const T=(h,e)=>{if(!h||c.cls===6||!has(e))return;if(Object.values(h).includes(ITL))return;for(let k=0;k<8;k++)if(h[k]===undefined){h[k]=ITL;return}};c.hot2=c.hot2||{};T(c.hot,c.eq.armor);T(c.hot2,c.eq2.armor);
@@ -12368,7 +12368,7 @@ TKL.elder[2].push('모든 일이 끝나거든 엿장수의 가위를 귀환의 �
 /* ── 가위가 나오는 곳: 돌장승 벌(원래), 난이도의 마지막 적, 장터 임금 ── */
 {const f=die;die=function(u,src){if(u.dead)return f(u,src);const x=u.x,z=u.z;f(u,src);if(!u.pet&&(u.su===HU&&hdIn(G.m)||u.boss&&u.k==='imugi')&&!hasIt('qLeg')&&!G.drops.some(d=>d.i.b==='qLeg'))dropAt(x,z,mkIt('qLeg'))}}
 /* 관리자가 만든 최고 인물은 바로 해 볼 수 있게 가위를 갖고 시작 */
-{const f=start;start=async function(c,d,rs){/* 셰이더마다 기록을 읽어 오느라 멈추는 것을 막음(만드는 곳에서는 잘못을 봐야 하므로 그대로) */if(R&&R.debug&&!/^(127\.|localhost)/.test(location.hostname))R.debug.checkShaderErrors=false;if(c.kit)kitChms(c);/* 새 버전으로 바뀌며 하던 자리에서 바로 이어지면 계정 쪽 손질(accKit)을 거치지 않으므로 여기서도 */if(c.kit===4||!c.kit&&isAdm())kitS5(c);if(c.kit&&!['inv','cube'].some(k=>(c[k]||[]).some(i=>i.b==='qLeg')))put(c.inv,mkIt('qLeg'),10,0);return f(c,d,rs)}}
+{const f=start;start=async function(c,d,rs){/* 셰이더마다 기록을 읽어 오느라 멈추는 것을 막음(만드는 곳에서는 잘못을 봐야 하므로 그대로) */if(R&&R.debug&&!/^(127\.|localhost)/.test(location.hostname))R.debug.checkShaderErrors=false;if(c.kit)kitChms(c);/* 새 버전으로 바뀌며 하던 자리에서 바로 이어지면 계정 쪽 손질(accKit)을 거치지 않으므로 여기서도 */if(c.kit===4||c.kit===5||!c.kit&&isAdm())kitS5(c);if(c.kit&&!['inv','cube'].some(k=>(c[k]||[]).some(i=>i.b==='qLeg')))put(c.inv,mkIt('qLeg'),10,0);return f(c,d,rs)}}
 /* ── 자동 사냥: 몰고, 한가운데서 싸우고, 줍고, 다시 몸. 다 잡으면 새로 엶 ── */
 const HD_={rep:0,m:null,auto:0,en:0};
 function hdAuto(dt,f){const H=G.H,S=G.S,c=G.c,m=G.m;let a=HD_;if(a.m!==m||a.H!==H)Object.assign(a,{m,H,md:0,N:a.N||28,lo:1,t0:G.t,pT:0,k0:c.kills,kT:G.t,ck:0});

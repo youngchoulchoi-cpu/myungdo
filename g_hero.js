@@ -154,5 +154,5 @@ const pkD=(x,z)=>{const k=Math.max(CAMD.low,CAMD.c);return k>0?CAMD.D+(Math.max(
 let SCW=innerWidth,SCH=innerHeight;addEventListener('resize',()=>{SCW=innerWidth;SCH=innerHeight});
 const toScr=(x,y,z,o={})=>{_va.set(x,y,z).project(cam);o.x=(_va.x+1)/2*SCW;o.y=(1-_va.y)/2*SCH;/* innerWidth 를 바로 읽으면 이름표마다 화면 짜임을 다시 셈해 멈칫거림 */o.b=_va.z>1;return o};
 mmFix(PETS,OLDP);mmFix(NPCM,OLDN);
-/* 남자 주인공은 갓을 씀 (설정에서 투구로 바꿀 수 있음). 좋은 투구를 갖출수록 갓 꾸밈이 화려해짐 */
+/* 남자 주인공은 갓을 씀. 호국승은 민머리, 장사는 상투와 머리띠(g_topk.js) (설정에서 투구로 바꿀 수 있음). 좋은 투구를 갖출수록 갓 꾸밈이 화려해짐 */
 GAT.on=true;GAT.want=(o,e)=>o.f||o.opt.cid==='pal'||o.opt.mob||o.opt.low||o.opt.raw||OPT.gat===0?'':'g';

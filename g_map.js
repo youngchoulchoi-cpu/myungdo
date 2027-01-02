@@ -222,7 +222,7 @@ function build(m){m.sh=null;const g=m.mesh=new T.Group(),th=m.thm,W=m.w,H=m.h,A=
 #ifndef LOWG
 ${fl_?'':'tmx=smoothstep(.40,.60,texture2D(nz,vWp.xz*.052+.6).g);a=mix(a,texture2D(map,GR*vUv*.71+.37).rgb,tmx);'}
 #endif
-vec3 b=texture2D(f2,vUv*1.27).rgb;float n3=texture2D(nz,vWp.xz*.9).r,n=texture2D(nz,vWp.xz*.035).r*.7+texture2D(nz,vWp.xz*.21).r*.3,la=dot(a,vec3(.33)),lb=dot(b,vec3(.33));
+vec3 b=texture2D(f2,vUv*1.27).rgb;${th.gd?`/* 밝은 모래·눈 위에서 어두운 둘째 바닥이 검은 얼룩으로 보이지 않게 밝기를 맞춤 */b*=mix(1.,clamp(dot(texture2D(map,vUv,9.).rgb,vec3(.33))/max(dot(texture2D(f2,vUv,9.).rgb,vec3(.33)),.01),1.,4.),${th.snow?".34":".62"});`:""}float n3=texture2D(nz,vWp.xz*.9).r,n=texture2D(nz,vWp.xz*.035).r*.7+texture2D(nz,vWp.xz*.21).r*.3,la=dot(a,vec3(.33)),lb=dot(b,vec3(.33));
 vec4 gk=texture2D(sh,vWp.xz/sz);float pw=smoothstep(.20,.66,gk.b+(n3-.5)*.38+(n-.5)*.3)*step(.02,gk.b);bmx=smoothstep(${fl_?'.6,.70':'.49,.59'},n+(vc.g-.5)*.8+(n3-.5)*.16+clamp((lb-la)/(la+lb+.01),-1.,1.)*.05);diffuseColor.rgb=mix(a,b,bmx);
 #ifndef LOWG
 {float g1=dot(texture2D(map,vUv*3.7+.31).rgb,vec3(.33)),g0=dot(texture2D(map,vUv*3.7+.31,5.).rgb,vec3(.33));diffuseColor.rgb*=clamp(.42+.58*g1/max(g0,.004),.35,1.9);}

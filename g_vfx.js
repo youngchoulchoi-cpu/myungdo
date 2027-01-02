@@ -85,12 +85,12 @@ void main(){float a=t-i0.w;k=a/i1.w;if(k<0.||k>=1.||(bl>.5&&(i3.w==1.||i3.w==3.)
  if(i3.w==2.){float h=fract(i0.w*7.3+i0.x*3.1)*40.;p+=vec3(sin(a*3.+h),sin(a*2.3+h*2.)*.5,cos(a*2.6+h))*.12*a;}
  if(p.y<.03){if(i3.w==1.){p.y=.03;v*=.0;}else{p.y=.03+(.03-p.y)*.32;v*=vec3(.5,-.3,.5);}}
  vec4 q=viewMatrix*vec4(p,1.);vec3 w=mat3(viewMatrix)*v;float l=length(w.xy);vec2 x=l>.02?w.xy/l:vec2(0.,1.);float tp=i3.w==2.?sin(3.1416*min(1.,k*1.15)):1.-k*k;
- float W=max(i2.x*(.45+.55*tp),-q.z*.0011),Ln=W+min(l*i2.y,1.5);lw=Ln/W;q.xy+=x*position.y*Ln+vec2(x.y,-x.x)*position.x*W;u=position.xy;c=vec4(i3.rgb,i3.w);lt=lit(p);c.a=i3.w;
+ float W=max(i2.x*(.45+.55*tp),-q.z*.0011),Ln=W+min(l*i2.y,i3.w==1.?W*1.3:1.5);/* 핏방울은 막대처럼 길어지지 않음 */lw=Ln/W;q.xy+=x*position.y*Ln+vec2(x.y,-x.x)*position.x*W;u=position.xy;c=vec4(i3.rgb,i3.w);lt=lit(p);c.a=i3.w;
  k=k;gl_Position=projectionMatrix*q;}`,
 STF=`varying vec2 u;varying vec4 c;varying float k,lw;varying vec3 lt;${HD}
 void main(){float y=u.y;float x=abs(u.x);/* 머리는 둥글고 꼬리는 가늘게 */float tl=(1.-y)*.5,w=1.-smoothstep(.15,1.,tl)*.85;float ed=max(0.,1.-x/max(w,.02));float cap=smoothstep(1.,1.-min(.9,1.2/lw),abs(y));float a=ed*cap;
  if(c.a<.5){float h=1.-k;vec3 e=mix(c.rgb*vec3(.9,.45,.3),c.rgb,smoothstep(.0,.55,h))+vec3(.9,.8,.6)*smoothstep(.55,1.,h)*smoothstep(.25,.9,ed);float g=pow(a,1.25)*(1.-tl*.75)*smoothstep(0.,.25,h);if(bl>.5){gl_FragColor=vec4(e*g*.6,0.);return;}gl_FragColor=vec4(e*g,g*.35);}
- else if(c.a<1.5){float b=smoothstep(.1,.45,a),s=smoothstep(.45,.9,ed)*smoothstep(.1,.5,-u.x+.3);vec3 q=c.rgb*(.35+.75*ed)*lt+vec3(.8)*s*.35*lt;b*=1.-smoothstep(.75,1.,k);gl_FragColor=vec4(q*b,b);}
+ else if(c.a<1.5){float b=smoothstep(.1,.45,a),s=smoothstep(.42,.08,length(vec2(u.x+.28,(u.y-.45)*1.4)));/* 젖은 반짝임은 머리에 한 점만: 옆줄로 두르면 분홍 테두리로 보임 */vec3 q=c.rgb*(.35+.75*ed)*lt+(vec3(.16)+c.rgb*.6)*s*lt;b*=1.-smoothstep(.75,1.,k);gl_FragColor=vec4(q*b,b);}
  else if(c.a<2.5){float g=pow(a,1.6)*smoothstep(0.,.15,k)*smoothstep(1.,.55,k);if(bl>.5){gl_FragColor=vec4(c.rgb*g*.5,0.);return;}gl_FragColor=vec4((c.rgb+.35*pow(ed,3.))*g*.9,g*.2);}
  else{float b=smoothstep(.1,.5,a)*(1.-smoothstep(.7,1.,k));gl_FragColor=vec4(c.rgb*lt*b,b);}}`;
 const ST=pool('불똥',quad,4,n_(900,480),PM(STV,STF),9,1);
@@ -164,7 +164,7 @@ void main(){float k=q.x,a=q.y,kd=q.z,sd=q.w,r=length(u);vec3 x;if(abs(kd-2.)<.5)
   else if(kd<1.5){b=vec3(.17,.14,.12)*x.g*lt*1.5;A*=.92;float h=x.b*c.a*(1.-smoothstep(.02,.7,k))*(.25+1.25*smoothstep(.34,.66,z2*.6+z*.4))*(1.12-.55*r);e=(c.r>.8&&c.b<.35?bb(h*1.1):rmp(h*1.5,mix(c.rgb,vec3(.7),.22)))*smoothstep(.10,.5,h)*gr;}
   else if(kd<2.5){b=mix(vec3(.50,.60,.68),vec3(.90,.95,.98),x.g)*(.30+.75*x.g)*min(lt*1.25,vec3(1.1));A*=.24+.42*smoothstep(.3,.7,z2);e=c.rgb*x.b*c.a*.35*gr*(1.-k);}
   else if(kd<3.5){float bu=smoothstep(.45,.9,texture2D(d1,ud+vec2(0.,.0)).g);float og=mix(.34+.3*z,x.g,.30);b=c.rgb*(.16+1.05*og)*lt*.95;A*=.55+.35*smoothstep(.3,.7,z);A*=smoothstep(.15,.6,x.r+z2*.35);e=c.rgb*smoothstep(.5,.8,z2)*c.a*.16*A*(1.-k)*gr;}
-  else{b=c.rgb*(.25+1.7*x.g)*lt+vec3(1.,.9,.85)*pow(x.g,3.)*.9*lt*(1.-k*.7);A=smoothstep(.25,.6,A)*.93;}}
+  else{b=c.rgb*(.25+1.7*x.g)*lt+(c.rgb*.9+vec3(.14))*pow(x.g,3.)*.9*lt*(1.-k*.7);A=smoothstep(.25,.6,A)*.93;}}
  else if(kd<6.5){/* 밀려 나가는 고리: 흙먼지 띠와 얇은 앞날 */float R=1.-pow(1.-k,2.2);float an=atan(u.y,u.x)*.9549;float w=texture2D(n,vec2(an+sd,r*.35-k*.25)).r,w2=texture2D(n,vec2(an*2.+sd,r*.6)).g;float f=r-R*.93-(w-.5)*.10;float g=smoothstep(-.34,-.02,f)*smoothstep(.05,-.01,f)*(.15+1.2*w*w2*1.6);float lp_=exp(-pow(f/.022,2.))*(.35+w);g*=(1.-k)*smoothstep(1.,.95,r);b=mix(vec3(.42,.38,.33),c.rgb,.35)*lt;A=g*.42;e=c.rgb*(lp_*w2*(1.-k)*(1.-k)*.5+g*.07)*c.a*smoothstep(1.,.95,r);}
  else if(kd<7.5){/* 땅에 지져지는 문양: 결대로 끊기고 스러짐 */float an=atan(u.y,u.x)*.9549;float w=texture2D(n,vec2(an+sd,r*.9)).r,w2=texture2D(n,u*1.9+sd+t*.02).r*.6+texture2D(n,u*4.3-sd).r*.4;float R=.91+(w-.5)*.08;float f=r-R;float ed=smoothstep(-min(.05,.10/ud.x),-.002,f)*smoothstep(min(.014,.035/ud.x),.0,f)*smoothstep(.30,.62,w2+.08);float fi=smoothstep(R,R-.75,r)*0.+pow(clamp(r/R,0.,1.),3.)*step(f,0.)*smoothstep(.35,.8,w*.6+w2*.55)*.55;float pu=.75+.25*sin(t*9.);float g=(ed*.8+fi*(.5+.6*k))*smoothstep(0.,.1,k)*(1.-smoothstep(.72,1.,k));e=(c.r>.8&&c.b<.45&&c.g<.6?bb(g*.9*pu):rmp(g*.95*pu,c.rgb))*c.a;A=min(.6,g*.5+.16*step(f,0.)*smoothstep(0.,.1,k)*(1.-smoothstep(.72,1.,k)));b=vec3(.03);}
  else{/* 낮게 깔린 기운 */float an=atan(u.y,u.x)*.9549;float w=texture2D(n,vec2(an+t*.05,r*.5-t*.12+sd)).r;float g=smoothstep(1.,.25,r+(w-.5)*.9)*smoothstep(.3,.75,w*.6+z2*.5);g*=smoothstep(0.,.12,k)*smoothstep(1.,.5,k);b=c.rgb*lt*.8;A=g*.34;e=c.rgb*g*c.a*.20;}

@@ -2,8 +2,8 @@
 /* ── 궁 마당에 도열하는 가벼운 몸 만들기 (mm/ln_직업.json) ──
    mm/hr_직업.json(진짜 주인공)이 바뀌면 이것도 다시 만들어야 도열한 모습과 앞으로 나온 모습이 같음.
    다시 만드는 법:
-     1. PowerShell:  powershell -File tools/char/line.ps1 -Dir mm -Cnt 7        (받아서 저장하는 창구, 포트 8834)
-     2. 켜 둔 게임(127.0.0.1, 첫 화면)의 콘솔:
+     1. PowerShell:  powershell -File tools/char/line.ps1 -Dir mm -Cnt 7        (받아서 저장하는 창구, 포트 8834. 다른 프로그램이 쓰고 있으면 -Port 8835 로 켜고 콘솔에서 먼저 LNP=8835)
+     2. 켜 둔 게임(주소 끝에 ?nowk 를 붙여 연 127.0.0.1 첫 화면)의 콘솔:
           await new Promise(r=>{const s=document.createElement('script');s.src='tools/char/line.js?'+Date.now();s.onload=r;document.head.append(s)}); await LINE()
         직업 몇만:  await LINE(['ass','sor'])   (그때는 -Cnt 2)
      3. 묶기(tools/mk.js)
@@ -20,7 +20,7 @@ window.LNHAT=(J,bk)=>{const B=(s,C)=>{const b=atob(s),u=new Uint8Array(b.length)
   for(let i=0;i<n;i++)if(isH(i)){const x=P[i*3]-cx,z=P[i*3+2]-cz,y=Y(x,z)-G_,h=P[i*3+1]-y;if(h<=0)continue;const s=1-.5*Math.min(1,h/.05);P[i*3]=cx+x*s;P[i*3+2]=cz+z*s;P[i*3+1]=Y(x*s,z*s)-G_;mv++}
   if(bk)for(let i=0;i<n;i++)if(!isH(i)){const x=P[i*3]-cx,z=P[i*3+2]-cz,r=Math.hypot(x,z);if(r<.095||r>.6||Math.abs(P[i*3+1]-Y(x,z))>(J.id==='bar'?.035:.09))continue;const s=(.0885+(r-.0885)*bk)/r;P[i*3]=cx+x*s;P[i*3+2]=cz+z*s;P[i*3+1]+=(A[1]*x+A[2]*z)*(s-1)}
   for(let i=0;i<n*3;i++)u[i]=Math.max(0,Math.min(65535,Math.round((P[i]-q.lo[i%3])/(q.hi[i%3]-q.lo[i%3]||1)*65535)));const b=new Uint8Array(u.buffer);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));q.b=btoa(s);r_.push(mv,+(top-Y(.1,0)).toFixed(3),+A[3].toFixed(2))}return r_};
-window.LNHATS=async(ids,dry,bk)=>{const o=[];for(const id of ids){const J=await(await fetch('mm/ln_'+id+'.json?'+Date.now())).json(),r=LNHAT(J,bk);(window.LNJ=window.LNJ||{})[id]=J;if(r&&!dry)await fetch('http://127.0.0.1:8834/?n=ln_'+id+'.json',{method:'POST',body:JSON.stringify(J)});o.push([id,r])}return o};
+window.LNHATS=async(ids,dry,bk)=>{const o=[];for(const id of ids){const J=await(await fetch('mm/ln_'+id+'.json?'+Date.now())).json(),r=LNHAT(J,bk);(window.LNJ=window.LNJ||{})[id]=J;if(r&&!dry)await fetch('http://127.0.0.1:'+(window.LNP||8834)+'/?n=ln_'+id+'.json',{method:'POST',body:JSON.stringify(J)});o.push([id,r])}return o};
 window.LINE=async(ids,opt={})=>{const S=window.EV(`({T,HERO,SEL,selMake,selFree,selW,drawHero,G,R,sc,LT,play,resetAnim,OPT})`),{T,HERO,SEL,selMake,selFree,selW,drawHero}=S,V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
  const TN={hb:16000,hbh:5700,hrp:2600,tk:800,hdm:1150/* 진짜 손 한 짝 */,etc:3200},HBN={bar:36000,sor:20000,ama:20000,ass:21000}/* 맨몸은 천보다 촘촘해야 가슴과 배의 굴곡이 남음 */,NI=18,NW=16,KI=5,KW=7,AW=2048,AH=1360,out=[];let LOG=[];
  const b64=u=>{const a=new Uint8Array(u.buffer,u.byteOffset,u.byteLength);let s='';for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
@@ -78,6 +78,6 @@ window.LINE=async(ids,opt={})=>{const S=window.EV(`({T,HERO,SEL,selMake,selFree,
   const q16=(m)=>{const lo=[9,9,9],hi=[-9,-9,-9];for(let i=0;i<m.length;i++){lo[i%3]=Math.min(lo[i%3],m[i]);hi[i%3]=Math.max(hi[i%3],m[i])}const u=new Uint16Array(m.length);for(let i=0;i<m.length;i++)u[i]=Math.round((m[i]-lo[i%3])/(hi[i%3]-lo[i%3]||1)*65535);return{lo:lo.map(x=>+x.toFixed(5)),hi:hi.map(x=>+x.toFixed(5)),b:b64(u)}};
   const wb=async(c,w,h,q)=>{const k=document.createElement('canvas');k.width=w;k.height=h;const x=k.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(c,0,0,w,h);const b=await new Promise(r=>k.toBlob(r,'image/webp',q));return b64(new Uint8Array(await b.arrayBuffer()))};
   const J={v:2,id,n:nv,a:q16(A_.m),w:q16(B_.m),ac:A_.co,wc:B_.co,gp:HP.length?HP:undefined,ad:DI,wd:+dw.toFixed(4),ab:b64(A_.u),wb:b64(B_.u),nr:b64(Int8Array.from(D.nr,x=>Math.round(x*127))),uv:b64(Uint16Array.from(D.uv,x=>Math.round(x*65535))),ao:b64(Uint8Array.from(D.ao,x=>Math.round(x*255))),hd:b64(Uint8Array.from(D.hd,x=>Math.round(x*255))),ln:b64(Uint8Array.from(D.ln,x=>Math.round(x*255))),lb:b64(Uint8Array.from(D.lb,x=>Math.round(x*255))),vc:b64(Uint8Array.from(D.vc,x=>Math.round(Math.sqrt(Math.max(0,x))*255))),i:b64(nv<65536?Uint16Array.from(D.i):Uint32Array.from(D.i)),hy:+e.hy.toFixed(4),tx:await wb(C[0],AW,AH,.86),nm:await wb(C[1],AW,AH,.8),mr:await wb(C[2],AW/2,AH/2,.8)};
-  selFree(e);if(/^(dru|nec)$/.test(id))LNHAT(J);const s=JSON.stringify(J);let sv='저장 안 함';if(!opt.dry)try{const r=await fetch('http://127.0.0.1:8834/?n=ln_'+id+'.json',{method:'POST',body:s});sv=r.ok?'저장':'실패'}catch(x){sv='받는 창구가 없음(line.ps1)'}out.push(`${id}: 점 ${nv}, 면 ${D.i.length/3}, 그림 ${(J.tx.length*.75/1024)|0}+${(J.nm.length*.75/1024)|0}+${(J.mr.length*.75/1024)|0}KB, 모두 ${(s.length/1024)|0}KB, 부품 ${P.length} [${LOG.join(", ")}], ${sv}`);LOG=[];(window.LNJ=window.LNJ||{})[id]=J;await new Promise(r=>setTimeout(r,30))}
+  selFree(e);if(/^(dru|nec)$/.test(id))LNHAT(J);const s=JSON.stringify(J);let sv='저장 안 함';if(!opt.dry)try{const r=await fetch('http://127.0.0.1:'+(window.LNP||8834)+'/?n=ln_'+id+'.json',{method:'POST',body:s});sv=r.ok?'저장':'실패'}catch(x){sv='받는 창구가 없음(line.ps1)'}out.push(`${id}: 점 ${nv}, 면 ${D.i.length/3}, 그림 ${(J.tx.length*.75/1024)|0}+${(J.nm.length*.75/1024)|0}+${(J.mr.length*.75/1024)|0}KB, 모두 ${(s.length/1024)|0}KB, 부품 ${P.length} [${LOG.join(", ")}], ${sv}`);LOG=[];(window.LNJ=window.LNJ||{})[id]=J;await new Promise(r=>setTimeout(r,30))}
  function resetAnimX(o){S.resetAnim(o);S.play(o,'idle',0)}
  return out.join('\n')};

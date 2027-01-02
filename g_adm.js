@@ -41,7 +41,7 @@ function adDive(t,d,L){const H=G.H,m=G.m,i=adTele();if(i<0||d<3.5||d>12||G.town|
 function adStorm(t,d,L){const H=G.H,S=G.S,m=G.m,st=L.find(q=>hsk(q).k==='static'),nv=L.find(q=>hsk(q).k==='nova'&&hsk(q).e==='ltn'),tp=adTele();if(st===undefined||nv===undefined||resOf(t,3)>=85)return null;
  const live=u=>!u.dead&&!u.und,hp=H.hp/S.mhp,can=tp>=0&&AD.teleT<=G.t&&skOk(tp,1)&&H.mp-mpOf(hsk(tp),skl(tp))>S.mmp*.08,land=(x,z)=>{const p=m.ok(x,z,.4)?{x,z}:m.free(x,z,2);if(!p||!m.ok(p.x,p.z,.4)||m.dist(p)<0||doSk(tp,p.x,p.z,null)!==1)return 0;H.cmd=H.path=H.adP=null;AD.teleT=G.t+.3;AD.tT=.05;return 1};
  /* 몰기: 아직 모르는 무리가 가까이 있으면 그 앞에 나타났다가 데려옴. 한 싸움에 세 번까지. 장터는 제 몰이(hdAuto)가 따로 있음 */
- if((AD.puT||0)<G.t-9)AD.puN=0;if(can&&!hdIn(m)&&!AD.story&&hp>.7&&(AD.puN||0)<3&&(AD.puG||0)<G.t){let b=null,bn=2;for(const u of G.act_){if(!live(u)||u.wake||u.boss||u.pu)continue;const e=dst(u,H);if(e<5||e>17||dst(u,t)<6)continue;let n=0;for(const v of G.act_)if(live(v)&&!v.wake&&dst(v,u)<5)n++;if(n>bn){bn=n;b=u}}
+ if((AD.puT||0)<G.t-9)AD.puN=0;if(can&&!hdIn(m)&&!AD.story&&!AD.fm&&hp>.7&&(AD.puN||0)<3&&(AD.puG||0)<G.t){let b=null,bn=2;for(const u of G.act_){if(!live(u)||u.wake||u.boss||u.pu)continue;const e=dst(u,H);if(e<5||e>17||dst(u,t)<6)continue;let n=0;for(const v of G.act_)if(live(v)&&!v.wake&&dst(v,u)<5)n++;if(n>bn){bn=n;b=u}}
   if(b){for(const v of G.act_)if(dst(v,b)<5)v.pu=1;const e=dst(b,H),k=Math.max(0,(e-3.2)/e);if(land(H.x+(b.x-H.x)*k,H.z+(b.z-H.z)*k)){for(const v of G.act_)if(live(v)&&dst(v,b)<5)v.wake=1;AD.puN=(AD.puN||0)+1;AD.puT=G.t;AD.puG=G.t+.55;AD.st='모는 중';return -8}}}
  /* 가장 빽빽한 자리 */let cx=t.x,cz=t.z,cn=1;{const A=G.act_.filter(u=>live(u)&&(u.wake||u===t)&&dst(u,H)<13);let b=t,bv=0;for(const u of A){let n=0;for(const v of A)if(dst(u,v)<4)n++;if(u===t)n+=t.boss?9:1;if(n>bv){bv=n;b=u}}let x=0,z=0,n=0;for(const v of A)if(dst(v,b)<4)x+=v.x,z+=v.z,n++;if(n){cx=x/n;cz=z/n;cn=n}}
  const dc=Math.hypot(cx-H.x,cz-H.z);if(can&&dc>3.4&&hp>.45&&(AD.dvT||0)<G.t&&land(cx,cz)){AD.dvT=G.t+1.1;AD.st='한가운데로';return -8}
@@ -107,12 +107,13 @@ function adTick(dt){if(!AD.on||!isAdm())return;const H=G.H,S=G.S,c=G.c,m=G.m;if(
  if(adBuff(H)){AD.tT=.06;return}
  if(!AD.story&&!AD.rb){const R=adPlan();if(R)R.here=m.A.id===R.to}
  if(!G.town&&!AD.story&&adOpen(1))return;
+ const blk=!G.town&&AD.fm&&!AD.story&&adBlock(H);
  /* 1. 적 */let t=AD.tg;if(t&&(t.dead||!G.mobs.includes(t)))t=AD.tg=null;
  AD.tT=t?.06:.2;if(!G.town&&(!t||(AD.wT||0)<G.t)){adMap();AD.wT=G.t+1;let b=null,bd=1e9;for(const u of G.mobs){if(u.dead||(u.aX||0)>G.t)continue;let d=adD(u.x,u.z);if(d<0)continue;
  if(AD.story){
   const required=u.boss===1||u.su&&/^boss[35]$/.test(m.A.kind);
   if(!required&&(dst(u,H)>3.5||d>5))continue
- }else if(AD.fm&&!adPrize(u,d)&&(dst(u,H)>3.5||d>5))continue;
+ }else if(AD.fm&&!adPrize(u)&&(!blk||dst(u,H)>3.5||d>5))continue;
  if(u===t)d-=4;if(d<bd&&adNo(u))d+=7;if(d<bd){bd=d;b=u}}if(b!==t){if(H.cmd?.au)H.cmd=null;t=AD.tg=b;AD.gT=G.t;AD.gd=1e9;AD.gh=b?b.hp:0}}
  /* 다쳤고 둘레가 조용하면 잠깐 쉬어 채움(쉬면 4초 뒤부터 빨리 참) */if(!G.town){const q=H.hp/S.mhp;if(q<.35)AD.rs=1;else if(q>.75)AD.rs=0;if(AD.rs&&!H.po&&!G.act_.some(u=>!u.dead&&dst(u,H)<9&&(u.wake||dst(u,H)<5))){AD.st='쉬는 중';H.cmd=null;H.path=null;AD.gT=G.t;return}}
  /* 2. 떨어진 것: 코앞에 적이 없을 때만 */if(!t||dst(t,H)>5){let b=null,bd=AD.story?5:12;for(const d of G.drops){if(!adWant(d))continue;const l=Math.hypot(d.x-H.x,d.z-H.z);if(!AD.story&&l>4&&(d.i.gold||bs(d.i).ty==='pot'))continue;/* 파밍: 엽전과 물약은 발밑 것만 */if(l<bd&&(l<2||m.los(H.x,H.z,d.x,d.z,.3))){bd=l;b=d}}
@@ -311,7 +312,7 @@ function adTeleport(p,escape){
  if(AD.teleT>G.t)return false;
  const i=adTele();
  if(i<0||!skOk(i,1)||(!escape&&!G.town&&H.mp-mpOf(hsk(i),skl(i))<G.S.mmp*.05))return false;
- if(!m.ok(p.x,p.z,.4)||!G.town&&(m.dist(p)<0||G.act_.some(u=>!u.dead&&dst(u,p)<2.8)))return false;
+ if(!m.ok(p.x,p.z,.4)||!G.town&&(m.dist(p)<0||G.act_.some(u=>!u.dead&&dst(u,p)<(AD.fm?1.3:2.8))))return false;
  if(doSk(i,p.x,p.z,null)!==1)return false;
  H.cmd=H.path=H.adP=null;AD.teleT=G.t+(escape?1.2:.12);AD.tT=.05;AD.st='순간이동';return true
 }
@@ -327,13 +328,15 @@ function adTravel(x,z){
  for(const r of[12.8,10.5,8,5.5])for(let k=0;k<24;k++){
   const a=k*Math.PI/12,p={x:H.x+r*Math.sin(a),z:H.z+r*Math.cos(a)};
   if(p.x<1||p.z<1||p.x>=W-1||p.z>=m.h-1||!m.ok(p.x,p.z,.4))continue;
-  const v=at(p.x,p.z);if(v>=bv||!G.town&&G.act_.some(u=>!u.dead&&dst(u,p)<2.8))continue;
+  const v=at(p.x,p.z);if(v>=bv||!G.town&&G.act_.some(u=>!u.dead&&dst(u,p)<(AD.fm?1.3:2.8)))continue;
   bv=v;best=p
  }
  return !!best&&adTeleport(best,false)
 }
-/* ── 파밍: 우두머리 하나를 골라 길목에서 곧장 가서 잡고, 가는 길의 정예와 상자만 챙긴 뒤 방을 새로 만듦 ── */
-const adPrize=(u,d)=>u.boss===1||u.su||u.rk>=2&&d<(AD.fm.here?40:22);
+/* ── 파밍: 우두머리 하나를 골라 길목에서 곧장 가서 잡고, 가까운 상자만 챙긴 뒤 방을 새로 만듦. 잡몹과 정예는 지나침(사용자 결정). 떼를 모는 것은 도깨비 장터에서만 ── */
+const adPrize=u=>u.boss===1||u.su&&!AD.fm.sc&&(AD.fm.here&&!AREA[AD.fm.to].boss||/^boss[35]$/.test(G.m.A.kind)&&!G.m.bossDead);/* 지키는 우두머리들을 잡아야 나타나는 곳(흑염왕 등)에서는 그들도 */
+/* 길이 막혔나: 적과 맞닿은 채 1.2초 동안 거의 못 움직였으면 3초 동안 코앞의 적만 침 */
+function adBlock(H){const b=AD.bk||(AD.bk={x:0,z:0,t:0,u:0});if(b.t>G.t+5||b.u>G.t+5)b.t=b.u=0;if(Math.hypot(H.x-b.x,H.z-b.z)>.8||b.m!==G.m){b.x=H.x;b.z=H.z;b.m=G.m;b.t=G.t}else if(G.t-b.t>1.2&&G.act_.some(u=>!u.dead&&!u.und&&dst(u,H)<2.6)){b.u=G.t+3;b.t=G.t}return b.u>G.t}
 /* 그 지역까지 걸어 들어갈 길: [가진 길목, ..., 그 지역]. 너무 멀면 없음 */
 function adPath(id){const wp=G.c.wp[G.c.diff],P=[id];for(let k=0;k<5;k++){const a=AREA[P[0]];if(a.kind==='town'||a.wp&&wp[a.id])return P;if(!a.back)return;P.unshift(a.back)}}
 function adGoals(){
@@ -356,7 +359,7 @@ function adFarm(){
  if(G.t-R.t0>420){give();return true}
  /* 상자 */
  if(!G.town){if(!AD.D||AD.D.length!==m.w*m.h||(AD.wT||0)<G.t){adMap();AD.wT=G.t+1}
-  const key=c.cls===1||c.inv.some(i=>i.b==='key');let o=null,bd=R.here?45:20;
+  const key=c.cls===1||c.inv.some(i=>i.b==='key');let o=null,bd=R.here?45:10;
   for(const q of m.objs){if(q.k!=='chest'||q.used||q.lk&&!key||(q.aX||0)>G.t)continue;const d=adD(q.x,q.z);if(d>=0&&d<bd){bd=d;o=q}}
   if(o){AD.st='상자로 가는 중';if(R.o!==o){R.o=o;R.oT=G.t+15}if(R.oT<G.t){o.aX=G.t+600;return true}adWalk(o,()=>{useObj(o);R.gT=G.t+1.2});return true}}
  if((R.gT||0)>G.t){AD.st='살피는 중';return true}
@@ -379,9 +382,9 @@ function adOpen(go){const H=G.H,m=G.m,c=G.c;if((AD.oW||0)>G.t||H.act||H.stT>0)re
  const key=c.cls===1||c.inv.some(i=>i.b==='key'),L=m.objs.filter(o=>(o.k==='chest'||o.k==='jar')&&!o.used&&(!o.lk||key)&&!((o.aX||0)>G.t)&&dst(o,H)<22).sort((a,b)=>dst(a,H)-dst(b,H));if(!L.length)return false;
  if(dst(L[0],H)<2.4&&m.los(H.x,H.z,L[0].x,L[0].z,0)){useObj(L[0]);return false}
  const foe=G.act_.some(u=>!u.dead&&!u.und&&u.wake&&dst(u,H)<8),i=HERO[c.cls].sk.findIndex((s,i)=>s.tk&&skl(i)>0);
- if(i>=0&&H.hp>G.S.mhp*.5&&(!foe||(AD.oK||0)<G.t)&&skOk(i,1)){const o=L.find(o=>dst(o,H)<11.5&&m.los(H.x,H.z,o.x,o.z,0)&&(o.tkN||0)<2);if(o){o.tkN=(o.tkN||0)+1;H.cmd=H.path=null;if(doSk(i,o.x,o.z,null)===1){AD.oK=G.t+1.5;AD.st='염력으로 여는 중';AD.tT=.05;return true}}}
+ if(i>=0&&H.hp>G.S.mhp*.5&&(!foe||(AD.oK||0)<G.t)&&skOk(i,1)){const o=L.find(o=>dst(o,H)<(AD.fm&&o.k==='jar'?7:11.5)&&m.los(H.x,H.z,o.x,o.z,0)&&(o.tkN||0)<2);if(o){o.tkN=(o.tkN||0)+1;H.cmd=H.path=null;if(doSk(i,o.x,o.z,null)===1){AD.oK=G.t+1.5;AD.st='염력으로 여는 중';AD.tT=.05;return true}}}
  if(!go||foe)return false;if(!AD.D||AD.D.length!==m.w*m.h||(AD.oM||0)<G.t){adMap();AD.oM=G.t+1}
- const o=L.find(o=>{const d=adD(o.x,o.z);return d>=0&&d<(o.k==='chest'?24:14)});if(!o)return false;if(AD.oo!==o){AD.oo=o;AD.oT=G.t+8}if(AD.oT<G.t){o.aX=G.t+600;return false}
+ const o=L.find(o=>{const d=adD(o.x,o.z);return d>=0&&d<(AD.fm?o.k==='chest'?10:0:o.k==='chest'?24:14)});if(!o)return false;if(AD.oo!==o){AD.oo=o;AD.oT=G.t+8}if(AD.oT<G.t){o.aX=G.t+600;return false}
  AD.st=o.k==='chest'?'상자로 가는 중':'항아리로 가는 중';adWalk(o,()=>{useObj(o);o.aX=G.t+600});return true}
 /* 가까이 가서 f 를 함 */
 function adWalk(o,f){const H=G.H;if(dst(o,H)<1.55){H.cmd=H.path=null;return f()}if(adTravel(o.x,o.z))return;if(!H.path||H.adP!==o){H.adP=o;adMap();if(!adGo(o.x,o.z))o.aX=G.t+600}}

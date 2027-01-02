@@ -424,7 +424,7 @@ function kitChar(cls){const h=HERO[cls],K=KIT[cls],c=newChar(cls,h.n,0),one=v=>v
  const t=[Math.max(135,c.st[0]),Math.max(cls?100:145,c.st[1])];let p=490-(t[0]-c.st[0])-(t[1]-c.st[1]);c.st=[t[0],t[1],c.st[2]+p,c.st[3]];c.pt=0;
  c.sk=c.sk.map(()=>1);let n=98+1-30;for(const i of K.sk){const v=Math.min(19,n);c.sk[i]+=v;n-=v}c.sp=0;c.R=K.R;c.L=-1;c.hot=Object.fromEntries(K.hot.map((s,i)=>[i,s]));if(K.aura!==undefined)c.aura=K.aura;
  c.diff=2;c.done=2;c.mx=[4,4,4];for(let d=0;d<3;d++)for(const id in AREA)if(AREA[id].wp)c.wp[d][id]=1;
- c.inv=[];for(let y=0;y<BAGH;y++)for(let x=0;x<10;x++){const i=kitUni('씨간장');i.x=x;i.y=y;c.inv.push(i)}
+ c.inv=[];for(let y=0;y<BAGH;y++)for(let x=0;x<10;x++){const i=kitUni('삼재 부적');i.x=x;i.y=y;c.inv.push(i)}
  for(const i of[mkIt('cube'),mkIt('tpt',1,1,{qt:100}),mkIt('idt',1,1,{qt:100})])put(c.inv,i,10,0);
  kitBag(c);
  c.belt=[];for(let k=4*BELTROW(bs(c.eq.belt));k--;)c.belt[k]=mkIt('rj1');c.t=Date.now();kitQ(fixChar(c));c.sk[K.sk[3]]+=c.sp;const x=Math.max(0,c.sk[K.sk[3]]-20);c.sk[K.sk[3]]-=x;c.sp=x;for(const i of K.hot)while(c.sp&&c.sk[i]<20){c.sk[i]++;c.sp--}c.st[2]+=c.pt;c.pt=0;return c}

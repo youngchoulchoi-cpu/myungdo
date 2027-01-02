@@ -109,7 +109,7 @@ const NPCM={f:gl('npc_heal',.96,{c:0xd0ccc6}),m:gl('npc_cart',1),s:gl('npc_smith
 /* 마을 사람은 저마다 제 몸이 있음(말할 때 나오는 그림 번호 tkId 와 같은 이름). 지나가는 사람은 다른 마을 사람의 몸을 빌려 그 마을 주인들과 겹치지 않게 함 */
 for(const k of'heal0 heal1 heal2 heal3 heal4 smith0 smith1 smith2 smith3 smith4 gamb0 gamb1 gamb2 gamb3 gamb4 merc0 merc1 merc2 merc3 merc4 cart0 cart1 elder'.split(' '))if(MMR.has('n'+k))NPCM[k]=gl('n'+k,1,{np:1});
 const FOLK=[{f:'gamb1',m:'cart1',j:'gamb2',e:'merc2'},{f:'heal0',m:'cart0',j:'gamb0',g:'merc4'},{f:'heal1',m:'cart0',j:'gamb0',e:'smith2'},{f:'gamb1',m:'cart0',j:'gamb2',g:'merc1',e:'merc2'},{f:'gamb4',m:'smith2',g:'merc1',j:'gamb0'}];
-const folkK=u=>{if(!u.fk){const f=FOLK[G.m.A.act]||FOLK[0],s=u.k.slice(4),k=NPCM[f[s]]?f[TOUCH&&s!=='f'?'m':s]:s;u.fk='npc_'+k;if(NPCM[k].np)u.tint=0;/* 빛깔 씌우기는 한 몸을 여럿이 나눠 쓸 때 것. 제 그림이 있는 몸은 허옇게 뜸 */need(u.fk,NPCM[k])}return u.fk};
+const folkK=u=>{if(!u.fk){const f=FOLK[G.m.A.act]||FOLK[0],s=u.k.slice(4),w=f[TOUCH&&s!=='f'?'m':s],/* 고른 몸이 정말 있을 때만(휴대전화에서 없는 몸을 골라 마을 그리기가 멈춘 적이 있음) */k=NPCM[w]?w:NPCM[f[s]]?f[s]:s;u.fk='npc_'+k;if(NPCM[k].np)u.tint=0;/* 빛깔 씌우기는 한 몸을 여럿이 나눠 쓸 때 것. 제 그림이 있는 몸은 허옇게 뜸 */need(u.fk,NPCM[k])}return u.fk};
 const npcK=o=>o.id&&G.m&&NPCM[tkId(o)]?tkId(o):o.sx==='f'?'f':o.job==='대장장이'?'s':/훈장/.test(o.job)?'e':o.job==='장사꾼'?'j':/군관|별장|차사|대장|도사/.test(o.job)?'g':'m';
 const CSEEN=new Set();
 /* 모형을 못 받은 것: 5초마다 다시 받아 보고, 그동안은 이미 있는 다른 모형으로 보여 줌(보이지 않는 적에게 맞지 않게) */

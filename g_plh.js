@@ -5,7 +5,7 @@
    등불 줄: px·pz·pp·pn 마당 등, ey·ez 처마 밑 등, cx·cy 행각 등 */
 const PLZ={t1:-7,t2:-12,hf:-18,hc:-25,W:15,bay:6,y1:1.35,y2:2.7,yc:3,side:24,st:1.7,px:7.7,pz:5.6,pp:4.4,pn:3,ey:6.5,ez:-16.2,cx:22.2,cy:3.7,cp:6.6};
 /* ── 함께 쓰는 값 ── */
-const PLU={plT:{value:0},plN:{value:null},plL:{value:Array.from({length:3},()=>new T.Vector4(0,-50,0,0))},plLc:{value:new T.Color()},plHz:{value:new T.Vector4(0,0,0,0)},plSn:{value:0},plWt:{value:0},plGl:{value:new T.Color()},plWd:{value:1},plFl:{value:0},plAm:{value:new T.Vector3(1,1,1)},plDr:{value:new T.Vector3(0,1,0)},plDc:{value:new T.Color()},plFb:{value:new T.Vector3(0,0,0)}};
+const PLU={plT:{value:0},plN:{value:null},plL:{value:Array.from({length:3},()=>new T.Vector4(0,-50,0,0))},plLc:{value:new T.Color()},plHz:{value:new T.Vector4(0,0,0,0)},plSn:{value:0},plWt:{value:0},plGl:{value:new T.Color()},plWd:{value:1},plWs:{value:0},plFl:{value:0},plAm:{value:new T.Vector3(1,1,1)},plDr:{value:new T.Vector3(0,1,0)},plDc:{value:new T.Color()},plFb:{value:new T.Vector3(0,0,0)}};
 const PLf=x=>x<0?'('+Number(x).toFixed(3)+')':Number(x).toFixed(3);
 /* 등불이 비추는 셈: 줄지어 선 등은 가장 가까운 것만 골라 셈하므로 등이 많아도 느려지지 않음 */
 const PLLI=()=>{const Z=PLZ,f=PLf;return`

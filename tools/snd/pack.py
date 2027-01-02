@@ -3,7 +3,7 @@
 import sys,os,glob,io,json,re
 import numpy as np, soundfile as sf
 W,P=sys.argv[1:3];S=P+'/snd/';R=44100;T=dict(core={},f={},room={},v={});tot=0;N_=lambda s:int(s*R)
-CORE='swing swingh blade axe blunt flesh bone armor crit kill killbone killbig multi hurt block efire eice eltn epois emag firecast icecast ltncast poiscast magcast gold pick leather mail wood trink gem stone rune vial potion paper snap equip drop ui no jar rare heart bow pierce'.split()
+CORE='swing swingh blade axe blunt flesh bone armor crit kill killbone killbig multi hurt block efire eice eltn epois emag firecast icecast ltncast poiscast magcast gold sell1 sell sell3 buy repair pick leather mail wood trink gem stone rune vial potion paper snap equip drop ui no jar rare heart bow pierce'.split()
 def trim(x,k=10**(-54/20)):   # 안 들리는 꼬리를 잘라 기억 자리를 아낌
     e=np.abs(x if x.ndim==1 else x.max(1));m=e.max();i=np.nonzero(e>m*k)[0][-1]+1;n=min(len(x),i+N_(.03));x=x[:n].copy();q=min(n,N_(.04));w=np.linspace(1,0,q);x[-q:]*=w if x.ndim==1 else w[:,None];return x
 def sheet(name,L,q):

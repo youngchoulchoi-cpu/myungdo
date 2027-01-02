@@ -25,14 +25,16 @@ function fuCol(i){const b=bs(i);if(b.ty==='rune')return b.rn>=28?'#ffd9a0':b.rn>
 const fuLv=i=>{const b=bs(i);return b.ty==='rune'?(b.rn>=21?2:1):i.q>=5||b.ty==='gem'&&b.gi===4?2:1};
 function fuIc(i,z){const b=bs(i),e=document.createElement('div');e.className='fui';const w=b.ty==='gem'?z*1.25:z;e.innerHTML=b.ty==='gem'?gemHTML(b,w):`<i class="ic" style="${icoFit(icK(i),1,1,w)}"></i>`;e.style.cssText=`width:${w}px;height:${w}px;margin:${-w/2}px`;return e}
 /* ── 결과물 ── 앞을 보고 선 큰 그림 한 장. 높낮이는 그림의 가장자리와 밝기에서 얻고, 빛 하나가 천천히 한 번 지나감. 기울이거나 돌리지 않음 */
-const fuBig=b=>b.ty==='rune'?'rn'+b.rn:b.ty==='gem'?'g_'+b.gk+b.gi:ICO['b_'+b.id]?'b_'+b.id:0;
+const fuBig=b=>b.ty==='rune'?'rn'+b.rn:b.ty==='gem'?'g_'+b.gk+b.gi:(ICO['b_'+b.id]||[])[4]===4?'b_'+b.id:0;
+/* 제 그림이 따로 있는 이름난 가락지·목걸이는 민 것의 큰 그림을 쓰지 않음 */const fuBigI=i=>{const b=bs(i);return/^(ring|amu)$/.test(b.id)&&icK(i)!=='b_'+b.id?0:fuBig(b)};
 /* 512칸 그림으로 만들어 f 에 넘김. 큰 그림이 오기 전에는 가방 그림을 씀 */
-function fuPic(i,f){const b=bs(i),c=document.createElement('canvas'),x=c.getContext('2d'),big=fuBig(b);c.width=c.height=512;let done=0;
+function fuPic(i,f){const b=bs(i),c=document.createElement('canvas'),x=c.getContext('2d'),big=fuBigI(i);c.width=c.height=512;let done=0;
  const dr=(m,sx,sy,w,h)=>{const s=Math.min(400/w,440/h);x.clearRect(0,0,512,512);x.imageSmoothingQuality='high';x.drawImage(m,sx,sy,w,h,256-w*s/2,256-h*s/2,w*s,h*s);f(c)},ld=(u,g)=>{const m=new Image();m.decoding='async';m.onload=()=>g(m);m.src=u};
  const q=ICO[icK(i)];if(q)ld(q[4]?icUrl(q[4]):'ui/itemsa.webp',m=>{if(done)return;const s=q[4]?ICS[q[4]]:ICO,k=m.naturalWidth/s.w;dr(m,q[0]*k,q[1]*k,q[2]*k,q[3]*k)});
  if(big)ld('ui/big/'+big+'.webp',m=>{done=1;dr(m,0,0,m.naturalWidth,m.naturalHeight)});return c}
 /* 룬의 설명 창: 큰 그림을 정면으로 */
-{const t0=tip;tip=function(i,x){const h=t0(i,x),b=bs(i);const f=b.ty==='gem'?0:fuBig(b);if(!f)return h;const lo=innerHeight<480,z=b.ty==='rune'?lo?62:112:lo?54:100;return h.replace('</h4>',`</h4><span class="rnb${lo?' lo':''}" style="width:${z}px;height:${z}px"><i class="ic" style="${icoFit(icK(i),1,1,z)}"></i><img src="ui/big/${f}.webp" alt="" onload="this.previousElementSibling.remove()"></span>`)}}
+/* 낮은 화면에서 긴 설명은 두 줄기로 펴서 스크롤을 없앰 */{const f=showTip;showTip=function(el,i,x,p){const t=$('tip');t.classList.remove('w2');f(el,i,x,p);if(innerHeight<480&&t.scrollHeight>t.clientHeight+1){t.classList.add('w2');const w=t.offsetWidth,h=t.offsetHeight,r=el.getBoundingClientRect();let X=r.left-w-8;if(X<6)X=r.right+8;if(X+w>innerWidth-6)X=Math.max(6,innerWidth-w-6);t.style.transform=`translate(${X|0}px,${clamp(r.top+r.height/2-h/2,6,Math.max(6,innerHeight-h-6))|0}px)`}}}
+{const t0=tip;tip=function(i,x){const h=t0(i,x),b=bs(i);const f=b.ty==='gem'?0:fuBigI(i);if(!f)return h;const lo=innerHeight<480,z=b.ty==='rune'?lo?62:112:lo?54:100;return h.replace('</h4>',`</h4><span class="rnb${lo?' lo':''}" style="width:${z}px;height:${z}px"><i class="ic" style="${icoFit(icK(i),1,1,z)}"></i><img src="ui/big/${f}.webp" alt="" onload="this.previousElementSibling.remove()"></span>`)}}
 /* 빛 비추는 작은 그림판 */
 function fuRl(){const cv=document.createElement('canvas'),g=cv.getContext('webgl2',{alpha:true,antialias:false,depth:false});if(!g)return null;
  const sh=(t,s)=>{const o=g.createShader(t);g.shaderSource(o,'#version 300 es\nprecision highp float;'+s);g.compileShader(o);return o},p=g.createProgram();g.attachShader(p,sh(g.VERTEX_SHADER,'out vec2 u;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1);u=q*2.;gl_Position=vec4(q*4.-1.,0.,1.);}'));

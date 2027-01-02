@@ -26,7 +26,7 @@ smith4:['범 잡던 손이라 거칠지만 솜씨는 믿어도 되네. 뭘 봐 �
 gamb4:['방물 왔어요! 이 눈길에 여기까지 오는 장수는 저뿐이에요.','어머, 또 뵙네요. 손님 드리려고 따로 빼 둔 것이 있는데.',['발이 얼면 장사 끝이에요. 그래서 짚신 속에 볏짚을 두 겹 넣지요. 손님도 그러세요.','병사들은 분이며 빗을 사요. 집에 부칠 거래요. 부칠 길이 끊긴 건 다들 알면서요.']],
 merc4:['최 별장이오. 이 성이 무너지면 그 뒤는 한양이오. 사람이 필요하오?','잘 왔소. 성벽은 아직 서 있소.',['병사들에게 내일 이야기를 자주 하오. 오늘만 보면 못 버티거든.','대군이 산으로 올라가던 날, 우리는 길을 막지 못했소. 혼자였는데도 말이오.']]};
 const tkId=o=>{const a=G.m.A.act;return o.id==='elder'?'elder':o.id==='cart'?(a===0?'cart0':a<3?'cart1':'merc'+a):o.id+a};
-const TK={o:null,ln:'',n:0,done:1,q:0,ch:-1,tm:0,met:{},a:0};
+const TK={o:null,ln:'',n:0,done:1,q:0,ch:-1,tm:0,met:{},a:0,t0:0};
 /* 말 걸기 표시가 뜰 때 그 사람 얼굴을 미리 받음 */const tkPre=o=>{tkvList();new Image().src='ui/np_'+tkId(o)+'.webp'};
 /* 목소리: snd/np/<이름>.mp3 가 목록(list.json)에 있을 때만 냄. 글자 빠르기를 목소리 길이에 맞춤. 한 번에 하나만, 창을 닫으면 그침 */
 const TKV={L:null,el:null};const tkvList=()=>{if(TKV.L)return;TKV.L={};fetch('snd/np/list.json').then(r=>r.ok?r.json():{}).then(j=>TKV.L=j).catch(()=>{})};
@@ -48,6 +48,6 @@ function talkHTML(){const o=UI.npc,a=G.m.A.act,id=tkId(o),Q=QUEST[a]||[],el=o.id
   L+=npcBtns(o).map(([k,n])=>{const[x,p]=n.split(' · ');return b(k,x,p)}).join('');L+=b('tkchat','이야기 나누기')+b('x','이만 가 보겠습니다','','bye')}
  return `<div class="tk${TK.a?' in':''}"><div class="por"><img alt="" src="ui/np_${id}.webp"></div><div class="tt"><h2>${o.n}<small>${o.job}</small></h2><p class="line" aria-label="${TK.ln}"><span>${TK.ln.slice(0,TK.n)}</span><i>${TK.ln.slice(TK.n)}</i></p><div class="op${(L.match(/<button/g)||[]).length>4?' w2':''}">${L}</div></div></div>`}
 /* 창을 다시 그린 뒤: 얼굴 그림이 없으면 마주 선 장면만 보임. 바탕을 누르면 말이 끝까지 나옴 */
-function tkUp(e){const im=e.querySelector('.por img'),p=e.querySelector('.por');im.onerror=()=>{p.hidden=true};if(TK.done)e.classList.add('dn');e.addEventListener('pointerdown',v=>{if(!TK.done&&!v.target.closest('button'))tkEnd()});TK.a=0}
+function tkUp(e){const im=e.querySelector('.por img'),p=e.querySelector('.por');im.onerror=()=>{p.hidden=true};if(TK.done)e.classList.add('dn');if(TK.a)TK.t0=performance.now();e.addEventListener('pointerdown',v=>{if(v.target.closest('button'))return;if(v.target.closest('.tt')){if(!TK.done)tkEnd();return}/* 글과 단추 밖을 누르면 이야기를 마침. 창을 연 바로 그 누름은 빼고 */if(performance.now()-TK.t0<350)return;v.preventDefault();v.stopPropagation();closePanels()});TK.a=0}
 /* 이야기하는 동안 카메라가 두 사람 쪽으로 천천히 다가감. 0..1 */
 let tkZ=0;const tkCam=dt=>{const w=UI.open.has('talk')&&UI.npc?1:0;if(!w&&TKV.el)tkHush();tkZ+=(w-tkZ)*Math.min(1,dt*4);if(!w&&tkZ<.002)tkZ=0;return tkZ};

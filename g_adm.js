@@ -411,7 +411,10 @@ const kitMax=i=>{const B=bs(i);delete i.eth;if(B.df)i.df=B.df[1];if(i.du){i.eth=
  [['꽃상여','wand1_2'],['무한','pole2_2'],['사슬 끊기',KAR],['고요',KAR],['불사조',KSH],['깊은 산',KHL]],
  [['왕의 손','scep1_2'],['마지막 소원',KMC],['깨달음','pole2_2'],['사슬 끊기',KAR],['용비늘',KAR],['불사조',KSH],['깊은 산',KHL]],
  [['폭풍','orb1_2'],['깨달음','staff2_2'],['무한','pole2_2'],['수수께끼',KAR],['불사조',KSH],['깊은 산',KHL]]];
-/* 같은 룬말이 가방에 없을 때만 더함 */const kitBag=c=>{for(const r of KRW[c.cls]){const i=kitRw(r);if(!c.inv.some(q=>q.rw===i.rw&&q.b===i.b&&q.eth))put(c.inv,i,10,0)}};
+/* 같은 룬말이 가방에 없을 때만 더함 */const kitBag=c=>{for(const r of KRW[c.cls]){const i=kitRw(r);if(![...c.inv,...Object.values(c.eq)].some(q=>q&&q.rw===i.rw&&q.b===i.b&&q.eth))put(c.inv,i,10,0)}};
+/* 1번·2번 칸을 비롯해 이미 차고 있는 것과 이름이 같은 장비가 가방에 또 있으면 보관함으로(장비를 새것으로 갈 때마다 예전 것이 쌓였음). 지우지 않음 */
+const kitNm=i=>!i||!['w','a','j'].includes(bs(i).cat)?'':i.rw!==undefined?'r'+i.rw:i.q>=5?'u'+(i.uk===undefined?i.nm:i.uk):i.nm?'n'+i.nm:'';
+function kitDup(c){const E=new Set(Object.values(c.eq).map(kitNm).filter(Boolean));let n=0;stUp(c);for(const i of c.inv.filter(i=>{const k=kitNm(i);return k&&E.has(k)})){const x=i.x,y=i.y;c.inv.splice(c.inv.indexOf(i),1);let k=c.stash.length-1;while(k>=0&&!put(c.stash[k],i,10,STH))k--;if(k<0){i.x=x;i.y=y;c.inv.push(i);break}n++}if(n){c.t=Date.now();delete c._z}return n}
 function kitUni(n){const k=UNI.findIndex(u=>u.n===n),i=mkUni(k,99);i.a=UNI[k].a.map(a=>a[0]==='clsSk'?['clsSk',a[2],a[3]]:/^(fire|cold|ltn|pois)D$/.test(a[0])||a.length<3?a[1]===undefined?[a[0],1]:a.slice():[a[0],a[2]]);return kitMax(i)}
 function kitRw([n,b]){const k=RW.findIndex(r=>r[0]===n),r=RW[k],i=mkIt(b,2,99,{so:r[2].length,a:[]});i.a=[[BASE[b].df?'defPct':'dmgPct',15]];i.in=r[2].map(x=>mkIt('r'+x));i.rw=k;return kitMax(i)}
 function kitGlove(h,tab){const i=mkIt('glove2_2',4,99);i.a=[['tabSk',3,tab,h.id],['ls',8],['defPct',200],['ias',40],['str',30],['cb',12]];i.nm='천둥 손길';i.rq=56;return kitMax(i)}
@@ -428,8 +431,8 @@ function kitChar(cls){const h=HERO[cls],K=KIT[cls],c=newChar(cls,h.n,0),one=v=>v
 /* 세 난이도의 임무를 모두 마친 것으로: 길을 막는 문이 열리고 보상(생명, 저항, 기술·능력 점수)도 받음. 이미 한 임무는 건드리지 않음 */
 function kitQ(c){for(let d=0;d<3;d++)QUEST.forEach((Q,a)=>Q.forEach((q,i)=>{const k=a+'.'+i;if(c.q[d][k])return;c.q[d][k]=2;if(q.rw==='sk'||q.rw==='book')c.sp++;else if(q.rw==='sk2')c.sp+=2;else if(q.rw==='stat')c.pt+=5;else if(q.rw==='life')c.qb.hp+=20;else if(q.rw==='res')c.qb.res+=10}));return c}
 /* 예전 판으로 만든 최고 인물의 착용 장비를 지금 가장 좋은 것으로 바꿈. 차고 있던 것은 가방으로 가고, 레벨·기술·가방은 그대로. 자리가 없으면 그 칸은 그대로 둠 */
-function kitUp(c){if(!c.kit||c.kit>=KV)return 0;fixChar(c);const n=kitChar(c.cls),key=i=>i?i.b+'|'+(i.nm||'')+'|'+(i.rw===undefined?'':i.rw)+'|'+(i.un===undefined?'':i.un)+'|'+JSON.stringify(i.a):'';
+function kitUp(c){if(!c.kit)return 0;if(c.kit>=KV)return kitDup(c)?1:0;fixChar(c);const n=kitChar(c.cls),key=i=>i?i.b+'|'+(i.nm||'')+'|'+(i.rw===undefined?'':i.rw)+'|'+(i.un===undefined?'':i.un)+'|'+JSON.stringify(i.a):'';
  /* 두 손 무기로 바뀌면 왼손 것은 가방으로 */if(!n.eq.s1&&c.eq.s1){if(!put(c.inv,c.eq.s1,10,0))return 0;delete c.eq.s1}for(const s in n.eq){const o=c.eq[s];if(key(o)===key(n.eq[s]))continue;if(o&&o.b!=='arr'&&!put(c.inv,o,10,0))continue;c.eq[s]=n.eq[s]}
- kitBag(c);kitQ(c);c.sp=Math.max(0,Math.min(c.sp,sfSp(c.lv)-sfSum(c.sk)));c.pt=Math.max(0,Math.min(c.pt,sfPt(c.lv)-sfSum(c.st)+sfSum(HERO[c.cls].st)));c.kit=KV;c.t=Date.now();delete c._z;return 1}
+ kitBag(c);kitDup(c);kitQ(c);c.sp=Math.max(0,Math.min(c.sp,sfSp(c.lv)-sfSum(c.sk)));c.pt=Math.max(0,Math.min(c.pt,sfPt(c.lv)-sfSum(c.st)+sfSum(HERO[c.cls].st)));c.kit=KV;c.t=Date.now();delete c._z;return 1}
 /* 없는 직업은 더하고(add), 예전 판의 최고 인물은 장비를 바꿈. 손댄 수를 돌려줌 */
 function kitAll(add=1){const l=accL();let n=0;for(const c of l)n+=kitUp(c);const nw=add?HERO.map((h,i)=>i).filter(i=>!l.some(c=>c.kit&&c.cls===i)):[];if(!nw.length&&!n)return 0;if(l.length+nw.length>40)return-1;return accKeep([...l,...nw.map(kitChar)])?nw.length+n:-2}

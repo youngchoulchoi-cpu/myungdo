@@ -185,6 +185,34 @@ def shrine(i):return fin(mid(Z(2.8,(stone(0),0,1),(rec('log',.4,.65),0,.9),(rec(
 # ── 작은 것 둘 ──
 def heart(i):return fin(Z(.55,(rec('hand',.25,.72),0,1),(rec('hand',.22,.8),.2,.7)),1.5,.1,.5)
 def miss(i):return swing(i)
+# ── 엽전 ── 부어 만든 놋쇠라 맑게 울리지 않고 잘그락함. 여럿이 포개져 있어 울림이 금방 먹음. 한 닢 한 닢 높이·울림·세기가 다름
+def coin(g=1.,ring=0.,f=0):
+    f=f or U(980,1420);F=f*np.array([1,1.06,1.63,2.34,2.47,3.2]);x=add(modes(.16,F,[1,.7,.55,.34,.22,.1],U(.009,.015)*np.array([1.3,1.1,.9,.7,.6,.45])),hitn(.014,700,3400,.0022)*.9,hitn(.05,190,620,.009)*1.1)   # 놋쇠 + 부딪는 날 + 손바닥에 눌리는 몸
+    return add(x,modes(.3,[f*.94,f*.985],[.34,.3],.05)*ring)*g
+def pour(n,a,b,gr=.9):
+    """손바닥에 쏟아짐: 드문드문 시작해 몰려 떨어지고 조금씩 여려짐"""
+    o=np.zeros(N_(b+.35))
+    for k in range(n):q=(k+U(-.28,.28)*(k>0))/max(1,n-1);put(o,coin(U(.62,1)*(1-.3*max(0,q))),a+(b-a)*max(0,q)**gr)
+    return o
+def pouch(w=1.):   # 가죽 주머니가 받아 내려앉는 낮은 몸
+    return Z(.34,(lop(rec('hand',.2,.82),620),0,1.1*w),(hitn(.12,95,420,.026),0,1.5*w),(flt(noise(.2),bp(240,1300,1.2))*cur(.2,[(0,0),(.014,1),(.06,.4),(.1,.55),(.2,0)]),.004,.42))
+def lop(x,f):return flt(x,lp(f,1))
+def sell1(i):return fin(Z(.42,(lop(rec('hand',.16,1.05,i),700),0,.55),(coin(1),.012,1.15),(coin(.55),U(.075,.11),.9),(pouch(.6),.1,.55),(coin(.3,1),.17,.45)),1.25,.1,.45)
+def sell(i):n=(4,5,4,6)[i%4];return fin(Z(.64,(pouch(.6),0,.5),(pour(n,.02,.21),0,1),(pouch(1),.235,.95),(coin(.5),U(.25,.275),.8),(coin(.3,1),U(.345,.375),.55)),1.3,.14,.45)
+def sell3(i):return fin(Z(.72,(pouch(.8),0,.6),(pour(9+i%3,.015,.27,.8),0,.9),(pour(4,.07,.24),0,.5),(pouch(1.35),.3,1.05),(coin(.7),.315,.8),(coin(.5),U(.35,.375),.7),(coin(.34,1),U(.43,.46),.6)),1.4,.16,.45)
+def buy(i):
+    """값을 치름: 꾸러미를 나무 판 위에 탁 내려놓고 밀어 줌"""
+    o=Z(.5,(rec('logh',.2,.72,i),0,.85),(lop(rec('hand',.16,.9),800),0,.6),(coin(.9),.004,.8),(coin(.7),.02,.7),(flt(noise(.16),bp(500,2200,1.1))*cur(.16,[(0,0),(.04,1),(.16,0)]),.11,.28))
+    for k in range(3):put(o,coin(U(.3,.5)),.12+k*.035+U(0,.01),.7)
+    return fin(add(o,dly(rec('logh',.12,.95,i+1)*.35,.235)),1.35,.1,.45)
+def repair(i):
+    """고침: 모루 위에서 두드리는 작은 망치 두세 번, 마지막에 쇠붙이를 놓음"""
+    o=np.zeros(N_(.95))
+    for k,t in enumerate((0,.17,.34)[:3 if i%3 else 2]):put(o,Z(.3,(hitn(.03,500,4200,.004),0,1),(iron(.24,U(395,425)*(1+.03*k),.026,9),0,1),(lop(rec('brake',.25,.62),2600),0,.55),(lop(rec('hand',.16,1.1),900),0,.7)),t+U(0,.02),(.75,.85,1)[k])
+    put(o,Z(.25,(iron(.16,300,.016),0,.6),(rec('logh',.16,.8),0,.5)),.56,.6);return fin(o,1.5,.16,.5)
+def gold(i):
+    """엽전 줍기: 흙에서 쓸어 쥠. 주머니 소리 없이 짧고 가벼움"""
+    return fin(Z(.34,(flt(noise(.13),bp(300,1900,1.2))*cur(.13,[(0,0),(.03,1),(.13,0)]),0,.55),(stones(.07,4,(350,1400)),0,.3),(pour(3+i%2,.045,.125),0,1),(lop(rec('hand',.14,1.25,i),800),.12,.6)),1.25,.08,.45)
 # ── 이무기 ── 바닥을 쓰는 비늘, 쉭 하는 숨, 포효, 내리침, 얼음·모래가 솟음, 살갗이 터짐
 def imu_slide(i):
     d=2.2;o=Z(d,(rumble(d,[(0,0),(.4,1),(1.5,.9),(d,0)],45,260,9),0,.8),(rec('rub',d-.2,.7,i,.2,1),0,.6),(stones(d-.2,70,(220,1500),.9),0,.8),(air(d,[(0,300),(.8,720),(d,320)],[(0,0),(.5,.9),(1.5,.8),(d,0)],.8,1.8),0,.8))
@@ -248,7 +276,7 @@ S_=lambda n:getattr(sys.modules[__name__],n)
 REG=dict(swing=(4,-25),swingh=(3,-22),blade=(5,-17),axe=(4,-16),blunt=(4,-15.5),flesh=(5,-21),bone=(4,-20),armor=(4,-20),crit=(3,-4.5),kill=(4,-9),killbone=(3,-9),killbig=(2,-8),multi=(3,-14),hurt=(3,-12),block=(3,-13),
  efire=(2,-19),eice=(2,-20),eltn=(2,-19),epois=(2,-20),emag=(2,-20),firecast=(2,-18),fire=(2,-13),fireball=(2,-9),wall=(1,-13),meteor=(1,-7.5),volcano=(1,-9),icecast=(2,-19),icehit=(2,-14),ice=(2,-9.5),blizzard=(1,-11),icenova=(1,-10.5),ltncast=(2,-18),zaphit=(2,-13),chain=(1,-11),ltnnova=(1,-10),thunder=(2,-7.5),poiscast=(1,-19),poison=(2,-14),poisnova=(1,-11.5),magcast=(2,-19),nova=(1,-11.5),bonespell=(2,-14),spirit=(1,-15),curse=(1,-13.5),holy=(1,-11.5),hammer=(2,-12),buff=(1,-15),psy=(1,-11.5),tele=(1,-14),summon=(1,-13),
  bow=(3,-18),bowm=(1,-16),pierce=(2,-15),cut=(3,-15),cut2=(1,-13.5),stab=(2,-15),kick=(2,-14),whirl=(1,-14),charge=(1,-16),leap=(1,-17),rush=(1,-15),slam=(2,-9),boom=(2,-9),blades=(1,-16),trap=(1,-16),wind=(1,-16),
- gold=(4,-19),pick=(3,-16),leather=(2,-22),mail=(2,-21),wood=(2,-22),trink=(1,-22),gem=(1,-21),stone=(2,-20),rune=(1,-16),runehigh=(1,-10.5),vial=(1,-22),potion=(1,-16),paper=(2,-23),snap=(1,-21),equip=(2,-16.5),drop=(2,-17),ui=(2,-26),no=(1,-23),rare=(1,-14),uniq=(1,-10),uniqhigh=(1,-9),
+ gold=(4,-19),sell1=(4,-22.5),sell=(4,-21),sell3=(3,-19.5),buy=(3,-20.5),repair=(3,-19.5),pick=(3,-16),leather=(2,-22),mail=(2,-21),wood=(2,-22),trink=(1,-22),gem=(1,-21),stone=(2,-20),rune=(1,-16),runehigh=(1,-10.5),vial=(1,-22),potion=(1,-16),paper=(2,-23),snap=(1,-21),equip=(2,-16.5),drop=(2,-17),ui=(2,-26),no=(1,-23),rare=(1,-14),uniq=(1,-10),uniqhigh=(1,-9),
  jar=(2,-15),chest=(1,-16),door=(1,-14),portal=(1,-14),shrine=(1,-14),level=(1,-9),quest=(1,-15),win=(1,-9),boss=(1,-7.5),bossdie=(1,-6.5),fuse1=(1,-9.5),fuse2=(1,-8.5),
  heart=(1,-17),imu_slide=(2,-15),imu_hiss=(2,-15),imu_roar=(2,-8),imu_strike=(2,-8),imu_ice=(1,-9),imu_sand=(1,-9.5),imu_tear=(2,-12),herd_drum=(1,-17),herd_shout=(2,-16),herd_run=(1,-17))
 # 두 귀로 벌린 채 두는 것. 나머지는 한 줄로 두고 트는 때의 울림(room)으로 넓힘

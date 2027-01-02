@@ -155,8 +155,8 @@ const on=f=>function(...a){const b=X.mu;X.mu=0;try{return f.apply(this,a)}finall
 const each_=(T_,n,f)=>{const a=G.H.act;for(let i=0;i<n;i++)later(()=>{const H=G.H;if(H&&!H.dead&&H.act===a)f((i+1)/n,H)},Math.max(.01,T_*.33*i/n))};
 /* ── 묶음 ── */
 /* 땅이 깨져 들림: 가운데를 둘러 땅판이 젖혀짐 */
-const heave=(x,z,r,n,h,o=NO)=>{n=Math.max(3,Math.round(n*(LOW?.7:1)));const p=rf(0,6);for(let i=0;i<n;i++){const a=p+(i+rf(-.28,.28))/n*TAU,q=r*rf(.78,1.15),w=h*rf(.6,1.05);grow(6,x+S(a)*q,z+C(a)*q,{w,h:w*rf(.7,1),a:a+rf(-.3,.3),tl:rf(.28,.75),y:-.06,life:(o.life||2.6)*rf(.85,1.15),d:(o.d||0)+rf(0,.05),sp:8,c:STN(),hot:o.hot})}},
- rub=(x,z,r,o=NO)=>{bst(0,x,.2,z,{n:5+r*4,v:3+r*1.5,up:1.3,s:.07+r*.03,c:STN(),d:o.d,hot:o.hot,life:1.5});X.drops(x,.15,z,{n:5+r*4,v:3+r*1.4,up:1.1,c:sh_(SOIL(),.8),w:.035,d:o.d||0})},
+const heave=(x,z,r,n,h,o=NO)=>{if(GNB.v)return;n=Math.max(3,Math.round(n*(LOW?.7:1)));const p=rf(0,6);for(let i=0;i<n;i++){const a=p+(i+rf(-.28,.28))/n*TAU,q=r*rf(.78,1.15),w=h*rf(.6,1.05);grow(6,x+S(a)*q,z+C(a)*q,{w,h:w*rf(.7,1),a:a+rf(-.3,.3),tl:rf(.28,.75),y:-.06,life:(o.life||2.6)*rf(.85,1.15),d:(o.d||0)+rf(0,.05),sp:8,c:STN(),hot:o.hot})}},
+ rub=(x,z,r,o=NO)=>{if(GNB.v)return;bst(0,x,.2,z,{n:5+r*4,v:3+r*1.5,up:1.3,s:.07+r*.03,c:STN(),d:o.d,hot:o.hot,life:1.5});X.drops(x,.15,z,{n:5+r*4,v:3+r*1.4,up:1.1,c:sh_(SOIL(),.8),w:.035,d:o.d||0})},
  ring=(x,z,R,o=NO)=>{const n=Math.round((o.n||9)*(LOW?.7:1)),p=rf(0,6);for(let i=0;i<n;i++){const a=p+(i+rf(-.3,.3))/n*TAU;if(ok(x+S(a)*R*.5,z+C(a)*R*.5))DU(x+S(a)*R*.22,hgt(x,z)+.28,z+C(a)*R*.22,{a,wd:.05,v:R*(o.v||2.6),s:(o.s||1.3)*rf(.8,1.2),c:o.c,al:o.al||.6,up:o.up||.25,life:(o.life||.9)*rf(.85,1.2),drag:3.1,d:o.d||0})}};
 /* 쇳물이 터져 오름 */
 const erupt=(x,z,k=1,o=NO)=>{const y=hgt(x,z),d=o.d||0;X.fire(x,y,z,{n:2+k*2,r:.35*k,s:1.25*k,up:1.5*k,life:.6,d,heat:1.15});X.fire(x,y+.8*k,z,{n:1+k,r:.2*k,s:1*k,up:3.4*k,life:.5,d:d+.05});bst(0,x,y+.1,z,{n:3+k*3,v:2.4+k*1.6,up:2.6,s:.07+.06*k,hot:1.6,c:0xffffff,life:1.3,d,r:.2*k});X.sparks(x,y+.3,z,{n:5+k*6,v:5+k*3,up:1.4,wd:3.2,life:.8,c:0xffa040,w:.026,d});SK(x,y+1*k,z,{n:1+k,r:.3*k,s:1.1*k,al:.55,up:1.8,life:1.3,d:d+.14})};

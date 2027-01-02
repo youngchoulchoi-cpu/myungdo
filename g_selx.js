@@ -15,9 +15,9 @@ const SLX={w:null,t:9,ph:0,k:1,dx:0,tx:0,tz:0,r:0,n:{},T:{
   /* 화살이 가른 공기 */shot(){const[x,y,z,a]=at(.9,1.60),L=5;X.line(x,y,z,x+S_(a)*L,y-.04,z+C_(a)*L,{w:.14,c:0xf2f4f8,al:1,life:.28});for(let i=0;i<9;i++)X.smoke(x+S_(a)*i*.5,y-.01*i,z+C_(a)*i*.5,{n:1,a,wd:.05,v:1.2,s:.2+.015*i,c:0x6e6a62,al:.55,up:.05,life:.5,d:i*.008});for(let i=0;i<4;i++)X.slip(x+S_(a)*i*.7,y,z+C_(a)*i*.7,a,1.3,0xeef2f8);X.air(x,y,z,{s:.9,c:0xe8ecf4,al:.5,life:.2});X.smoke(x,y,z,{n:2,a,wd:.15,v:5,s:.35,c:0xd8d4cc,al:.45,up:.1,life:.5})},
   cut(){const[x,y,z,a]=at(1.25,1.15);X.slip(x,y,z,a+1.5,1.5,0xeef2fa);X.sparks(x,y,z,{n:10,a:a+1.1,wd:.35,v:7,up:.3,c:0xe8f0ff,life:.3});X.air(x,y,z,{s:1.3,c:0xdfe6f0,al:.4,life:.2});X.smoke(x,.15,z,{n:3,a:a+1.2,wd:.6,v:3,s:.7,c:X.dustC(),al:.55,up:.3,life:.8})},
   kick(){const[x,y,z,a]=at(1.35,1.1);X.air(x,y,z,{s:1.9,c:0xe8ecf4,al:.6,life:.22});X.shock(x,y,z,2.2,1);for(let i=0;i<3;i++)X.slip(x+S_(a)*i*.35,y,z+C_(a)*i*.35,a,1.7,0xf0f2f6);X.sparks(x,y,z,{n:14,a,wd:.5,v:9,up:.25,c:0xfff0d8,life:.3});X.smoke(x,y-.2,z,{n:5,a,wd:.5,v:6,s:.9,c:X.dustC(),al:.6,up:.2,life:.7,drag:3});X.crest(SEL.H.x,SEL.H.z,2,{n:14,s:.9,T:.2,al:.6,y:.15,up:.3,life:.7});SLX.sk=.3},
-  /* 땅이 깨짐: 날 끝이 닿는 자리에서(g_brk.js) */smash(){X.brkAt(SEL.e.o,2)},
-  pound(){X.brkAt(SEL.e.o,1,1);const[x,,z]=at(1.45);X.paper(x,.3,z,{n:7,kd:'leaf',c:0x6c7444,s:.09,r:.7,v:2.4,up:2.2,life:1.5})},
-  mace(){X.brkAt(SEL.e.o,1);const[x,,z,a]=at(1.35);X.sparks(x,.6,z,{n:16,a,wd:1,v:8,up:.7,c:0xffe0a0,life:.4});X.glow(x,.5,z,{s:1,c:0xffd890,life:.14,al:.8})},
+  /* 땅이 깨짐: 머리가 정말 땅에 닿는 두 손 내려치기만(g_brk.js). 치기·철퇴는 몸을 치는 것이라 깨지 않음 */smash(){X.brkAt(SEL.e.o,2)},
+  pound(){const[x,,z]=at(1.45);X.paper(x,.3,z,{n:7,kd:'leaf',c:0x6c7444,s:.09,r:.7,v:2.4,up:2.2,life:1.5})},
+  mace(){const[x,,z,a]=at(1.35);X.sparks(x,.6,z,{n:16,a,wd:1,v:8,up:.7,c:0xffe0a0,life:.4});X.glow(x,.5,z,{s:1,c:0xffd890,life:.14,al:.8})},
   stab(){const[x,y,z,a]=at(1.7,1.2);X.line(x-S_(a)*1.5,y,z-C_(a)*1.5,x+S_(a)*.7,y,z+C_(a)*.7,{w:.13,c:0xdff2dc,al:.9,life:.18});for(let i=0;i<2;i++)X.slip(x-S_(a)*i*.5,y,z-C_(a)*i*.5,a,1.4,0xdcefe0);X.air(x,y,z,{s:1.1,c:0xd8e8dc,al:.5,life:.18});X.sparks(x,y,z,{n:9,a,wd:.18,v:10,c:0xd8ffd0,life:.28});X.smoke(x,.15,z,{n:3,a,wd:.4,v:4,s:.8,c:X.dustC(),al:.6,up:.25,life:.9})}};
  /* 부리기. 되돌림 1: 이쪽에서 했음 */
  SLX.go=(i,sel)=>{const e=SEL.e,M=e&&SELM[e.id]&&SELM[e.id][i],D=SLX.T[e&&e.id]&&SLX.T[e.id][i];if(!M||!D||!SEL.H.o&&!e.o)return 0;const H=SEL.H,A=H.act;H.o=e.o;if(A&&SLX.t<Math.min(.3,M[2]*.4))return 1;/* 가려졌던 그림을 되살림 */if(SEL.sv)for(const q of SEL.sv.hide)if(q.userData.fxk||!q.visible&&(q.isInstancedMesh||q.geometry&&q.geometry.isInstancedBufferGeometry))q.visible=true;
@@ -29,7 +29,7 @@ const SLX={w:null,t:9,ph:0,k:1,dx:0,tx:0,tz:0,r:0,n:{},T:{
    SLX.hitT=H.act&&H.act.f[0]?H.act.f[0][0]*T_:T_*.4;/* 목소리는 늘 성우 것만. 파일이 아직 없으면 조용함 */const vk=men?mk_:{ama:['bow','arrow'],ass:['slash','kick'],dru:[,'wind'],nec:['curse'],pal:[,'aura'],sor:['fire','ltn']}[e.id];SLX.men=typeof SFN!=='undefined'&&SFN.men?1:0;if(SLX.men&&vk)SFN.men(e.id,men?vk:vk[i],T_,{at:SLX.hitT})});
   if(!SLX.men&&(!sel||!SDV['v_'+e.id+'_sel.mp3']))selVoice(e.id,M[5]);return 1};
  /* 함성: 터져 나간 숨이 마당의 먼지를 둥글게 밀어냄 */
- SLX.cry=(x,z)=>{for(let j=0;j<3;j++)X.crest(x,z,3+j*1.5,{n:26,s:1.3+.3*j,T:.34+.08*j,al:.75-.12*j,y:.25,up:.35,life:1.2,d:j*.14});X.shock(x,1.3,z,5,1.6);X.decal('crack',x,z,{r:1.3,glow:0,life:3});X.frag(x,.1,z,{n:12,mat:1,v:5,up:1.1,s:.07});X.paper(x,.3,z,{n:10,kd:'leaf',c:0x7a6a44,s:.09,r:1.5,v:4,up:1.8,life:1.8});SLX.sk=1};
+ SLX.cry=(x,z)=>{for(let j=0;j<3;j++)X.crest(x,z,3+j*1.5,{n:22,s:.8+.2*j,T:.2+.05*j,al:.42-.08*j,y:.15,up:.2,life:.95,d:j*.14});X.shock(x,1.3,z,5,1.6);X.paper(x,.3,z,{n:10,kd:'leaf',c:0x7a6a44,s:.09,r:1.5,v:4,up:1.8,life:1.8});SLX.sk=1};
  SLX.clr=()=>{if(!SLX.w)return;SLX.run(()=>{clrField();G.aura=-1;G.aurL=[];G.buffs={}});SEL.H.act=null;SLX.au=0;SLX.on=SLX.on?2:0};
  /* 다 걷음: 남은 그림이 없게 때를 마저 흘림 */
  SLX.fwd=()=>SLX.run(()=>{const v=AU.vs;AU.vs=0;try{for(let i=0;i<16;i++){skTick(.5);fxTick(.5)}}finally{AU.vs=v}});

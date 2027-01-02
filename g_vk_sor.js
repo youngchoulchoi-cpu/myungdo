@@ -58,7 +58,7 @@ const GY=(x,z)=>hgt(x,z),on=f=>function(...a){const b=VFX.mu;VFX.mu=0;try{return
 const LV=[],ride=(m,h)=>{LV.push({m,h:h.filter(Boolean)})},NOQ=new T.Object3D(),bare=m=>{m.q.visible=false;m.q=NOQ};
 /* 돌은 흙빛. 눈밭에서도 종이처럼 희지 않게 누름 */const STN=()=>{C_.set(VFX.dustC());const k=Math.min(1.6,.25/Math.max(C_.r,C_.g,C_.b,.01));return C_.multiplyScalar(k).getHex()},DIRT=()=>VFX.dustC(),glowG=(x,z,r,c,al,life)=>VFX.decal('haze',x,z,{r,c,glow:al,life,al});
 /* 갈라진 땅이 들려 솟음 */
-const heave=(x,z,r,n,h,d=0,hot=0)=>{for(let i=0;i<n;i++){const a=i/n*TAU+rf(-.25,.25),q=r*rf(.8,1.12);VFX.spike(x+S(a)*q,z+C(a)*q,{mat:hot?3.3:1.3,c:hot?0x3a2c26:STN(),h:h*rf(.6,1.25),w:h*rf(.42,.7),a,tl:rf(.55,1.05),life:rf(2.2,2.9),d:d+rf(0,.04),hot})}};
+const heave=(x,z,r,n,h,d=0,hot=0)=>{if(GNB.v)return;for(let i=0;i<n;i++){const a=i/n*TAU+rf(-.25,.25),q=r*rf(.8,1.12);VFX.spike(x+S(a)*q,z+C(a)*q,{mat:hot?3.3:1.3,c:hot?0x3a2c26:STN(),h:h*rf(.6,1.25),w:h*rf(.42,.7),a,tl:rf(.55,1.05),life:rf(2.2,2.9),d:d+rf(0,.04),hot})}};
 /* 불덩이 터짐: 흰 속 → 타오르는 겹 → 사방으로 뻗는 불줄기 → 검은 연기. r 걸음 */
 function fireBurst(x,y,z,r,o={}){const g=GY(x,z),n=LOW?4:8;
  ball(x,y+r*.15,z,r*.55,r*1.18,.62+r*.07,{heat:1.75,vy:.5});for(let i=0;i<(LOW?2:4);i++){const a=i*1.7+rf(0,.6),q=r*.42;ball(x+S(a)*q,y+rf(0,.45)*r*.5,z+C(a)*q,r*.3,r*rf(.66,.85),rf(.55,.8)+r*.05,{heat:1.5,vx:S(a)*r*.7,vz:C(a)*r*.7,vy:rf(.4,1.2),d:.02+i*.018})}

@@ -115,7 +115,7 @@ auV.renderOrder=7;auV.frustumCulled=false;auV.layers.enable(1);auV.visible=false
 const AT={i:-1,k:0,q:0,n:0,al:0,ba:0,tt:0,tg:null,hq:0};
 /* ── 낱 묶음 ── */
 const sh=(c,k)=>{const f=v=>Math.min(255,v*k|0);return f(c>>16)<<16|f(c>>8&255)<<8|f(c&255)},soil=()=>X.dustC(),ST_=()=>{const c=soil();return c>0xc8c8c8?0xb8b0a4:sh(c,1.6)},DU_=()=>soil()>0xc8c8c8?0xd2cbbf:sh(soil(),2.7);
-const slabs=(x,z,r,n,h,o=O0)=>{n=few(n);const p=rf(0,6),c=o.c||ST_();for(let i=0;i<n;i++){const a=p+(i+rf(-.25,.25))/n*TAU,q=r*rf(.75,1.2),hh=h*rf(.55,1.1),X_=x+S_(a)*q,Z=z+C_(a)*q;if(G.m&&G.m.at(X_,Z))X.spike(X_,Z,{mat:1,h:hh,w:hh*rf(.5,.85),a:a+rf(-.2,.2),tl:(o.tl||.7)*.62+rf(-.15,.15),life:(o.life||1.6)*rf(.85,1.1),c,d:(o.d||0)+rf(0,.04)})}};
+const slabs=(x,z,r,n,h,o=O0)=>{if(GNB.v)return;n=few(n);const p=rf(0,6),c=o.c||ST_();for(let i=0;i<n;i++){const a=p+(i+rf(-.25,.25))/n*TAU,q=r*rf(.75,1.2),hh=h*rf(.55,1.1),X_=x+S_(a)*q,Z=z+C_(a)*q;if(G.m&&G.m.at(X_,Z))X.spike(X_,Z,{mat:1,h:hh,w:hh*rf(.5,.85),a:a+rf(-.2,.2),tl:(o.tl||.7)*.62+rf(-.15,.15),life:(o.life||1.6)*rf(.85,1.1),c,d:(o.d||0)+rf(0,.04)})}};
 const wall=(x,z,R,o=O0)=>{const n=few(o.n||12),c=o.c||DU_(),p=rf(0,6);for(let i=0;i<n;i++){const a=p+(i+rf(-.3,.3))/n*TAU,r=R*rf(.3,.55);X.smoke(x+S_(a)*r,.25,z+C_(a)*r,{a,wd:.06,v:R*(o.v||1.5),s:(o.s||1)*rf(1.1,1.6),c,al:Math.min(.95,(o.al||.55)*1.5),up:.4,life:(o.life||.8)*rf(.85,1.2),drag:3,d:(o.d||0)+rf(0,.05)})}};
 const gore=(u,a,k)=>{const bc=bcOf(u),y=1.05*Math.min(1.6,u.sc||1);if(!bc){X.frag(u.x,y,u.z,{n:5*k,mat:2,a,wd:.8,v:5,s:.07});X.smoke(u.x,y,u.z,{n:1,a,v:2,s:.8,c:0x8d8678,al:.5,life:.6});return}if(X.blood){X.blood(u.x,y,u.z,{a,v:6.5,wd:.5,n:9*k,f:3*k,c:bc,s:Math.min(1.5,.8+k*.3),sp:k>1?3:2,mi:k>1?1:0});return}X.drops(u.x,y,u.z,{n:13*k,a,wd:.5,v:6.5,up:.5,c:bc,w:.042});X.drops(u.x,y,u.z,{n:6*k,a,wd:1.2,v:3.2,up:1,c:sh(bc,.7),w:.055});X.decal('bloodd',u.x+S_(a)*.8,u.z+C_(a)*.8,{r:.85*Math.min(1.5,k),c:sh(bc,.8),rot:1.571-a,life:9})};
 const clash=(x,y,z,a,k=1,c=0xffc070)=>{X.glow(x,y,z,{s:1.15*k,c:0xffe0b0,life:.09,al:.75});X.sparks(x,y,z,{n:16*k,a,wd:.6,v:12,up:.5,c,life:.42,w:.024});X.sparks(x,y,z,{n:7*k,v:6,up:1,c,life:.6,w:.03})};
@@ -285,12 +285,12 @@ DF(29,{...BOLT,gather(s,T){const t=TG.tg,x=t&&!t.dead?t.x:TG.x,z=t&&!t.dead?t.z:
  hit(u,D,t,x,y,z,a){if(D.ltn>0){X.hit('ltn',u.x,1,u.z,a,1.3);gore(u,a,1.2)}else holyHit(u.x,1.1,u.z,a,.55);return 1}});
 /* ── 이어 붙이는 곳 ── */
 {const f=doSk;doSk=function(i,x,z,tg){const s=i>=0&&G.c&&HERO[G.c.cls].sk[i],p=s&&s.vx&&s.vx.pal;if(p){TG.x=x;TG.z=z;TG.tg=tg}const r=f(i,x,z,tg);if(p&&r===1&&G.H.act&&/melee|strafe|rush/.test(s.k))G.H.act.vs=s;return r}}
-{const f=actTick;actTick=function(dt){const a=G.H&&G.H.act,s=a&&a.vs;if(!s)return f(dt);if(a.rush&&!a.rush.d)try{rushFx(dt)}catch(e){fxErr(e)}withSk(s,()=>f(dt))}}
-{const f=meleeHit;meleeHit=function(s,l,tg,q){if(!s||!s.vx||!s.vx.pal)return f(s,l,tg,q);if(s.k==='rush')try{ramHit(tg&&!tg.dead?tg:null)}catch(e){fxErr(e)}return withSk(s,()=>f(s,l,tg,q))}}
+{const f=actTick;actTick=function(dt){const a=G.H&&G.H.act,s=a&&a.vs;if(!s)return f(dt);if(a.rush&&!a.rush.d)try{gOff(()=>rushFx(dt))}catch(e){fxErr(e)}withSk(s,()=>f(dt))}}
+{const f=meleeHit;meleeHit=function(s,l,tg,q){if(!s||!s.vx||!s.vx.pal)return f(s,l,tg,q);if(s.k==='rush')try{gOff(()=>ramHit(tg&&!tg.dead?tg:null))}catch(e){fxErr(e)}return withSk(s,()=>f(s,l,tg,q))}}
 {const f=convert;convert=function(u,t){const p=u.pet,r=f(u,t);if(!p&&u.pet&&X.sk&&X.sk.vx&&X.sk.vx.pal){const m=X.mu;X.mu=0;try{turned(u)}catch(e){fxErr(e)}X.mu=m}return r}}
 /* 기운의 맥박: 원래의 고리와 번개 대신 여기 것 */
 {const f=skTick;skTick=function(dt){const H=G.H,L=G.aurL;if(!L||!L.length||!H)return f(dt);const pu=(G.auT||0)-dt<=0&&!G.town;let b=null,P=null,R0=0;PT.length=0;if(pu){for(const q of L){const s=q[0];if(s.pulse&&PU[s.i]&&HERO[5].sk[s.i]===s&&(!P||s.i===AT.i)){P=s;R0=rOf(s,q[1])}}if(P)for(const u of G.act_||[])if(PT.length<(LOW?4:8)&&!u.dead&&!u.und&&Math.hypot(u.x-H.x,u.z-H.z)<R0+(u.r||.4)*.8&&!(P.pulse.undead&&u.M.f!=='u'))PT.push(u);if(G.S.redeem)b=corpseAt(H.x,H.z)}
- const mu=X.mu;if(!G.storms.length&&!G.traps.length)X.mu=1;try{f(dt)}finally{X.mu=mu}if(P&&!H.dead)try{PU[P.i](H.x,H.z,R0,PT)}catch(e){fxErr(e)}PT.length=0;
+ const mu=X.mu;if(!G.storms.length&&!G.traps.length)X.mu=1;try{f(dt)}finally{X.mu=mu}if(P&&!H.dead)try{gOff(()=>PU[P.i](H.x,H.z,R0,PT))}catch(e){fxErr(e)}PT.length=0;
  if(b&&b.used===1)try{/* 천도: 넋이 푸른 불이 되어 떠남 */const x=b.x,z=b.z;X.wisp(x,.1,z,{n:6,r:.4,s:1.4,c:0xe0ccf0,up:2.2,life:1.5});X.fire(x,.5,z,{s:.6,c:0xb090ff,up:1.9,life:1.3});X.smoke(x,.2,z,{n:3,r:.5,s:.8,c:0x6a5a84,al:.4,up:.8,life:1.3});X.shaft(x,z,{r:.7,h:4.5,c:0xe8d8f0,life:1.1});X.motes(x,.2,z,{n:12,r:.5,up:2.4,c:0xffe0c0,life:1.5});for(let i=0,n=few(6);i<n;i++)X.line(x,.6,z,x+(H.x-x)*.96,1.1,z+(H.z-z)*.96,{w:.06,c:0xe8d4f8,life:.5,d:i*.05})}catch(e){fxErr(e)}}}
 {const f=fxTick;fxTick=function(dt){f(dt);try{auraTick(dt);propTick(dt);spTick(dt);}catch(e){fxErr(e)}}}
 /* 호국승으로 들어올 때 미리 빚고 준비해 둠 */

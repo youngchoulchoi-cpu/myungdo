@@ -40,7 +40,7 @@ void main(){vec3 V_=normalize(v);vec2 st=-V_.xy/max(V_.z,.25)*q.z/float(ST);vec2
  const DU=X.smoke,few=n=>Math.max(1,Math.round(n*(LW?.6:1))),SOFT=/sand|mud|snow|ash/,{blk,toss,RK,GRV}=X.rkp,DQ=[];let last=-9,lastB=-9;
  /* 여러 번 겹치면: 같은 자리의 깨진 땅을 다시 쓰고(오래 남게만 하고) 돌과 먼지만 더함 */
  /* 마을 박석 위에서는 돌판도 박석 그림으로 */let pg=null,pp=null;const pt=V();const pave=(x,z)=>{const m=G.m,v=!SEL.on&&m.pv&&m.pv[(z|0)*m.w+(x|0)],on=pp&&gK.gm.value===pp;if(v&&!on){pg=gK.gm.value;pt.copy(gK.ti.value);gK.gm.value=pp=txG('ui/pl_pave.webp',1);gK.ti.value.set(.24,.205,.165)}else if(!v&&on){gK.gm.value=pg;gK.ti.value.copy(pt)}};
- X.brk=(x,z,o={})=>{if(X.mu||!G.m||!G.m.at(x,z))return 0;pave(x,z);const sf=o.sf||(SEL.on?'stone':rgK(x,z)),k=o.k||1,R=[0,.95,1.5,2.35][k]*(o.s||1),a=o.a||0,y=hgt(x,z),cl=o.cl?1:0,t=FT.value,c=X.dustC();
+ X.brk=(x,z,o={})=>{if(X.mu||GNB.v||!G.m||!G.m.at(x,z))return 0;pave(x,z);const sf=o.sf||(SEL.on?'stone':rgK(x,z)),k=o.k||1,R=[0,.95,1.5,2.35][k]*(o.s||1),a=o.a||0,y=hgt(x,z),cl=o.cl?1:0,t=FT.value,c=X.dustC();
   if(sf==='wat'){X.drops(x,.1,z,{n:14*k,v:4,up:1.6,c:0xc8d8e4,w:.03,life:.6});return 1}
   const soft=SOFT.test(sf),hard=sf==='stone'||sf==='ice',wood=sf==='wood',fast=t-last<.26;last=t;if(!U.h.value)U.h.value=atlas();if(M.parent!==sc)sc.add(M);{const s=LT.sun;U.gL.value=SEL.on?.42:3.1;if(s)U.sd.value.copy(s.position).sub(s.target.position).normalize();if(U.sd.value.y<.55){U.sd.value.y=.55;U.sd.value.normalize()}}
   let old=null;for(const p of PL)if(p.on&&p.e>t+.6&&p.cl===cl&&Math.hypot(p.x-x,p.z-z)<(p.R+R)*.30&&(!old||p.R>old.R))old=p;

@@ -37,7 +37,7 @@ function killFx(u,D,src){{let t=0;for(const k of EK)t+=D[k]||0;HSD.kill({u,src,D
 function heroFx(D,src,tot,o){const H=G.H,k=clamp01(tot/G.S.mhp),a=src&&src.x!==undefined?Math.atan2(H.x-src.x,H.z-src.z):rf(0,TAU);GFX.hitK=Math.min(.95,.3+k*3);GFX.hitT=now+.34;if(!o.quiet){HSD.hurt({src,D,power:k,melee:o.melee})}if(o.quiet||!fxOk(1))return;const x=H.x-Math.sin(a)*.3,z=H.z-Math.cos(a)*.3,y=rf(1,1.35);
  if(D.phys>0&&!JUI.blow(H,D,src,tot,o,a,Math.min(1,k*2.5),0)){cutMark(x,y,z,1.35+k*2,rf(-1,1),0xff8068,.12,.2);VFX.sparks(x,y,z,{a,n:5+k*16,v:8,c:0xff9a60,life:.3});VFX.drops(x,y,z,{a,wd:.8,n:5+k*28,v:3.5,c:0x8a0c08});if(k>.04)VFX.decal('bloodd',H.x+Math.sin(a)*.5,H.z+Math.cos(a)*.5,{r:.6+k,c:0x8a0c08,rot:1.571-a,life:10})}
  const e=topE(D,0);if(e!=='phys')VFX.hit(e,x,y,z,a,.8);if(k>.06)VFX.light(H.x,1.6,H.z,0xff3018,4+k*14,.22);G.shake=Math.max(G.shake||0,Math.min(.24,.03+k*.6))}
-{const f=hurt;hurt=function(u,D,src,o={}){const was=u.dead,mu=VFX.mu;VFX.mu=0;try{const r=f(u,D,src,o);try{if(u===G.H){if(r>0)heroFx(D,src,r,o)}else{if(r>0&&!o.quiet)struckFx(u,D,src,r,o);if(!was&&u.dead&&!u.pet)killFx(u,D,src)}}catch(e){fxErr(e)}return r}finally{VFX.mu=mu}}}
+{const f=hurt;hurt=function(u,D,src,o={}){const was=u.dead,mu=VFX.mu;VFX.mu=0;try{const r=f(u,D,src,o);try{if(u===G.H){if(r>0)heroFx(D,src,r,o)}else{gOff(()=>{if(r>0&&!o.quiet)struckFx(u,D,src,r,o);if(!was&&u.dead&&!u.pet)killFx(u,D,src)})/* 맞은 이의 모습은 땅을 깨지 않음 */}}catch(e){fxErr(e)}return r}finally{VFX.mu=mu}}}
 let fxE=0;const fxErr=e=>{if(!fxE++)console.error('이펙트',e)};
 /* 처음 쓰는 기술에서 멈칫하지 않게, 지역에 들어올 때 이펙트 셰이더를 한 번에 준비해 둠.
    무기를 휘두른 자국은 띠 셰이더를 바꿔 쓴 것이라 따로 준비. fxWT 는 준비한 셰이더가 버려지지 않게 붙들어 둠 */

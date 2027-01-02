@@ -216,7 +216,8 @@ const lockT=dt=>{const a=LK.a,u=LK.u;if(!a)return;if(G.H.act!==a||a.d||!u||u.dea
 /* ═══ 활 기술 ═══ */
 /* 0 신령살: 넋으로 지은 곧은 살이 살아 있는 듯 살짝 휘어 몸에 듦 */
 const SOUL=0x86b4ff;
-B(0,{draw(H,k){lock(0);const[x,y,z]=ixHand(.8,1.32);X.motes(x,y,z,{n:1,r:.4,c:0xd4f0f4,up:.3,life:.4})},
+/* 시위를 당기는 만큼 화살촉에 기운이 맺혀 단단해짐 */const chg=(k,c,w=0xffffff)=>{const[x,y,z]=ixHand(.92,1.34);X.glow(x,y,z,{s:.24+.62*k*k,c,life:.075,al:.5+.6*k});if(k>.5)X.glow(x,y,z,{s:.07+.14*k,c:w,life:.06,al:k});if(R_()<.5)suck(x,y,z,.4+.5*k,2,c,.02);ixLit(x,y,z,c,.2+.9*k)};
+B(0,{draw(H,k){lock(0);chg(k,0x8fe6ee);const[x,y,z]=ixHand(.8,1.32);X.motes(x,y,z,{n:1,r:.4,c:0xd4f0f4,up:.3,life:.4})},
  mis(m){wear_(m,0,.85);fly0(m,0)},
  cast(){const[x,y,z,a]=loose(.8,0xcfe4ea);X.shock(x,y,z,.7,.5);X.glow(x,y,z,{s:.6,c:MNL,life:.1,al:.55});X.sparks(x,y,z,{n:4,a,wd:.5,v:6,c:0xd6f2f0,life:.25,w:.014});JC(0,'mag');return 1},
  tick(m,dt){flyT(m,dt);return 1},
@@ -225,14 +226,14 @@ B(0,{draw(H,k){lock(0);const[x,y,z]=ixHand(.8,1.32);X.motes(x,y,z,{n:1,r:.4,c:0x
 /* 1 불화살: 기름 먹인 솜뭉치에 불. 나는 동안 불붙은 기름이 뚝뚝 떨어져 땅에서도 타고, 맞으면 기름이 튀어 몸과 땅에 들러붙음 */
 const oilF=(x,z,s,d,t=1)=>{if(!on_(x,z))return;X.decal('scorch',x,z,{r:s*.8,glow:1,life:3.5,d});X.fire(x,0,z,{s,life:.7*t,d,up:.3});X.fire(x,0,z,{s:s*.75,life:.7*t,d:d+.45*t,up:.2})},
  oilS=(x,y,z,a,k)=>{X.glow(x,y,z,{s:1.1*k,c:0xffc060,life:.08,al:.85});X.drops(x,y,z,{n:18*k,a,wd:.75,v:7.5,up:.55,c:0xffa428,w:.06,life:.7});X.drops(x,y,z,{n:8*k,a:a+3.14,wd:1,v:3.4,up:.9,c:0xff7a18,w:.05,life:.7});const n=few(6*k);for(let i=0;i<n;i++){const b=a+rf(-.8,.8),q=rf(.6,2.3)*k;oilF(x+S_(b)*q,z+C_(b)*q,rf(.85,1.3),.1+q*.08,1.3)}for(let i=0;i<3;i++)X.smoke(x,y+.3+i*.25,z,{n:1.4,r:.2,s:.9,c:0x191411,al:.75,up:2.1,life:1.6,d:.12+i*.14})};
-B(1,{draw(H,k){const[x,y,z]=ixHand(.72,1.34);X.fire(x,y-.12,z,{s:.26+.3*k,life:.28,heat:1.2});X.drops(x,y-.1,z,{n:.5,v:.3,up:0,c:0xffa030,w:.035,life:.6})},
+B(1,{draw(H,k){chg(k,0xff9a3c,0xfff0c8);const[x,y,z]=ixHand(.72,1.34);X.fire(x,y-.12,z,{s:.26+.3*k,life:.28,heat:1.2});X.drops(x,y-.1,z,{n:.5,v:.3,up:0,c:0xffa030,w:.035,life:.6})},
  mis(m){wear_(m,1,1.1)},cast(){const[x,y,z,a]=loose(.9,0xffc890);X.jet(x,y,z,a+3.14,{n:2,v:4,s:.45,life:.24,wd:.5});X.drops(x,y,z,{n:7,a,wd:.3,v:5,up:.3,c:0xffa030,w:.04,life:.6});JC(0,'fire');return 1},
  tick(m){tail(m,'fire',2.3,.30,0xff7a20,1.15);if(every(m,.62)){X.drops(m.x,m.y-.05,m.z,{n:2,v:.8,up:.1,c:0xffa428,w:.05,life:.55});oilF(m.x+rf(-.15,.15),m.z+rf(-.15,.15),rf(.45,.7),.3,.9);X.smoke(m.x,m.y+.1,m.z,{s:.6,c:0x1d1814,al:.55,up:1,life:1.1})}ixLit(m.x,m.y,m.z,0xff8a38,2);return 1},
  land(m,x,z){if(!seat(m,x,z,1.8))oilS(x,m.y,z,Math.atan2(m.vx,m.vz)+3.14,.7);return 1},
  hit(u,D,t,x,y,z,a){took(u,a,y);oilS(x,y,z,a,1);/* 옷을 타고 오르는 불 */for(let i=0;i<4;i++)X.fire(u.x+rf(-.15,.15),.2+i*.42,u.z+rf(-.15,.15),{n:2,s:1.35-.12*i,life:.8,up:1.1,d:i*.07,heat:1.2});gore(u,a,y,.5);after(u,'fire',2);X.light(x,y+.5,z,0xff8a38,6,.35);return 1}});
 /* 2 서리 화살: 촉에 얼음이 엉김. 맞은 놈의 발밑이 얼어붙음 */
 const ICEC=0x9fdcff;
-B(2,{draw(H,k){const[x,y,z]=ixHand(.66,1.32);X.smoke(x,y,z,{s:.4+.3*k,c:0xc8dcea,al:.42,up:-.5,life:.5});X.motes(x,y,z,{n:2,r:.35,c:0xd8f0ff,up:-.2,life:.4,w:.014})},
+B(2,{draw(H,k){chg(k,0x9fdcff);const[x,y,z]=ixHand(.66,1.32);X.smoke(x,y,z,{s:.4+.3*k,c:0xc8dcea,al:.42,up:-.5,life:.5});X.motes(x,y,z,{n:2,r:.35,c:0xd8f0ff,up:-.2,life:.4,w:.014})},
  mis(m){wear_(m,2,1.15)},cast(){const[x,y,z,a]=loose(.9,0xcfe6f4);thrust('cold',x,y,z,a,2.2,{w:.42,c:ICEC,life:.35});X.frag(x,y,z,{n:4,mat:0,a,wd:.5,v:5,up:.2,s:.05,life:.5});JC(0,'cold');return 1},
  tick(m){tail(m,'cold',3.4,.38,ICEC,1.2);if(every(m,.9)){X.smoke(m.x,m.y,m.z,{s:.45,c:0xc8dcea,al:.36,up:-.4,life:.6});if(R_()<.6)X.frag(m.x,m.y,m.z,{n:1,mat:0,v:1,up:.1,s:.04,life:.6})}ixLit(m.x,m.y,m.z,0x86ccff,1.5);return 1},
  land(m,x,z){if(!seat(m,x,z)){X.hit('cold',x,m.y,z,Math.atan2(m.vx,m.vz)+3.14,.9)}return 1},
@@ -252,7 +253,7 @@ const sgj=(m,k)=>{/* 약통에서 뒤로 뿜는 불 */const sp=Math.hypot(m.vx,m
 const burstF=(x,z,r,k)=>{X.blast('fire',x,.75,z,r*1.02);X.glow(x,1,z,{s:r*1.3,c:0xfff0c8,life:.1,al:1});X.sparks(x,.8,z,{n:16,v:15+3*k,up:.5,c:0xffd890,life:.5,w:.03});
  /* 불구름: 낮게 밀려 나가다 공기에 막혀 부풀고, 속에서 한 번 더 치밀어 오름 */{const m=few(6+k*2),q=rf(0,6);for(let i=0;i<m;i++){const a=q+(i+rf(-.3,.3))/m*TAU,e=rf(.15,.4)*r;X.fire(x+S_(a)*e,rf(.35,.8),z+C_(a)*e,{s:rf(.95,1.45)*(.8+.25*k),a,wd:.1,v:r*rf(3.2,4.8),up:rf(.3,1.1),drag:4.2,life:rf(.38,.6),heat:1.7})}X.fire(x,.9,z,{n:2+k,r:r*.22,s:1.2+.35*k,up:3.4,life:.62,d:.07,drag:2.2,heat:1.2});X.fire(x,1.7,z,{n:2+k,r:r*.3,s:1.1+.3*k,up:2.4,life:.7,d:.17,heat:.85});X.smoke(x,2.1,z,{n:2+k,r:r*.28,s:1.5+.3*k,c:0x2c2622,al:.6,up:2.3,life:1.7,d:.2,drag:1.1})}
  /* 쪼개진 약통 대쪽이 불꼬리를 끌고 흩어져 떨어진 데서 잠깐 더 탐 */{const m=few(4+k),q=rf(0,6);for(let i=0;i<m;i++){const a=q+(i+rf(-.3,.3))/m*TAU,L=r*rf(.75,1.25),vx=S_(a)*L/.5,vz=C_(a)*L/.5;X.dart(x,.9,z,vx,rf(-.2,.3),vz,.5,{h:.34,w:.05,mat:3,c:0x4a2c16});for(let j=1;j<5;j++)X.fire(x+vx*j*.1,.9+.5*S_(j*.63)-.12*j,z+vz*j*.1,{s:.34-.03*j,up:.3,life:.3,d:j*.1});X.fire(x+S_(a)*L,hgt(x,z),z+C_(a)*L,{s:rf(.5,.8),life:1.1,d:.5,sp:.3});X.fire(x+S_(a)*L,hgt(x,z),z+C_(a)*L,{s:rf(.35,.55),life:1,d:1.1});X.decal('scorch',x+S_(a)*L,z+C_(a)*L,{r:.45,glow:1,life:3.5,d:.48})}}const n=few(5+k*2),p=rf(0,6);for(let i=0;i<n;i++){const a=p+i/n*TAU;DU(x+S_(a)*r*.35,.5,z+C_(a)*r*.35,{n:1,a,wd:.2,v:r*1.5,s:1.1+.35*k,c:PWD,al:.55,up:.8,life:1.5,d:.10,b:.75})}X.frag(x,.6,z,{n:6*k,mat:3,v:6+k*1.5,up:1.2,s:.11,life:1.1});X.frag(x,.5,z,{n:5,mat:1,v:5,up:1.3,s:.09,c:0x6a4a2c});X.shock(x,.8,z,r*1.5,1);PK(x,z,k>1?1:.7,'fire',0)};
-B(4,{draw(H,k){const[x,y,z]=ixHand(.5,1.32);X.sparks(x,y,z,{n:3,a:H.ry+3.14,wd:.6,v:4,up:.4,life:.28,w:.014,c:0xffd080});X.glow(x,y,z,{s:.3+.3*k,c:0xffa040,life:.08,al:.7})},
+B(4,{draw(H,k){chg(k,0xff8a30,0xffecc0);const[x,y,z]=ixHand(.5,1.32);X.sparks(x,y,z,{n:3,a:H.ry+3.14,wd:.6,v:4,up:.4,life:.28,w:.014,c:0xffd080});X.glow(x,y,z,{s:.3+.3*k,c:0xffa040,life:.08,al:.7})},
  mis(m){wear_(m,4,1.15)},cast(){const[x,y,z,a]=loose(1.1,0xffd8a0);X.jet(x,y,z,a+3.14,{n:3,v:5,s:.55,life:.3,wd:.4});DU(x,y,z,{n:4,a:a+3.14,wd:.7,v:2.4,s:.95,c:PWD,al:.6,up:.7,life:1.1,b:.8});X.sparks(x,y,z,{n:12,a:a+3.14,wd:.7,v:9,life:.42});X.light(x,y+.4,z,0xffa040,5,.2);JC(1,'fire');return 1},
  tick(m){tail(m,'fire',2.4,.34,0xff7a20,1.35);sgj(m,1);ixLit(m.x,m.y,m.z,0xffa048,2.6);return 1},land(m,x,z){return 1},
  hit(u,D,t,x,y,z,a){took(u,a,y);if(!D.phys){/* 터짐에 휩쓸린 몸 */X.fire(x,y-.2,z,{n:2,r:.2,s:.7,life:.6});after(u,'fire',1.1);return 1}gore(u,a,y,.9);after(u,'fire',1.5);return 1},
@@ -260,7 +261,7 @@ B(4,{draw(H,k){const[x,y,z]=ixHand(.5,1.32);X.sparks(x,y,z,{n:3,a:H.ry+3.14,wd:.
 /* 얼음 기둥에 갇힘 */
 const cage=(u,k)=>{const s=Math.min(1.7,u.sc||1)*k,x=u.x,z=u.z,n=few(7),p=rf(0,6);for(let i=0;i<n;i++){const b=p+i/n*TAU,r=.52*s;X.spike(x+S_(b)*r,z+C_(b)*r,{h:rf(1.25,2.1)*s,w:rf(.24,.34)*s,a:b,tl:rf(-.16,.16),life:1.5,d:i*.014})}for(let i=0;i<few(5);i++){const b=p+i*1.26+.4;X.spike(x+S_(b)*.85*s,z+C_(b)*.85*s,{h:rf(.5,.9)*s,a:b,tl:rf(.4,.8),life:1.3,d:.05+i*.012})}X.decal('frost',x,z,{r:1.5*s,glow:.6,life:4});X.smoke(x,.3,z,{n:4,r:.3,v:2.4,s:1.1,c:0xc4d8e6,al:.45,up:.05,life:1.3});X.glow(x,1,z,{s:1.3,c:0xbfe4ff,life:.12,al:.7});X.light(x,1.4,z,0x86ccff,6,.35);after(u,'cold',2.4,1.2)};
 /* 5 얼음 화살: 살 전체가 얼음 창. 맞으면 얼음 기둥에 갇힘 */
-B(5,{draw(H,k){const[x,y,z]=ixHand(.66,1.32);X.gather('cold',x,y,z,k*.9)},
+B(5,{draw(H,k){chg(k,0x86ccff);const[x,y,z]=ixHand(.66,1.32);X.gather('cold',x,y,z,k*.9)},
  mis(m){wear_(m,5,1.05)},cast(){const[x,y,z,a]=loose(1,0xcfe6f4);thrust('cold',x,y,z,a,3,{w:.6,c:ICEC,life:.4});X.smoke(x,y-.1,z,{n:3,a,wd:.5,v:3.5,s:.75,c:0xc8dcea,al:.45,up:-.3,life:.8});X.frag(x,y,z,{n:6,mat:0,a,wd:.6,v:5,up:.4,s:.06});JC(1,'cold');return 1},
  tick(m){m.q.rotation.z+=.5;tail(m,'cold',4.2,.55,ICEC,1.35);if(every(m,.85)){X.smoke(m.x,m.y-.1,m.z,{s:.7,c:0xc8dcea,al:.42,up:-.5,life:.8});X.frag(m.x,m.y,m.z,{n:1,mat:0,v:1.4,up:.2,s:.05,life:.6});if(R_()<.5)X.decal('frost',m.x,m.z,{r:.6,glow:.3,life:1.8,al:.8})}ixLit(m.x,m.y,m.z,0x86ccff,2);return 1},
  land(m,x,z){if(!body())X.blast('cold',x,m.y,z,1);return 1},

@@ -82,7 +82,7 @@ if(vLp.y<.92){float y=vLp.y,yw=max(fwidth(y),1e-5),sx=vLp.x<0.?-1.:1.;vec3 ln=no
  const g0=merge;merge=(o,key)=>{let c=null;if(W.on&&o.f&&!o.opt.raw&&o.parts.skA)try{c=suit(o)}catch(x){W.err++;console.warn('옷차림',x)}
   g0(o,c?key+'|W'+c.k+'|':key);o.wear=c&&c.k;if(!c||o.opt.low)return;
   try{const to=skinOf(o),n=o.opt.n,e=o.opt.eq||{},K=new Map();for(const k of['silk','leather','boot','cloth'])K.set(mat(k,n,1,c.rar,o.opt.mob,e.ta),k);if(c.bm)K.set(c.bm,'boot');for(const q of o.mg){if(q.material===c.sk){q.material=legMat(c.sk,to,c.L,n,c.E,c.bc,uC(e.ta))}else{const k=K.get(q.material);if(k)q.material=(k==='cloth'||k==='leather'&&!c.ls)&&c.E[0]<9?SH(q.material,k,to,c.E):SH(q.material,k)}if(q.material.transparent&&q.material.userData)q.castShadow=q.castShadow&&!CM.has(q.material)}}catch(x){W.err++;console.warn('옷차림',x)}};
- const m0=makeChar;makeChar=async p=>{if(W.on&&!p.raw)try{await W.load(choose(p,p.eq||{},null).P,p.low)}catch{}return m0(p)};
+ const m0=makeChar;makeChar=async p=>{if(W.on&&!p.raw&&!(window.WKSK&&WKSK({opt:p})))try{await W.load(choose(p,p.eq||{},null).P,p.low)}catch{}return m0(p)};
  /* 굽과 땅: 자세 계산(grip·move)이 모두 끝난 뒤 굽 끝과 발볼의 높이를 재어, 묻힌 만큼 몸을 올리고 서 있을 때는 발바닥을 땅과 나란히 눕힘.
     다음 화면에서 먼저 되돌리므로 다른 자세 계산은 이 손질을 보지 않음 */
  const HL=[-.051,-.151],BL=[.110,-.1435],A=V(),B_=V(),C=V(),X=V(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion();

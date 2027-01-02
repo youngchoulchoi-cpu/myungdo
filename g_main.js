@@ -55,7 +55,7 @@ async function enter(id,o={}){if(G.busy||!G.c)return;G.busy=1;/* 옮기는 사�
   themeLights(m.thm);for(let i=0;i<30;i++)tickLights(m,H.x,H.z,G.S.rad||6,.06,22);reveal(m,H.x,H.z,G.town?40:12);
   /* 모형 */const K=new Map();for(const u of m.mobs){K.set(u.k,u.M.m);for(const r of(u.M.res||'').split(','))if(MON[r])K.set(r,MON[r].m);for(const s of u.M.sk||[])if(s.startsWith('summon:'))K.set(s.slice(7),MON[s.slice(7)].m)}if(A.boss==='imugi')K.set('tent',MON.tent.m);if(G.town)for(const q of m.objs)if(q.k==='npc')K.set('npc_'+npcK(q),NPCM[npcK(q)]);for(const u of G.pets)K.set(u.k,u.M.m);
   for(const[k,q]of K)if(!TPL[k]&&!SGD[k]&&k!=='tent'&&q&&q.t==='mm')mmPre(q.m).catch(()=>0);let n=0;for(const[k,q]of K){veil(1,A.n,A.act,n/K.size);await need(k,q);n++;await new Promise(r=>setTimeout(r,0));if(eg!==EG)return}const keep=new Set([...K.keys(),...KEEPC()]);crowdTrim(keep,Math.max(18,keep.size));veil(1,A.n,A.act,1);
-  await Promise.race([Promise.all(LOADS),new Promise(r=>setTimeout(r,7000))]);if(eg!==EG)return;camTick(1);drawUnits(0);R.compile(sc,cam);MAPV.id=null;if(G.town&&o.from===undefined)0;
+  await Promise.race([Promise.all(LOADS),new Promise(r=>setTimeout(r,7000))]);if(eg!==EG)return;camTick(1);drawUnits(0);R.compile(sc,cam);/* 셰이더가 다 엮인 다음에 막을 올림(g_fast.js) */await fstIn();if(eg!==EG)return;MAPV.id=null;if(G.town&&o.from===undefined)0;
   const a0=G.town?A.act:-1;if(a0>=0&&!(c.seen||{})[a0+'.'+c.diff]){c.seen=c.seen||{};c.seen[a0+'.'+c.diff]=1;G.story=a0}save()}catch(e){if(eg!==EG)return;console.error('옮기기',id,e)}
  G.busy=0;veil(0);ui('all');say(A.n,2.2,1);if(G.story!==undefined){const s=G.story;delete G.story;openPanel('story',s)}G.last=pnow()}
 /* 다시 일어나기 */
@@ -130,7 +130,9 @@ function setTUI(v){if(OPT.ctl)v=+(OPT.ctl===1);if(v===TUI)return;TUI=v;document.
 function hotPack(c){for(let k=4;k<8;k++){if(c.hot[k]===undefined)continue;for(let j=0;j<4;j++)if(c.hot[j]===undefined){c.hot[j]=c.hot[k];delete c.hot[k];break}}}
 function swapW(){const c=G.c;if(G.H.act)return;wsFlip(c);mcTo(c.ws);if(TUI)hotPack(c);G.aura=c.aura;auraCalc();redress();sfx('equip');if(c.eq2)say(c.ws?'2번 · 사냥 차림':'1번 · 대결 차림',1.6);ui('all')}
 function resize(){if(!R)return;R.setPixelRatio(Math.min(devicePixelRatio||1,TOUCH?1.6:1.75)*PR.k*OPT.pr);R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();ui('size')}
-const PR={k:1,ms:16,t:0};function autoPR(raw){PR.ms+=(Math.min(120,raw*1000)-PR.ms)*.03;PR.t-=raw;if(PR.t>0)return;PR.t=2.5;/* 셈이 느린 것이면(그리는 쪽이 아니면) 그림을 흐려도 빨라지지 않으므로 .8 아래로는 내리지 않음 */const fl=SLO.cj>PR.ms*.33?.8:SLO.l>2?.5:.6;if(PR.k<fl-.05&&fl===.8){PR.k=.8;resize()}else if(PR.ms>27&&PR.k>fl){PR.k=Math.max(fl,PR.k-.12);resize();PR.ms=20}else if(PR.ms<17.5&&PR.k<1&&!PR.dn){PR.k=Math.min(1,PR.k+.06);PR.dn=PR.k>=1;resize()}}
+/* 화면 촘촘함: 늘 그대로. 느린 까닭은 거의 셈과 점의 수라서 흐리게 해도 빨라지지 않음(재 보면 점을 1/4 로 줄여도 그리는 시간은 15~35% 만 줆).
+   마지막 한 걸음(.9)은 다른 것을 다 덜어 낸 뒤에도(SLO) 8초 가까이 30장을 못 채우고, 막힌 곳이 셈이 아니라 그리기일 때만 */
+const PR={k:1,ms:16,t:0,n:0,u:0};function autoPR(raw){PR.ms+=(Math.min(120,raw*1000)-PR.ms)*.03;PR.t-=raw;if(PR.t>0)return;PR.t=2.5;if(PR.k===1){const end=SLO.l>=(SLO.js<SLO.ms*.35?1:3)&&SLO.cj<PR.ms*.33;PR.n=PR.ms>36&&end?PR.n+1:0;if(PR.n>2){PR.n=PR.u=0;PR.k=.9;resize()}}else if(!PR.dn){PR.u=PR.ms<24?PR.u+1:0;if(PR.u>3){PR.dn=1;PR.k=1;resize()}}}
 /* ── 한 바퀴 ── */
 function step(dt){kbMove();adTick(dt);{const d=INP.rd;if(d&&!d.on&&!d.hold&&performance.now()-d.t>220){d.hold=1;INP.r=1;INP.t=.1;press(1)}}velTick(dt);G.t+=dt;now+=dt;const H=G.H,m=G.m;INP.t-=dt;if(INP.t<=0&&(INP.l||INP.r||INP.hk>=0)&&!INP.tb){INP.t=.1;press(0)}else if(INP.tb&&INP.t<=0&&!(INP.q&&H.cmd===INP.q&&G.t<INP.qT)){INP.t=.12;INP.q=null;autoCast(INP.tb===1?G.c.L:INP.hk)}
  heroTick(dt);if(!G.m||G.busy)return;if(!G.town){mobTick(dt);skTick(dt)}else{G.act_=[];G.fr_=[H];if((G.flT-=dt)<=0||!FLOW.d){G.flT=.3;flowTo(m,H.x,H.z,44)}for(const p of G.pets)if(!p.dead)unitTick(p,dt,[],[]);skTick(dt)}misTick(dt);fldTick(dt);wallTick(dt);dropTick(dt);

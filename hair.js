@@ -293,6 +293,6 @@ function put(o,ap){const H=o.bones.head,old=o.hrm;if(ap.hs===10){if(old){H.remov
 /* 예전 머리 대신 씌움. 문제가 생기면 예전 머리를 그대로 씀 */
 {const a0=lkApply;lkApply=(o,ap,r)=>{if(!HR.on||!o.bones.head)return a0(o,ap,r);a0(o,{...ap,hs:10,kn:0},r);const k=o.lk;try{o.ap=ap;put(o,ap)}catch(e){console.warn('머리카락',e);a0(o,ap,r)}}}
 
-{const m0=makeChar;makeChar=async p=>{if(HR.on&&p.ap&&!p.low)try{const a=lkRead(p.ap);if(a&&a.hs!==10)await HR.prep(a.s,a.hs,p.n,a.kn)}catch{}return m0(p)}}
+{const m0=makeChar;makeChar=async p=>{if(HR.on&&p.ap&&!p.low&&!(window.WKSK&&WKSK({opt:p})))try{const a=lkRead(p.ap);if(a&&a.hs!==10)await HR.prep(a.s,a.hs,p.n,a.kn)}catch{}return m0(p)}}
 
 }

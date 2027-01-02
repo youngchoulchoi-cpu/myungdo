@@ -48,6 +48,6 @@ const SUT=(()=>{const U={on:true,err:0,cur:null},TP={a:'mTa',b:'mTb',c:'mTc',d:'
    o.parts.base.traverse(q=>{if(q.isSkinnedMesh&&/^(cloth|silk|gold|leather)$/.test(q.userData.mt0||q.userData.mt))cut.push([q,q.parent])});for(const x of cut){const q=x[0];x[1].remove(q);if(/^(a|d|0|)$/.test(c[0])&&/leather/.test(q.userData.mt0||q.userData.mt)){const b=q.clone();b.geometry=arms(q,to);b.bind(o.sSk,q.bindMatrix);b.material=U.mat('lea2',o.opt.n,c[2],e.ta);b.userData=q.userData;x[1].add(b);tmp.push(b)}}o.sut=c.join('')}catch(x){U.err++;console.warn('옷',x)}
   try{m0(o,key+'|S'+c.join('')+'|')}finally{for(const b of tmp)b.parent.remove(b);for(const[q,p]of cut)p.add(q)}};
  const g0=gearOn;gearOn=(o,e,src)=>{U.cur=o.f?null:U.pick(o.opt,e);const gt=GAT.want(o,e);GAT.set(o,gt,e);if(gt||U.cur&&SOFT.test(U.cur[0])){e={...e};if(gt)e.h=-1;if(U.cur&&SOFT.test(U.cur[0]))e.a=-1}try{return g0(o,e,src)}finally{U.cur=null}};
- const c0=makeChar;makeChar=async p=>{try{const c=U.pick(p,p.eq||{});if(c)await U.load(c)}catch{}return c0(p)};
+ const c0=makeChar;makeChar=async p=>{try{const c=window.WKSK&&WKSK({opt:p})?null:U.pick(p,p.eq||{});if(c)await U.load(c)}catch{}return c0(p)};
  const t0=auraTick;auraTick=(dt,t)=>{uH.value=t%6283;return t0(dt,t)};
  return U})();

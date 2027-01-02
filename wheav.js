@@ -37,6 +37,6 @@ const WHV=(()=>{const U={on:true,err:0,force:null},ut={value:0},
  const g0=gearOn;gearOn=(o,e,src)=>{if(o.f&&U.pick(o.opt,e)&&LIB[U.pick(o.opt,e)])e={...e,a:-1};return g0(o,e,src)};
  // 옛 장갑·속옷·금장식을 빼고 합침
  const m0=merge;merge=(o,key)=>{const e=o.opt.eq||{},k=o.f?U.pick(o.opt,e):null;if(o.f&&(!k||!LIB[k]))U.hide(o);if(!k||!LIB[k]||!o.parts.base)return m0(o,key);const cut=[];o.parts.base.traverse(q=>{if(q.isSkinnedMesh&&/^(stock|boot|silk|gold|steel|cloth|leather)$/.test(q.userData.mt0||q.userData.mt))cut.push([q,q.parent])});for(const[q,p]of cut)p.remove(q);try{m0(o,key+'|H'+k+'|');for(const q of o.mg||[])if(q.material&&/^wh_(silk|satin|sheer|she|emb)$/.test(q.material.name))q.castShadow=false}finally{for(const[q,p]of cut)p.add(q)}};
- const c0=makeChar;makeChar=async p=>{try{const l=p.ap?lkRead(p.ap):null,k=(l?l.s:!(p.cls===0&&p.job!==3))?U.pick(p,p.eq||{}):null;if(k)await U.load(k)}catch{U.err++}return c0(p)};
+ const c0=makeChar;makeChar=async p=>{try{const l=p.ap?lkRead(p.ap):null,k=(l?l.s:!(p.cls===0&&p.job!==3))?U.pick(p,p.eq||{}):null;if(k&&!(window.WKSK&&WKSK({opt:p})))await U.load(k)}catch{U.err++}return c0(p)};
  const a0=auraTick;auraTick=(dt,t)=>{ut.value=t%6250;return a0(dt,t)};
  U.LIB=LIB;return U})();

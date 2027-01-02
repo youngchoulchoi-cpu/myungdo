@@ -58,7 +58,7 @@ function adNo(t){if(!t.res||Math.max(...t.res)<95)return 0;const L=adSlots().fil
 function adAlt(t,d,see){const L=adSlots();let b=-1,bv=0;HERO[G.c.cls].sk.forEach((s,i)=>{if(!s||L.includes(i)||s.ps||!(skl(i)>0)||ADG[s.k]||/^(aura|buff|tele|cry|static|rush)$/.test(s.k)||!skOk(i,1)||AD.save&&G.H.mp-mpOf(s,skl(i))<AD.save)return;if(!s.d&&!s.wd&&!isAtk(s.k))return;const[v,f]=adNet(i,t);if(f>.2&&v>bv){bv=v;b=i}});
  if(b<0)return -1;const s=hsk(b),me=/^(melee|charge|finish)$/.test(s.k)||s.k==='strafe'&&s.melee;return !me&&(!see||d>(ADN[s.k]||9))?-9:b}
 function adPick(t,d){const c=G.c,L=adSlots();if(c.cls===6){const q=adStorm(t,d,L);if(q!==null)return q;if(adDive(t,d,L))return -8}const see=G.m.los(G.H.x,G.H.z,t.x,t.z,0),A=[];let need=0,imm=0;
- for(const i of L){const s=hsk(i);if(!s||s.ps||s.k==='tele'||!skOk(i,1))continue;
+ for(const i of L){const s=hsk(i);if(!s||s.ps||s.tk/* 염력은 상자 여는 데만(adOpen) */||s.k==='tele'||!skOk(i,1))continue;
   /* 버프와 기운은 adBuff 가 맡음. 곧 다시 걸 버프의 기력(AD.save)은 남겨 둠 */
   if(s.k==='aura'||s.k==='buff'||AD.save&&G.H.mp-mpOf(s,skl(i))<AD.save)continue;
   if(s.k==='summon'&&s.grp&&G.pets.some(p=>!p.dead&&p.grp===s.grp&&p.sk!==i&&L.includes(p.sk)))continue;
@@ -420,7 +420,7 @@ function adRoll(H){
 /* ── 직업별 최고 인물 ── 관리자 계정의 계정 창 단추(data-ac=kit)로만 만듦. 이름은 직업 이름, 레벨 99, 장비와 부적은 모두 가장 높은 값.
    차림 둘: eq 는 1번(대결), e2 는 2번(사냥). e2 에 없는 자리는 둘이 같은 것을 입음. h·h2 는 차림마다의 기술 단추(R, hot, 호국승은 aura)
    물건: 유일한 것 이름, [룬말 이름, 밑감], {희귀한 것}. sk 앞의 셋은 20, 넷째는 남은 만큼, 나머지 기술은 모두 1 (모든 기술 레벨 덕에 다 쓸 수 있음) */
-const KSW='sword4_2',KSH='shield3_2',KAR='armor6_2',KV=4;
+const KSW='sword4_2',KSH='shield3_2',KAR='armor6_2',KV=5;
 /* 희귀한 것: 접두 셋, 접미 셋까지. 값은 저마다 나올 수 있는 가장 큰 값 */
 const KMF={glove:{b:'glove2_2',n:'까마귀 손길',a:[['mf',35],['ls',8],['defPct',200],['mf',25],['ias',40],['str',30]]},
  amu:{b:'amu',n:'까마귀 눈동자',a:[['mf',35],['resAll',25],['mp',90],['mf',25],['fcr',20],['vit',20]]},
@@ -434,7 +434,7 @@ const KIT=[
  {eq:{helm:'웅녀',armor:['수수께끼',KAR],w1:['별똥별',KSW],s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'첫날밤'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:0,sk:[1,6,7,9],h:{R:1,hot:[7,6,4,22,9,30]},h2:{R:1,hot:[6,9,4,22,30]}},
  {eq:{helm:'단군의 관',armor:['수수께끼',KAR],w1:'염라의 붓',s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'첫날밤'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:1,sk:[16,19,10,13],h:{R:19,hot:[16,9,11,21,17,30]},h2:{R:16,hot:[19,13,9,11,30]}},
  {eq:{helm:'단군의 관',armor:['수수께끼',KAR],w1:'관음보살의 손',s1:'일월오봉',w2:['군령기',KSW],s2:'일월오봉',belt:'삼신 허리띠',r1:'옥새',r2:'첫날밤'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:2,sk:[16,5,29,23],h:{R:23,hot:[21,29,24,28,18,30],aura:18},h2:{R:29,hot:[16,28,30],aura:16}},
- {eq:{helm:'해모수의 관',armor:['사슬 끊기',KAR],w1:'하늘못',s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'옥새'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:0,sk:[8,13,19,9],h:{R:8,hot:[14,16,5,7,18,2]},h2:{R:13,hot:[11,16,8,7,18]}}],
+ {eq:{helm:'해모수의 관',armor:['사슬 끊기',KAR],w1:'하늘못',s1:['넋',KSH],w2:['군령기',KSW],s2:['넋',KSH],belt:'삼신 허리띠',r1:'옥새',r2:'옥새'},e2:{helm:['상사병','helm4_2'],armor:['수수께끼',KAR],glove:KMF.glove,amu:KMF.amu,r1:KMF.ring,r2:KMF.ring},tab:0,sk:[8,13,19,9],h:{R:8,hot:[14,16,5,7,18,2,12]},/* 앞의 네 칸이 휴대전화에서 보이는 칸: 전하 깎기, 순간이동, 염력, 얼음 구슬 */h2:{R:13,hot:[11,16,12,8,7,18]}}],
 /* 직업마다의 용병: [갈래, 맞을 때의 기술, 이름, 1번에 쓸 기술, 2번에 쓸 기술], 1번 벌, 2번 벌 */
  KMR=[
  {m:[1,0,'억쇠',[2],[0]],eq:{helm:'단군의 관',w:['무한','pole2_2'],armor:'바위산'},e2:{w:['끝없는 길','pole2_2'],armor:['반역',KAR]}},
@@ -485,11 +485,15 @@ function kitQ(c){for(let d=0;d<3;d++)QUEST.forEach((Q,a)=>Q.forEach((q,i)=>{cons
 /* 최고 인물이 지닌 삼재 부적은 경험치 대신 좋은 물건 찾을 확률(사용자 결정. 레벨 99 에서는 경험치가 쓸모없음). 놀이 안에서 얻는 삼재 부적은 그대로 */
 const kitChO=i=>i.a.some(a=>a[0]==='xp')||!i.a.some(a=>a[0]==='mf'),kitChm=i=>{i.a=i.a.filter(a=>a[0]!=='xp'&&a[0]!=='mf');i.a.push(['mf',10]);return i};
 function kitChms(c){let n=0;for(const L of[c.inv,...(c.stash||[])])for(const i of L||[])if(i&&i.b==='ch1'&&i.q===6&&kitChO(i)){kitChm(i);n++}if(n){c.t=Date.now();delete c._z}return n}
-function kitUp(c){if(!c.kit)return 0;const q=kitChms(c);if(c.kit>=KV)return kitDup(c)||q?1:0;
+/* 4 → 5: 도술사의 기술 단추를 두 차림 모두 처음 배치로 한 번(사용자 요청. 염력도 넣음). 다른 직업은 그대로. 갖춰 만든 인물이 아니면 전하 깎기와 번개 고리를 배운 도술사만, 배운 기술만 놓음 */
+function kitS5(c){if(c.cls!==6||c.kit>=5||c.ks5||c.kit&&c.kit<4||!c.kit&&!(c.sk[11]>0&&c.sk[13]>0))return 0;
+ if(c.kit)kitSk(c);else{const K=KIT[6],f=h=>({R:c.sk[h.R]>0?h.R:13,hot:kitHot(c,{hot:h.hot.filter(i=>c.sk[i]>0)})}),[a,b]=(c.ws?[K.h2,K.h]:[K.h,K.h2]).map(f);c.L=c.L2=-1;c.R=a.R;c.R2=b.R;c.hot=a.hot;c.hot2=b.hot;c.ks5=1}
+ if(c.kit)c.kit=5;c.t=Date.now();delete c._z;return 1}
+function kitUp(c){if(!c.kit)return kitS5(c);const q=kitChms(c);if(c.kit===4){const r=kitS5(c);c.kit=KV;return kitDup(c)||q||r?1:0}if(c.kit>=KV)return kitDup(c)||q?1:0;
  /* 3 → 4: 사냥 차림의 갑옷만 수수께끼로(벗은 것은 가방이나 보관함으로), 빈 기술 칸에 순간이동. 사람이 바꿔 둔 나머지는 건드리지 않음 */
  if(c.kit===3){fixChar(c);const f=c.ws;if(f)wsFlip(c);c.eq2=c.eq2||{};const o=c.eq2.armor,w=kitOne(KIT[c.cls].e2.armor),has=i=>i&&i.rw!==undefined&&RW[i.rw][0]==='수수께끼';if(!has(o)&&(!o||put(c.inv,o,10,0)||(c.stash||[]).some(L=>put(L,o,10,STH))))c.eq2.armor=w;
   const T=(h,e)=>{if(!h||c.cls===6||!has(e))return;if(Object.values(h).includes(ITL))return;for(let k=0;k<8;k++)if(h[k]===undefined){h[k]=ITL;return}};c.hot2=c.hot2||{};T(c.hot,c.eq.armor);T(c.hot2,c.eq2.armor);
-  if(f)wsFlip(c);kitDup(c);c.kit=KV;c.t=Date.now();delete c._z;return 1}
+  if(f)wsFlip(c);kitDup(c);c.kit=4;kitS5(c);c.kit=KV;c.t=Date.now();delete c._z;return 1}
  fixChar(c);/* 1번 차림으로 놓고 바꿈 */if(c.ws)wsFlip(c);const n=kitChar(c.cls),key=i=>i?i.b+'|'+(i.nm||'')+'|'+(i.rw===undefined?'':i.rw)+'|'+(i.un===undefined?'':i.un)+'|'+JSON.stringify(i.a):'';
  /* 두 손 무기로 바뀌면 왼손 것은 가방으로 */if(!n.eq.s1&&c.eq.s1){if(!put(c.inv,c.eq.s1,10,0))return 0;delete c.eq.s1}for(const s in n.eq){const o=c.eq[s];if(key(o)===key(n.eq[s]))continue;if(o&&o.b!=='arr'&&!put(c.inv,o,10,0))continue;c.eq[s]=n.eq[s]}
  c.eq2=c.eq2||{};for(const s in n.eq2){const o=c.eq2[s];if(key(o)===key(n.eq2[s])||o&&!put(c.inv,o,10,0))continue;c.eq2[s]=n.eq2[s]}

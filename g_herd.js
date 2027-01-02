@@ -160,7 +160,7 @@ TKL.elder[2].push('모든 일이 끝나거든 엿장수의 가위를 귀환의 �
 /* ── 가위가 나오는 곳: 돌장승 벌(원래), 난이도의 마지막 적, 장터 임금 ── */
 {const f=die;die=function(u,src){if(u.dead)return f(u,src);const x=u.x,z=u.z;f(u,src);if(!u.pet&&(u.su===HU&&hdIn(G.m)||u.boss&&u.k==='imugi')&&!hasIt('qLeg')&&!G.drops.some(d=>d.i.b==='qLeg'))dropAt(x,z,mkIt('qLeg'))}}
 /* 관리자가 만든 최고 인물은 바로 해 볼 수 있게 가위를 갖고 시작 */
-{const f=start;start=async function(c,d,rs){/* 셰이더마다 기록을 읽어 오느라 멈추는 것을 막음(만드는 곳에서는 잘못을 봐야 하므로 그대로) */if(R&&R.debug&&!/^(127\.|localhost)/.test(location.hostname))R.debug.checkShaderErrors=false;if(c.kit)kitChms(c);/* 새 버전으로 바뀌며 하던 자리에서 바로 이어지면 계정 쪽 손질(accKit)을 거치지 않으므로 여기서도 */if(c.kit===4||c.kit===5||!c.kit&&isAdm())kitS5(c);if(c.kit&&!['inv','cube'].some(k=>(c[k]||[]).some(i=>i.b==='qLeg')))put(c.inv,mkIt('qLeg'),10,0);return f(c,d,rs)}}
+{const f=start;start=async function(c,d,rs){/* 셰이더마다 기록을 읽어 오느라 멈추는 것을 막음(만드는 곳에서는 잘못을 봐야 하므로 그대로) */if(R&&R.debug&&!/^(127\.|localhost)/.test(location.hostname))R.debug.checkShaderErrors=false;if(c.kit)kitChms(c);/* 새 버전으로 바뀌며 하던 자리에서 바로 이어지면 계정 쪽 손질(accKit)을 거치지 않으므로 여기서도 */if(c.kit===4||c.kit===5||!c.kit&&isAdm())kitS5(c);padFit(c);if(c.kit&&!['inv','cube'].some(k=>(c[k]||[]).some(i=>i.b==='qLeg')))put(c.inv,mkIt('qLeg'),10,0);return f(c,d,rs)}}
 /* ── 자동 사냥: 몰고, 한가운데서 싸우고, 줍고, 다시 몸. 다 잡으면 새로 엶 ── */
 const HD_={rep:0,m:null,auto:0,en:0};
 function hdAuto(dt,f){const H=G.H,S=G.S,c=G.c,m=G.m;let a=HD_;if(a.m!==m||a.H!==H)Object.assign(a,{m,H,md:0,N:a.N||28,lo:1,t0:G.t,pT:0,k0:c.kills,kT:G.t,ck:0});

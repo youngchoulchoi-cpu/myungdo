@@ -465,7 +465,7 @@ function kitRw([n,b]){const k=RW.findIndex(r=>r[0]===n),r=RW[k],i=mkIt(b,2,99,{s
 function kitGlove(h,tab){const i=mkIt('glove2_2',4,99);i.a=[['tabSk',3,tab,h.id],['ls',8],['defPct',200],['ias',40],['str',30],['cb',12]];i.nm='천둥 손길';i.rq=56;return kitMax(i)}
 const kitRare=o=>{const i=mkIt(o.b,4,99);i.a=o.a.map(a=>a.slice());i.nm=o.n;i.rq=56;return kitMax(i)},kitOne=v=>v==='arr'?mkIt('arr',1,1,{qt:350}):Array.isArray(v)?kitRw(v):v.b?kitRare(v):kitUni(v),kitHot=(c,h)=>({...Object.fromEntries(h.hot.map((s,i)=>[i,s]))});
 /* 차림마다의 기술 단추를 처음 모습으로(지금 켜진 쪽이 c.hot, 다른 쪽이 c.hot2) */
-function kitSk(c){const K=KIT[c.cls],[a,b]=c.ws?[K.h2,K.h]:[K.h,K.h2];const l=h=>h.L===undefined?-1:h.L;c.L=l(a);c.L2=l(b);c.R=a.R;c.R2=b.R;c.hot=kitHot(c,a);c.hot2=kitHot(c,b);if(K.h.aura!==undefined){c.aura=a.aura;c.aura2=b.aura}else c.aura2=c.aura}
+function kitSk(c){const K=KIT[c.cls],[a,b]=c.ws?[K.h2,K.h]:[K.h,K.h2];const l=h=>h.L===undefined?-1:h.L;c.tp=0;c.L=l(a);c.L2=l(b);c.R=a.R;c.R2=b.R;c.hot=kitHot(c,a);c.hot2=kitHot(c,b);if(K.h.aura!==undefined){c.aura=a.aura;c.aura2=b.aura}else c.aura2=c.aura}
 /* 점수: 모두 1, 그다음 sk 차례로 20 까지, 남으면 단추에 둔 기술에 */
 function kitPts(c){const K=KIT[c.cls];let n=sfSum(c.sk)+(+c.sp||0)-30;if(n<0)return 0;c.sk=c.sk.map(()=>1);for(const i of[...K.sk,...K.h2.hot,...K.h.hot]){if(i===ITL)continue;const v=Math.min(20-c.sk[i],n);c.sk[i]+=v;n-=v}c.sp=n;return 1}
 function kitMerc(c){const q=KMR[c.cls],[k,v,n,a,b]=q.m,m={k,v,n,lv:99,xp:0,eq:{},eq2:{},ws:0,on:[a,b],dead:0};for(const s in q.eq)m.eq[s]=kitOne(q.eq[s]);for(const s in q.e2)m.eq2[s]=kitOne(q.e2[s]);return c.merc=m}

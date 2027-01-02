@@ -2,8 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="ver" content="30f66bd45dc0">
-<meta name="gsum" content="0a8b6a652307200f">
+<meta name="ver" content="f025fcbb79d5">
+<meta name="gsum" content="856d9917bd72f3e6">
 <title>귀문: 저승이 열린 밤</title>
 <meta name="claude:search" content="귀문: 저승이 열린 밤은 조선을 배경으로 한 혼자 하는 3D 액션 롤플레잉 게임이다. 위에서 비스듬히 내려다보며 일곱 직업 가운데 하나로 다섯 고장을 돌고, 요괴를 물리쳐 장비와 룬을 모은다. 기술 210가지, 소켓과 룬말, 조화의 함, 용병, 세 가지 난이도가 있다. 어두운 조선 판타지 풍경이며 PC와 태블릿, 휴대전화에서 할 수 있다. 핵앤슬래시, 던전, ARPG.">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -490,6 +490,24 @@ body.h_tk #hud>:not(#says):not(#big),body.h_tk :is(#names,#labs,#fly,#tok,#joy){
 @media(max-height:480px){#pns .p_talk .por{height:108vh;left:calc(4vw + var(--l));bottom:-8vh}#pns .p_talk .tt{left:46%;width:auto;right:calc(18px + var(--r));bottom:calc(10px + var(--b))}#pns .p_talk h2{font-size:25px;margin-bottom:6px;padding-bottom:7px}#pns .p_talk .line{font-size:17px;line-height:1.5;min-height:3em;margin-bottom:6px}#pns .p_talk .op{max-height:50vh;grid-template-columns:1fr}#pns .pn.p_talk .op button:not(.it):not(.sk):not(.xx):not(.go):not(.pl){min-height:44px;font-size:16px;padding-top:5px;padding-bottom:5px}}
 @media(min-width:600px){#pns .p_talk .op.w2{grid-template-columns:1fr 1fr;column-gap:16px}#pns .pn.p_talk .op.w2 button:not(.it):not(.sk):not(.xx):not(.go):not(.pl){font-size:16.5px;word-break:keep-all}#pns .p_talk .op.w2 em{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#pns .p_talk .in .por,#pns .p_talk .in .tt{animation:none}}
+/* ── 걸린 힘 아이콘: 체력·기력·레벨·경험치 막대의 바로 아래, 막대를 가리지 않음 ── */
+#hud #bufs{gap:5px;font-size:12px;width:max-content;max-width:calc(var(--bfw,240px) + 20px);pointer-events:none}
+#hud #bufs>div{display:flex;flex-wrap:wrap;gap:4px 5px}
+#hud #bufs button{position:relative;width:34px;padding:0;margin:0;border:0;background:none;min-height:0;display:block;text-align:center;border-radius:0;color:var(--tx1)}
+#hud #bufs em{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:6px;overflow:hidden;font-style:normal;background:radial-gradient(circle at 50% 35%,#34302a,#0c0a09 80%);box-shadow:inset 0 0 0 1.5px #b08a4c,inset 0 0 0 2.5px #000,0 0 0 1px #000,0 2px 4px #000b}
+#hud #bufs .bad em{background:radial-gradient(circle at 50% 35%,#45201a,#0d0605 80%);box-shadow:inset 0 0 0 2px #d2482e,inset 0 0 0 3px #1a0504,0 0 0 1px #000,0 2px 4px #000b}
+#hud #bufs .bs{width:30px;height:30px;border-radius:4px;background-image:url(ui/skills.webp?v=f3ad1821);background-repeat:no-repeat}
+#hud #bufs svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 1px #000)}
+#hud #bufs em::after{content:"";position:absolute;inset:0;border-radius:6px;box-shadow:inherit;background:none}
+#hud #bufs em s{position:absolute;inset:2px;border-radius:4px;background:conic-gradient(#000a calc(var(--p,0)*360deg),#0000 0)}
+#hud #bufs u{position:absolute;right:2px;top:1px;z-index:1;text-decoration:none;font:700 12px/1.1 sans-serif;color:#fff;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 3px #000}
+#hud #bufs b{display:block;height:15px;font-size:13px;line-height:15px;font-weight:700;white-space:nowrap;text-shadow:0 0 2px #000,0 1px 2px #000,0 0 4px #000}
+#hud #bufs .bad b{color:#ffb7a4}
+#hud #bufs .end em{animation:bfe .5s ease-in-out infinite alternate}#hud #bufs .end b{color:#ffd24a}@keyframes bfe{to{opacity:.45}}
+#hud #bufs .tp::after{content:attr(aria-label);position:absolute;z-index:3;left:0;top:calc(100% + 1px);padding:3px 8px;border-radius:4px;background:#0b0908f2;box-shadow:0 0 0 1px #6d5330;white-space:nowrap;font-size:14px;color:#f3e6c8}
+.touch #hud #bufs,.port.touch #hud #bufs{--bfw:min(210px,30vw);left:calc(10px + var(--l));top:calc(90px + var(--t))}.port.touch #hud #bufs{--bfw:230px}
+.port.touch #hud #foe{top:calc(90px + var(--bfh,0px) + var(--t))}
+body:not(.touch) #hud #bufs{--bfw:520px;left:50%;top:auto;transform:translateX(-50%);align-items:center;flex-direction:column-reverse}body:not(.touch) #hud #bufs>div{justify-content:center}
 /* 누르거나 끌 때 창 속의 단추가 잠깐 떠오르면 테두리까지 다시 그려져 깜빡임. 테두리는 늘 따로 얹어 두기 */.pn::before,#pick>div::before{will-change:transform}
 /* 화살 없는 직업은 여섯 가지를 한 줄로 */#pns .p_loot .ltS.s6{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;justify-items:center}
 /* ── 첫 화면 ── */
@@ -735,6 +753,6 @@ body:not(.touch) #hot .sb kbd{left:-4px;top:-7px}
 <div id="veil" hidden><h2 id="vn"></h2><div class="bar"><i id="vb"></i></div></div>
 <div id="load"><h1>귀문</h1><p class="lsub">저승이 열린 밤</p><div class="bar"><i id="ldb"></i></div><p id="ldt">불러오는 중</p></div>
 <script>if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');window.ERRS=[];ERRS.push=function(e){if(this.length>49)this.shift();return Array.prototype.push.call(this,e)};addEventListener('error',e=>ERRS.push(e.message+' @'+(e.filename||'').split('/').pop()+':'+e.lineno+':'+e.colno));addEventListener('unhandledrejection',e=>ERRS.push('P '+(e.reason&&e.reason.stack||e.reason)));</script>
-<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=92b15e35"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=720998e6"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=c6927fc5"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=1a617ef0"></script>
+<script src="three.min.js?v=ac4679b1"></script><script src="GLTFLoader.js?v=49349ab2"></script><script src="pre.js?v=f63d52fb"></script><script src="data.js?v=67a26e83"></script><script src="chars.js?v=92b15e35"></script><script src="sculpt.js?v=d1a2c3e2"></script><script src="look.js?v=40ea890c"></script><script src="hair.js?v=e6a7320d"></script><script src="cape.js?v=16030fa9"></script><script src="fx.js?v=720998e6"></script><script src="arms.js?v=0a376c20"></script><script src="gearfx.js?v=c463b34a"></script><script src="wear.js?v=08495584"></script><script src="gat.js?v=c6927fc5"></script><script src="suit.js?v=33d79a38"></script><script src="crest.js?v=2108732d"></script><script src="whmat.js?v=e4a9583c"></script><script src="wheav.js?v=e833f467"></script><script src="pre2.js?v=af3ae0ae"></script><script src="beast.js?v=448feb21"></script><script src="game.js?v=042e2888"></script>
 </body>
 </html>
